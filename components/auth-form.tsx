@@ -38,8 +38,8 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           email: email.trim(),
           password,
           options: {
-            data: { full_name: name.trim() },
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=/account`,
+            data: { full_name: name.trim(), account_type: accountType },
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=${accountType === "seller" ? "/sell/onboarding" : "/account"}`,
           },
         });
         if (authError) throw authError;
