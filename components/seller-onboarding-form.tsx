@@ -80,6 +80,7 @@ export default function SellerOnboardingForm({ userId, email, initialData }: {
       id: userId,
       full_name: fullName,
       phone: phone || null,
+      account_type: "seller",
     });
     if (profileError) {
       setError(profileError.message);
