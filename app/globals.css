@@ -460,3 +460,8 @@ a { color: inherit; text-decoration: none; }
 .seller-id-form>label:not(.seller-id-consent){color:#34483e;font-size:10px;font-weight:700}.seller-id-form>input{width:100%;min-width:0;height:43px;padding:0 11px;border:1px solid #dfe7df;border-radius:7px;color:var(--navy);font-size:12px}
 .seller-id-explanation{margin:0;color:#7c8981;font-size:9px;line-height:1.65}.seller-id-consent{display:flex;align-items:flex-start;gap:7px;color:#58685e;font-size:9px;font-weight:500;line-height:1.5}.seller-id-consent input{flex:0 0 auto;margin-top:2px;accent-color:var(--green)}
 @media(max-width:760px){.auth-page{grid-template-columns:1fr}.auth-story{min-height:225px;padding:19px 22px 22px}.auth-brand{font-size:24px}.auth-brand-mark{width:38px;height:38px}.auth-story-copy{margin:24px 0 12px;padding:0}.auth-story-copy h1{font-size:39px}.auth-story-copy p{font-size:11px}.auth-panel{min-height:calc(100svh - 225px);padding:17px 15px 30px}.auth-panel-top{font-size:10px}.auth-form-wrap{width:min(100%,480px);margin:30px auto 10px;padding:27px 21px 24px;border-radius:12px}.auth-form-wrap h2{font-size:28px}.account-type-options{gap:7px}.account-type-option{min-height:72px;padding:9px;gap:7px}.account-type-option small{font-size:8px}.seller-id-card{grid-template-columns:1fr}}
+
+.admin-id-reveal { margin-top:13px; padding:12px; border:1px solid #e5ebe5; border-radius:7px; background:#f8faf7; }
+.admin-id-reveal button { min-height:34px; padding:0 12px; border:1px solid #d9e4da; border-radius:6px; color:#174b3a; background:#fff; font-size:10px; font-weight:700; cursor:pointer; }
+.admin-id-reveal p { margin:0; color:#6b786f; font-size:11px; }
+.admin-id-reveal strong { color:#172b4d; font-size:14px; letter-spacing:.08em; }
