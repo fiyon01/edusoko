@@ -1,0 +1,137 @@
+"use client";
+
+import { useState } from "react";
+import { Check, ShieldCheck, X } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+
+type VerificationItem = {
+  id: string;
+  user_id: string;
+  verification_type: "phone" | "identity" | "business";
+  status: string;
+  applicant_note: string;
+  submitted_at: string;
+  applicant_name: string;
+  phone: string;
+};
+
+type SellerItem = {
+  user_id: string;
+  display_name: string;
+  seller_type: string;
+  public_location: string;
+  bio: string;
+  created_at: string;
+};
+
+export default function AdminVerificationWorkspace({ initialRequests, initialSellers, adminId }: {
+  initialRequests: VerificationItem[];
+  initialSellers: SellerItem[];
+  adminId: string;
+}) {
+  const [requests, setRequests] = useState(initialRequests);
+  const [sellers, setSellers] = useState(initialSellers);
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState("");
+  const [notice, setNotice] = useState("");
+
+  async function reviewRequest(item: VerificationItem, decision: "approved" | "rejected") {
+    setBusy(item.id);
+    setNotice("");
+    const supabase = createClient();
+    if (!supabase) {
+      setNotice("Supabase is not configured.");
+      setBusy("");
+      return;
+    }
+    const note = (notes[item.id] || "").trim();
+    if (note.length < 5) {
+      setNotice("Add a short reviewer note before recording a decision.");
+      setBusy("");
+      return;
+    }
+    const reviewedAt = new Date().toISOString();
+    const { error } = await supabase.from("verification_requests").update({
+      status: decision,
+      reviewer_note: note,
+      reviewed_by: adminId,
+      reviewed_at: reviewedAt,
+    }).eq("id", item.id);
+    if (error) {
+      setNotice(error.message);
+      setBusy("");
+      return;
+    }
+    const { error: eventError } = await supabase.from("verification_events").insert({
+      request_id: item.id,
+      actor_id: adminId,
+      event_type: decision,
+      note,
+    });
+    if (eventError) {
+      setNotice("Decision saved, but the audit event could not be recorded. Contact the system administrator.");
+    } else {
+      setNotice("Verification decision recorded.");
+    }
+    setRequests((current) => current.filter((request) => request.id !== item.id));
+    setBusy("");
+  }
+
+  async function reviewSeller(item: SellerItem, decision: "approved" | "rejected") {
+    setBusy(item.user_id);
+    setNotice("");
+    const supabase = createClient();
+    if (!supabase) {
+      setNotice("Supabase is not configured.");
+      setBusy("");
+      return;
+    }
+    const { error } = await supabase.from("seller_profiles").update({ status: decision }).eq("user_id", item.user_id);
+    if (error) {
+      setNotice(error.message);
+      setBusy("");
+      return;
+    }
+    setSellers((current) => current.filter((seller) => seller.user_id !== item.user_id));
+    setNotice(decision === "approved" ? "Seller profile approved. It can now appear publicly." : "Seller profile rejected. The seller can edit and resubmit it.");
+    setBusy("");
+  }
+
+  return (
+    <main className="admin-review-page">
+      <header className="admin-review-header"><a className="account-brand" href="/">edu<strong>soko</strong><i>.</i></a><span><ShieldCheck size={16}/> Admin review workspace</span></header>
+      <div className="admin-review-wrap">
+        <span className="seller-step-label">EDUSOKO OPERATIONS</span>
+        <h1>Trust & verification</h1>
+        <p className="admin-review-intro">Review seller profiles and verification requests separately. Record a clear reason for every decision.</p>
+        {notice && <p className="admin-review-notice" role="status">{notice}</p>}
+
+        <section className="admin-review-section">
+          <div className="admin-review-section-heading"><div><span>SELLER PROFILES</span><h2>Profiles awaiting approval</h2></div><b>{sellers.length}</b></div>
+          {sellers.length === 0 ? <p className="admin-review-empty">No seller profiles are waiting for review.</p> : sellers.map((seller) => (
+            <article className="admin-review-card" key={seller.user_id}>
+              <div className="admin-review-card-top"><div><h3>{seller.display_name}</h3><p>{seller.seller_type.replaceAll("_", " ")} · {seller.public_location}</p></div><span>PROFILE REVIEW</span></div>
+              {seller.bio && <p className="admin-review-description">{seller.bio}</p>}
+              <div className="admin-review-actions"><button disabled={busy === seller.user_id} onClick={() => reviewSeller(seller, "approved")}><Check size={15}/> Approve profile</button><button className="admin-reject" disabled={busy === seller.user_id} onClick={() => reviewSeller(seller, "rejected")}><X size={15}/> Request changes</button></div>
+            </article>
+          ))}
+        </section>
+
+        <section className="admin-review-section">
+          <div className="admin-review-section-heading"><div><span>VERIFICATION REQUESTS</span><h2>Requests awaiting review</h2></div><b>{requests.length}</b></div>
+          {requests.length === 0 ? <p className="admin-review-empty">No verification requests are waiting for review.</p> : requests.map((item) => (
+            <article className="admin-review-card" key={item.id}>
+              <div className="admin-review-card-top"><div><h3>{item.verification_type.charAt(0).toUpperCase() + item.verification_type.slice(1)} verification</h3><p>{item.applicant_name || "EduSoko member"} · {item.phone || "No phone on profile"}</p></div><span>{new Date(item.submitted_at).toLocaleDateString()}</span></div>
+              <p className="admin-review-description">{item.applicant_note}</p>
+              <label className="admin-review-note">Reviewer note<textarea rows={2} maxLength={500} value={notes[item.id] || ""} onChange={(event) => setNotes((current) => ({ ...current, [item.id]: event.target.value }))} placeholder="Record what was checked and the reason for the decision."/></label>
+              {item.verification_type === "identity" && <p className="admin-review-warning">Identity documents are not collected in this workflow. Only approve after completing the approved identity check outside this app and recording the method in your note.</p>}
+              {item.verification_type === "phone" && <p className="admin-review-warning">This request does not prove phone ownership. Only approve after completing an authorised phone check and recording the method in your note.</p>}
+              <div className="admin-review-actions"><button disabled={busy === item.id} onClick={() => reviewRequest(item, "approved")}><Check size={15}/> Approve verification</button><button className="admin-reject" disabled={busy === item.id} onClick={() => reviewRequest(item, "rejected")}><X size={15}/> Reject request</button></div>
+            </article>
+          ))}
+        </section>
+        <p className="admin-review-footnote">Admin access is controlled by the private app_admins table. Never grant admin membership through client-side profile settings.</p>
+      </div>
+    </main>
+  );
+}
