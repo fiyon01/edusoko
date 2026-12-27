@@ -1,0 +1,62 @@
+-- Enforce giveaway reservation and completion rules in the database, not only in UI.
+create or replace function public.guard_listing_changes()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if (select auth.uid()) = old.seller_id and not public.is_app_admin() then
+    if new.seller_id <> old.seller_id then
+      raise exception 'Listing ownership cannot be changed.';
+    end if;
+    if new.listing_type is distinct from old.listing_type and (
+      old.status = 'reserved'
+      or exists (select 1 from public.giveaway_requests gr where gr.listing_id = old.id)
+    ) then
+      raise exception 'The listing type cannot change after requests or reservations exist.';
+    end if;
+    if new.status is distinct from old.status and not (
+      (old.status = 'active' and new.status in ('reserved','sold','given_away','unavailable','removed'))
+      or (old.status = 'reserved' and new.status in ('active','sold','given_away'))
+      or (old.status = 'unavailable' and new.status in ('active','removed'))
+    ) then
+      raise exception 'That listing status change is not allowed.';
+    end if;
+  end if;
+
+  if old.listing_type = 'giveaway' and new.status = 'reserved'
+     and not exists (
+       select 1 from public.giveaway_requests gr
+       where gr.listing_id = old.id and gr.status = 'selected'
+     ) then
+    raise exception 'A giveaway can only be reserved after a recipient is selected.';
+  end if;
+  if old.listing_type = 'giveaway' and new.status = 'given_away'
+     and not exists (
+       select 1 from public.giveaway_requests gr
+       where gr.listing_id = old.id and gr.status = 'completed'
+     ) then
+    raise exception 'Both giver and recipient must confirm handover before completion.';
+  end if;
+  return new;
+end;
+$$;
+
+-- Mark the recipient selected before reserving the listing so the database
+-- guard can verify that the reservation has a real request behind it.
+create or replace function public.select_giveaway_recipient(p_request_id uuid)
+returns void language plpgsql security definer set search_path = '' as $$
+declare req public.giveaway_requests%rowtype; item public.listings%rowtype;
+begin
+  select * into req from public.giveaway_requests where id = p_request_id for update;
+  if not found then raise exception 'Giveaway request not found.'; end if;
+  select * into item from public.listings where id = req.listing_id for update;
+  if item.seller_id <> (select auth.uid()) then raise exception 'Only the giver can select a recipient.'; end if;
+  if item.listing_type <> 'giveaway' or item.status <> 'active' or req.status <> 'pending' then
+    raise exception 'This giveaway is no longer available for selection.';
+  end if;
+  update public.giveaway_requests set status = 'declined'
+    where listing_id = item.id and status = 'pending' and id <> req.id;
+  update public.giveaway_requests set status = 'selected' where id = req.id;
+  update public.listings set status = 'reserved' where id = item.id;
+end;
+$$;
+revoke all on function public.select_giveaway_recipient(uuid) from public, anon;
+grant execute on function public.select_giveaway_recipient(uuid) to authenticated;
