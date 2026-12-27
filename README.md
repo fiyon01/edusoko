@@ -40,7 +40,8 @@ npm run build
 
 1. Foundation and landing page.
 2. Marketplace browsing, category pages, search and listing details.
-3. Authentication foundation: Supabase email/password sign-up and login, email confirmation callback, session refresh, protected account and selling routes.\n4. Seller onboarding foundation: private member profile, public seller profile, seller types, pickup/delivery preferences, seller review status and private phone/business verification requests. The first workflow does not collect identity documents; verification badges must wait for an authorised review.
+3. Authentication foundation: Supabase email/password sign-up and login, email confirmation callback, session refresh, protected account and selling routes.
+4. Seller onboarding foundation: private member profile, public seller profile, seller types, pickup/delivery preferences, seller review status and private phone/business verification requests. The first workflow does not collect identity documents; verification badges must wait for an authorised review.
 4. Listing creation, image handling and moderation.
 5. Messaging, offers and notifications.
 6. Sale, exchange and giveaway transaction workflows.
@@ -91,3 +92,38 @@ Set the generated value in the local server environment and the deployment provi
 Apply all migrations in timestamp order. The administrator review workspace can reveal the ID only after an administrator explicitly requests it; each reveal and review decision is recorded in `seller_identity_access_events`. Only provision trusted administrators in `app_admins`.
 
 Before production launch, publish a privacy notice covering the controller/contact details, lawful basis, access controls, retention period, data-subject rights and complaint route. Define and implement a retention/deletion schedule for identity records. Do not collect IDs from minors; seller activity for under-18 users must be managed by a parent or legal guardian.
+
+
+## Seller workspace, giveaways and notifications
+
+The seller workspace includes:
+- A dashboard overview for active listings, reserved items, giveaway requests awaiting a decision, and completed sales/giveaways.
+- Listing management and a dedicated giveaway request workspace.
+- A realtime in-app notification centre with unread counts, mark-read actions and notification preferences.
+- Loading skeletons for seller dashboard and giveaway pages to avoid a blank refresh state.
+
+### Giveaway workflow
+
+A giveaway is a listing with no price. A buyer with a confirmed email can request it and optionally send a short note. The giver reviews requests and selects one recipient; the item is then reserved. Other pending requests are declined automatically. Either participant can release a selected reservation if collection cannot happen, returning the item to active availability. The giver and recipient must each confirm the handover before the listing becomes completed (status: given_away).
+
+A giveaway listing represents one item and one recipient in this first version. For multiple copies, create separate listings until quantity-based allocation is implemented. A giveaway must remain free: no deposit, compulsory purchase or hidden payment. Any optional delivery cost must be disclosed and agreed separately. Encourage public collection points and do not publish home addresses.
+
+### Notifications
+
+Notifications are stored in public.notifications and protected by row-level security so each person can read and mark only their own notifications. Database workflows generate events; the browser cannot create arbitrary notifications. Supabase Realtime delivers new in-app notifications without requiring a page refresh.
+
+The current event pipeline covers giveaway requests, recipient selection/decline, reservation release, completed handovers and administrator-driven listing status changes. The event type contract also reserves events for messages, offers, listing expiry and transaction updates.
+
+Notification preferences are stored in public.notification_preferences. In-app notification delivery is active. Email preferences are saved but actual email delivery is not active until an email provider and background delivery worker are configured. Web push is not active; it requires a PWA push subscription and permission flow.
+
+### New database migrations
+
+After applying the earlier authentication, seller identity and listing migrations, apply these migrations in timestamp order:
+
+1. 20261227220000_notifications_and_giveaways.sql
+2. 20261227221000_giveaway_controls_and_notification_permissions.sql
+3. 20261227222000_notification_realtime_preferences.sql
+4. 20261227223000_expand_notification_event_types.sql
+5. 20261227224000_giveaway_release_and_retry.sql
+
+The application code is committed to GitHub, but these migrations have not been applied to the connected Supabase project from this development session. Do not consider the live giveaway or notification workflow ready until the migrations have been applied and tested against that project.
