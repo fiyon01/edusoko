@@ -644,3 +644,5 @@ a { color: inherit; text-decoration: none; }
 .seller-listing-manage{display:flex;align-items:center;gap:7px;margin-top:12px;padding-top:10px;border-top:1px solid #edf0ed;flex-wrap:wrap}
 .seller-listing-manage button{display:inline-flex;align-items:center;gap:5px;border:1px solid #dce6dd;background:#fff;color:#53675a;border-radius:5px;padding:6px 8px;font-size:9px;font-weight:800;cursor:pointer}
 .seller-listing-manage button:hover{border-color:#7ba187;color:var(--green)}.seller-listing-manage button:disabled{opacity:.55;cursor:wait}.seller-listing-manage small{width:100%;color:#b43f35;font-size:10px}
+
+.seller-listing-card-actions a:nth-child(2){color:#526b5a;font-size:10px;font-weight:800}
