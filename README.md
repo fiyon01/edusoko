@@ -40,7 +40,7 @@ npm run build
 
 1. Foundation and landing page.
 2. Marketplace browsing, category pages, search and listing details.
-3. Authentication, profiles and seller verification.
+3. Authentication foundation: Supabase email/password sign-up and login, email confirmation callback, session refresh, protected account and selling routes. Profile completion and seller verification follow after the auth provider is configured.
 4. Listing creation, image handling and moderation.
 5. Messaging, offers and notifications.
 6. Sale, exchange and giveaway transaction workflows.
