@@ -50,7 +50,7 @@ export default async function AccountPage() {
         <div className="seller-dashboard-grid">
           <section className="seller-dashboard-card">
             <h2>{isSeller ? "Your selling activity" : "Your marketplace space"}</h2>
-            <p>{isSeller ? "Your seller tools and activity will live here." : "You can buy and sell using the same account. Selling is optional."}</p>
+            <p>{isSeller ? "Review listing performance, requests and handovers from one place." : "You can buy and sell using the same account. Selling is optional."}</p>
             {isSeller && listings?.length ? <div className="dashboard-recent-listings">{listings.map(item=><div className="dashboard-recent-listing" key={item.id}><div><b>{item.title}</b><small>{item.status.replace("_"," ")} · {item.listing_type==="sale"?`KSh ${Number(item.price_kes).toLocaleString("en-KE")}`:item.listing_type}</small></div><Link href="/sell/listings">Manage <ArrowRight size={14}/></Link></div>)}<Link className="seller-dashboard-secondary" href="/sell/listings">View all listings <ArrowRight size={15}/></Link></div> : <div className="seller-dashboard-empty"><div className="seller-dashboard-empty-icon"><Package size={23}/></div><h3>{isSeller ? "Your first listing starts here" : "Ready when you are"}</h3><p>{isSeller ? "Add a textbook, uniform, calculator or other school essential. Buyers can discover your listing once it is published." : "Have a textbook, uniform or calculator to pass on? Create a seller profile in a few simple steps."}</p><Link className="seller-dashboard-secondary" href={isSeller ? "/sell/new" : "/sell/onboarding"}>{isSeller ? "Create a listing" : "Set up seller profile"} <ArrowRight size={15}/></Link></div>}
           </section>
           <aside className="seller-dashboard-card">
@@ -63,7 +63,6 @@ export default async function AccountPage() {
               {isSeller&&<Link className="seller-dashboard-link" href="/sell/listings">Manage listings <ArrowRight size={15}/></Link>}
               {isSeller&&<Link className="seller-dashboard-link" href="/sell/giveaways">Giveaway requests <ArrowRight size={15}/></Link>}
               <Link className="seller-dashboard-link" href="/account/notifications">Notification settings <ArrowRight size={15}/></Link>
-              {false&&<Link className="seller-dashboard-link" href="/sell/listings">Manage listings <ArrowRight size={15}/></Link>}
               <Link className="seller-dashboard-link" href="/search">Saved & discover <ArrowRight size={15}/></Link>
               <Link className="seller-dashboard-link" href="/">Help & safety <ArrowRight size={15}/></Link>
             </div>
@@ -74,7 +73,7 @@ export default async function AccountPage() {
       <nav className="seller-dashboard-mobile-nav" aria-label="Account navigation">
         <Link className="active" href="/account"><LayoutDashboard size={18}/>Home</Link>
         <Link href="/search"><Bookmark size={18}/>Explore</Link>
-        <Link href="/sell/onboarding"><FilePlus2 size={18}/>Sell</Link>
+        <Link href={isSeller?"/sell/new":"/sell/onboarding"}><FilePlus2 size={18}/>Sell</Link>
         <Link href="/help"><MessageCircle size={18}/>Help</Link>
         <Link href="/account"><CircleUserRound size={18}/>Account</Link>
       </nav>
