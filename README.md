@@ -70,3 +70,24 @@ on conflict (user_id) do nothing;
 ```
 
 Replace the placeholder with the intended user's UUID from Supabase Authentication. Never expose admin provisioning in the client.
+
+
+## Buyer and seller registration
+
+Signup asks each person whether they are joining as a **Buyer** or **Seller**. Buyer accounts do not ask for a National ID. A buyer can later start selling from the account area. Choosing Seller sends the person to seller setup.
+
+## Seller National ID protection
+
+Seller National ID is collected only in the seller onboarding flow, after the seller profile exists and after the person accepts the on-screen purpose notice. It is used to confirm the identity of the person operating a seller account, reduce impersonation and fraudulent seller accounts, and support marketplace trust and safety. It is not a public profile field and is not sent to buyers.
+
+The application encrypts the ID with AES-256-GCM in the server-side API before storing it. The encryption key must be configured as a server-only environment variable named `SELLER_ID_ENCRYPTION_KEY` (64 hexadecimal characters / 32 random bytes). Generate it with:
+
+```bash
+openssl rand -hex 32
+```
+
+Set the generated value in the local server environment and the deployment provider's server environment. Do not add it to `NEXT_PUBLIC_*`, expose it to the browser, or commit it to Git. Without this key, ID submission and administrator reveal stay disabled.
+
+Apply all migrations in timestamp order. The administrator review workspace can reveal the ID only after an administrator explicitly requests it; each reveal and review decision is recorded in `seller_identity_access_events`. Only provision trusted administrators in `app_admins`.
+
+Before production launch, publish a privacy notice covering the controller/contact details, lawful basis, access controls, retention period, data-subject rights and complaint route. Define and implement a retention/deletion schedule for identity records. Do not collect IDs from minors; seller activity for under-18 users must be managed by a parent or legal guardian.
