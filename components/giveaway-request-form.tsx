@@ -3,10 +3,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Gift, LoaderCircle } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-export default function GiveawayRequestForm({listingId,userId,isOwner}:{listingId:string;userId:string|null;isOwner:boolean}){
+export default function GiveawayRequestForm({listingId,userId,isOwner}:{listingId:string;userId:string|null;isOwner:boolean;emailConfirmed:boolean}){
  const [message,setMessage]=useState(""),[busy,setBusy]=useState(false),[sent,setSent]=useState(false),[error,setError]=useState("");
  if(isOwner)return <p className="giveaway-owner-note">This is your giveaway. Review incoming requests in your <Link href="/sell/giveaways">giveaway workspace</Link>.</p>;
  if(!userId)return <div className="giveaway-claim-box"><p>Sign in with a confirmed email address to request this free item.</p><Link href={`/login?next=/listings/${listingId}`} className="seller-dashboard-primary">Sign in to request</Link></div>;
+ if(!emailConfirmed)return <div className="giveaway-claim-box"><p>Confirm your email address before requesting a giveaway. Once confirmed, refresh this page to continue.</p></div>;
  async function submit(){
   const supabase=createClient();if(!supabase){setError("Account services are unavailable.");return;}
   setBusy(true);setError("");
