@@ -55,3 +55,18 @@ The landing page currently contains illustrative preview cards. They are not liv
 Apply the SQL migration in `supabase/migrations` to the connected Supabase project before using `/sell/onboarding`. The migration creates private member profiles, public-safe seller profiles, verification requests and an admin membership table protected by row-level security.
 
 The initial seller workflow deliberately does not request identity document numbers or uploads. Phone and business verification requests are recorded as pending; they are not proof of verification. An administrator must be provisioned in `public.app_admins` through a trusted database/admin process before using privileged review policies. Never let users assign themselves admin membership or place service-role credentials in the browser.
+
+
+## Seller review operations
+
+The authenticated admin review page is available at `/admin/verifications`. It separates public seller-profile approval from phone, identity and business verification decisions. Identity and phone requests require an authorised check outside the app; the review form requires an audit note and does not accept document uploads.
+
+Provision an administrator only from the Supabase SQL editor or another trusted server-side process, after confirming the account identity:
+
+```sql
+insert into public.app_admins (user_id)
+values ('AUTH_USER_UUID')
+on conflict (user_id) do nothing;
+```
+
+Replace the placeholder with the intended user's UUID from Supabase Authentication. Never expose admin provisioning in the client.
