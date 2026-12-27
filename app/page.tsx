@@ -1,4 +1,22 @@
-import { ArrowRight, ArrowUpRight, Backpack, BookOpen, Calculator, Check, ChevronRight, GraduationCap, HeartHandshake, Laptop, Menu, Search, ShieldCheck, Shirt, Sparkles, Truck, Users } from "lucide-react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  BriefcaseBusiness,
+  GraduationCap,
+  Heart,
+  Laptop,
+  MapPin,
+  Menu,
+  Package,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Tag,
+  Truck,
+  Users,
+} from "lucide-react";
 
 const categories = [
   { name: "Textbooks & revision", detail: "Books, set texts and past papers", icon: BookOpen, tone: "sage" },
@@ -10,7 +28,18 @@ const categories = [
 ];
 
 function Brand() {
-  return <a href="/" aria-label="EduSoko home" className="brand-lockup"><span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M6 9h4l3.4 17.2h17.2L34 13H12" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/><path d="M15 16h6v8h-6zM22.5 14.5h6v9.5h-6z" fill="#F2A447" stroke="white" strokeWidth="1.2"/><circle cx="16.5" cy="31" r="2.2" fill="currentColor"/><circle cx="29" cy="31" r="2.2" fill="currentColor"/></svg></span><span className="brand-word">edu<span>soko</span><i>.</i></span></a>;
+  return (
+    <Link href="/" aria-label="EduSoko home" className="flex shrink-0 items-center gap-2.5">
+      <span className="grid h-10 w-10 place-items-center rounded-[13px] bg-[#174b3a] text-white shadow-sm">
+        <svg aria-hidden="true" width="27" height="27" viewBox="0 0 32 32" fill="none">
+          <path d="M5 7h3l3.2 16.2h15.5l3-12H10" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+          <path d="M13 13.5h5v8h-5zM19.5 12h5v9.5h-5z" fill="#f4a340" stroke="white" strokeWidth="1.2" strokeLinejoin="round"/>
+          <circle cx="14" cy="27" r="1.8" fill="white"/><circle cx="25" cy="27" r="1.8" fill="white"/>
+        </svg>
+      </span>
+      <span className="text-[21px] font-extrabold tracking-[-1.1px] text-[#172b4d]">edu<span className="text-[#174b3a]">soko</span><span className="text-[#f4a340]">.</span></span>
+    </Link>
+  );
 }
 
 function HeroArtwork() {
