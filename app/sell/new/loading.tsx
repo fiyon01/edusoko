@@ -1,0 +1,1 @@
+export default function NewListingLoading(){return <main className="edusoko-loading"><div className="edusoko-loading-inner"><div className="edusoko-loading-mark">e.</div><div className="edusoko-loading-brand">edu<strong>soko</strong>.</div><p className="edusoko-loading-copy">Preparing your listing form…</p><div className="edusoko-loading-track"><span/></div></div></main>}
