@@ -41,3 +41,28 @@ $$;
 
 revoke all on function public.review_seller_identity(uuid,text,text) from public;
 grant execute on function public.review_seller_identity(uuid,text,text) to authenticated;
+
+alter table public.seller_identity_records
+  add column if not exists consented_at timestamptz not null default now();
+
+create table if not exists public.seller_identity_access_events (
+  id uuid primary key default gen_random_uuid(),
+  actor_id uuid not null references auth.users(id) on delete restrict,
+  subject_user_id uuid not null references auth.users(id) on delete cascade,
+  action text not null check (action in ('viewed','approved','rejected')),
+  created_at timestamptz not null default now()
+);
+
+alter table public.seller_identity_access_events enable row level security;
+revoke all on public.seller_identity_access_events from anon, authenticated;
+grant insert, select on public.seller_identity_access_events to authenticated;
+
+drop policy if exists "Admins log identity access" on public.seller_identity_access_events;
+create policy "Admins log identity access"
+on public.seller_identity_access_events for insert to authenticated
+with check (public.is_app_admin() and actor_id = (select auth.uid()));
+
+drop policy if exists "Admins read identity access logs" on public.seller_identity_access_events;
+create policy "Admins read identity access logs"
+on public.seller_identity_access_events for select to authenticated
+using (public.is_app_admin());
