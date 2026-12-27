@@ -265,3 +265,9 @@ a { color: inherit; text-decoration: none; }
  .product-grid { grid-template-columns:1fr; }.product-visual { min-height:180px; }.ways-grid { grid-template-columns:1fr; }
  .hero-actions .button { width:100%; }
 }
+
+.brand-lockup { display:inline-flex; align-items:center; gap:10px; flex:0 0 auto; }
+.brand-symbol { display:grid; place-items:center; width:41px; height:41px; border-radius:12px; color:#fff; background:var(--green); box-shadow:0 5px 14px rgba(23,75,58,.16); }
+.brand-word { color:var(--navy); font-size:25px; font-weight:850; letter-spacing:-1.5px; line-height:1; }
+.brand-word span { color:var(--green); }.brand-word i { color:var(--orange); font-style:normal; }
+.footer-brand .brand-word { color:#fff; }
