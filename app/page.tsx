@@ -1,258 +1,66 @@
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  BriefcaseBusiness,
-  GraduationCap,
-  Heart,
-  Laptop,
-  MapPin,
-  Menu,
-  Package,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  Tag,
-  Truck,
-  Users,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, Backpack, BookOpen, Calculator, Check, ChevronRight, GraduationCap, HeartHandshake, Laptop, Menu, Search, ShieldCheck, Shirt, Sparkles, Truck, Users } from "lucide-react";
 
 const categories = [
-  { name: "Textbooks", detail: "Curriculum & revision", icon: BookOpen, tone: "bg-[#e9f1e9] text-[#245d43]" },
-  { name: "Uniforms", detail: "New term, less spend", icon: GraduationCap, tone: "bg-[#f8eee2] text-[#9a5c20]" },
-  { name: "Stationery", detail: "Ready to learn", icon: BriefcaseBusiness, tone: "bg-[#e9eef8] text-[#385b91]" },
-  { name: "Technology", detail: "Learning devices", icon: Laptop, tone: "bg-[#f1eafa] text-[#76539a]" },
-  { name: "School bags", detail: "Bags & accessories", icon: Package, tone: "bg-[#f9e9e8] text-[#a64d48]" },
-  { name: "Sports & more", detail: "Beyond the classroom", icon: Sparkles, tone: "bg-[#e8f2f2] text-[#397273]" },
-];
-
-const sampleListings = [
-  { title: "Secondary Mathematics", meta: "Form 2 · 3rd Edition", price: "KSh 450", old: "KSh 850", area: "Kilimani, Nairobi", condition: "Very good", art: "bg-[#e8efe7]", cover: "bg-[#315d48]", coverTitle: "MATHEMATICS" },
-  { title: "Complete school uniform", meta: "Size  Tiny · Navy blue", price: "KSh 700", old: "", area: "Thika, Kiambu", condition: "Good", art: "bg-[#f5ece1]", cover: "bg-[#d28d46]", coverTitle: "SCHOOL KIT" },
-  { title: "Scientific calculator", meta: "Casio · FX series", price: "KSh 850", old: "KSh 1,200", area: "Rongai, Kajiado", condition: "Like new", art: "bg-[#e8edf3]", cover: "bg-[#384b63]", coverTitle: "CALCULATOR" },
-  { title: "English set books", meta: "Set book collection", price: "KSh 300", old: "", area: "Westlands, Nairobi", condition: "Good", art: "bg-[#f0eaf3]", cover: "bg-[#75517c]", coverTitle: "SET BOOKS" },
+  { name: "Textbooks & revision", detail: "Books, set texts and past papers", icon: BookOpen, tone: "sage" },
+  { name: "Uniforms & shoes", detail: "Everyday school wear", icon: Shirt, tone: "peach" },
+  { name: "Stationery", detail: "The little things that add up", icon: Sparkles, tone: "blue" },
+  { name: "Bags & accessories", detail: "Ready for the school day", icon: Backpack, tone: "lavender" },
+  { name: "Maths equipment", detail: "Calculators and geometry sets", icon: Calculator, tone: "yellow" },
+  { name: "Learning technology", detail: "Devices and digital tools", icon: Laptop, tone: "mint" },
 ];
 
 function Brand() {
-  return (
-    <a href="/" aria-label="EduSoko home" className="flex shrink-0 items-center gap-2.5">
-      <span className="grid h-10 w-10 place-items-center rounded-[13px] bg-[#174b3a] text-white shadow-sm">
-        <svg aria-hidden="true" width="27" height="27" viewBox="0 0 32 32" fill="none">
-          <path d="M5 7h3l3.2 16.2h15.5l3-12H10" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-          <path d="M13 13.5h5v8h-5zM19.5 12h5v9.5h-5z" fill="#f4a340" stroke="white" strokeWidth="1.2" strokeLinejoin="round"/>
-          <circle cx="14" cy="27" r="1.8" fill="white"/><circle cx="25" cy="27" r="1.8" fill="white"/>
-        </svg>
-      </span>
-      <span className="text-[21px] font-extrabold tracking-[-1.1px] text-[#172b4d]">edu<span className="text-[#174b3a]">soko</span><span className="text-[#f4a340]">.</span></span>
-    </a>
-  );
+  return <a href="/" aria-label="EduSoko home" className="brand-lockup"><span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M6 9h4l3.4 17.2h17.2L34 13H12" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/><path d="M15 16h6v8h-6zM22.5 14.5h6v9.5h-6z" fill="#F2A447" stroke="white" strokeWidth="1.2"/><circle cx="16.5" cy="31" r="2.2" fill="currentColor"/><circle cx="29" cy="31" r="2.2" fill="currentColor"/></svg></span><span className="brand-word">edu<span>soko</span><i>.</i></span></a>;
+}
+
+function HeroArtwork() {
+  return <div className="hero-art" role="img" aria-label="School books, backpack, uniform, stationery and calculator arranged together">
+    <div className="art-orbit art-orbit-one"/><div className="art-orbit art-orbit-two"/><div className="art-sun"/>
+    <div className="art-note"><span className="note-check"><Check size={13}/></span><span><b>Good things,</b><small>used again</small></span></div>
+    <svg className="school-still-life" viewBox="0 0 580 470" fill="none" aria-hidden="true">
+      <ellipse cx="291" cy="405" rx="232" ry="25" fill="#183B30" opacity=".10"/><path d="M68 349h438l-29 57H94z" fill="#D6B58B"/><path d="M68 349h438l-9 16H77z" fill="#E9D1B1"/>
+      <g transform="translate(83 182) rotate(-8 86 100)"><rect width="172" height="194" rx="9" fill="#1D684C"/><rect x="9" y="8" width="154" height="178" rx="5" fill="#2B795A"/><path d="M24 28h123M24 42h84" stroke="#B8D8C3" strokeWidth="2" opacity=".6"/><text x="24" y="130" fill="white" fontSize="21" fontWeight="800">LEARN</text><text x="24" y="151" fill="#D9EBDD" fontSize="9" letterSpacing="2">EVERY DAY</text><path d="M0 10h9v174H0z" fill="#164C38"/></g>
+      <g transform="translate(186 252) rotate(5 95 55)"><rect width="205" height="110" rx="7" fill="#F4A64B"/><rect x="8" y="8" width="189" height="94" rx="4" fill="#F8BD72"/><path d="M23 27h154M23 41h154M23 55h154M23 69h111" stroke="#9B642D" strokeWidth="1.5" opacity=".45"/></g>
+      <g transform="translate(345 101) rotate(8 76 135)"><path d="M23 47C23 20 43 0 72 0s49 20 49 47v24H23V47Z" fill="#172E50"/><rect y="55" width="145" height="225" rx="35" fill="#203B62"/><rect x="15" y="69" width="115" height="188" rx="26" fill="#294A74"/><path d="M42 63c0-18 13-32 30-32s30 14 30 32" stroke="#91A8C3" strokeWidth="8" strokeLinecap="round"/><rect x="28" y="157" width="89" height="79" rx="17" fill="#172E50"/><path d="M43 176h59M43 188h59" stroke="#7890AC" strokeWidth="3" strokeLinecap="round"/></g>
+      <g transform="translate(248 91) rotate(-5 55 60)"><path d="m8 29 49-29 48 29-12 12H20L8 29Z" fill="#F0EEE5"/><rect x="20" y="41" width="73" height="104" fill="#F7F5EE"/><path d="M20 41h73v14H20z" fill="#DCE4E0"/><path d="m42 41 14 19 15-19" fill="#203B62"/></g>
+      <g transform="translate(170 318) rotate(-12 28 40)"><rect width="55" height="78" rx="7" fill="#26394E"/><rect x="7" y="8" width="41" height="18" rx="3" fill="#C8D8D2"/><path d="M10 37h35M10 48h35M10 59h35" stroke="#91A79D" strokeWidth="3" strokeLinecap="round"/><circle cx="17" cy="68" r="2" fill="#F2A447"/><circle cx="27" cy="68" r="2" fill="#F2A447"/><circle cx="37" cy="68" r="2" fill="#F2A447"/></g>
+      <g transform="translate(88 325) rotate(12 45 10)"><path d="m0 9 87-9-5 12L0 18z" fill="#E7A64E"/><path d="m0 9 10-1-2 9z" fill="#D4B18C"/><path d="m0 9 4 0-2 5z" fill="#283747"/></g>
+    </svg><div className="art-caption"><Sparkles size={14}/> Pass value forward</div>
+  </div>;
 }
 
 function Header() {
-  return (
-    <>
-      <div className="bg-[#123c30] text-center px-4 py-2 text-[11px] font-medium tracking-wide text-white/90 sm:text-xs">
-        A smarter way to shop for school essentials. <a href="#how-it-works" className="ml-1 font-bold text-[#ffc16f] underline underline-offset-2">See how it works</a>
-      </div>
-      <header className="sticky top-0 z-40 border-b border-[#e9ede9] bg-white/95 backdrop-blur-md">
-        <div className="container-shell flex h-[76px] items-center justify-between gap-6">
-          <Brand />
-          <nav className="hidden items-center gap-8 text-[13px] font-semibold text-[#526174] lg:flex" aria-label="Main navigation">
-            <a className="transition hover:text-[#174b3a]" href="#categories">Explore</a>
-            <a className="transition hover:text-[#174b3a]" href="#listings">Discover items</a>
-            <a className="transition hover:text-[#174b3a]" href="#how-it-works">How it works</a>
-          </nav>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <a href="/login" className="hidden px-3 py-2 text-[13px] font-bold text-[#34445a] transition hover:text-[#174b3a] sm:inline-flex">Log in</a>
-            <a href="/sell" className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#174b3a] px-4 text-[12px] font-bold text-white shadow-[0_4px_12px_rgba(23,75,58,.14)] transition hover:-translate-y-0.5 hover:bg-[#10392d] sm:px-5 sm:text-[13px]">
-              Start selling <ArrowUpRight size={15} />
-            </a>
-            <details className="relative lg:hidden">
-              <summary aria-label="Open navigation menu" className="grid h-10 w-10 cursor-pointer list-none place-items-center rounded-xl border border-[#e5ebe5] text-[#345443] [&::-webkit-details-marker]:hidden">
-                <Menu size={19} />
-              </summary>
-              <div className="absolute right-0 top-12 z-50 grid w-52 gap-1 rounded-2xl border border-[#e5ebe5] bg-white p-2 shadow-[0_16px_40px_rgba(20,45,30,.14)]">
-                <a className="rounded-xl px-3 py-3 text-[13px] font-semibold text-[#405348] hover:bg-[#f3f7f2]" href="#categories">Explore categories</a>
-                <a className="rounded-xl px-3 py-3 text-[13px] font-semibold text-[#405348] hover:bg-[#f3f7f2]" href="#listings">Discover items</a>
-                <a className="rounded-xl px-3 py-3 text-[13px] font-semibold text-[#405348] hover:bg-[#f3f7f2]" href="#how-it-works">How it works</a>
-                <a className="rounded-xl px-3 py-3 text-[13px] font-semibold text-[#405348] hover:bg-[#f3f7f2]" href="/login">Log in</a>
-              </div>
-            </details>
-          </div>
-        </div>
-      </header>
-    </>
-  );
-}
-
-function ProductCard({ item }: { item: (typeof sampleListings)[number] }) {
-  return (
-    <article className="group overflow-hidden rounded-2xl border border-[#e9ede9] bg-white transition duration-200 hover:-translate-y-1 hover:border-[#d3dfd5] hover:shadow-[0_14px_36px_rgba(24,48,37,.09)]">
-      <div className={`product-art relative h-[190px] ${item.art}`}>
-        <div className={`book-cover ${item.cover}`}>
-          <span>EDUSOKO FINDS</span>
-          <strong>{item.coverTitle}</strong>
-          <span>PRE-LOVED · READY TO LEARN</span>
-        </div>
-        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-[#4b5c50] backdrop-blur">Preview item</span>
-        <button aria-label={`Save ${item.title}`} className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-white/90 text-[#5d6b62] transition hover:text-[#b34e4e]">
-          <Heart size={15} />
-        </button>
-      </div>
-      <div className="p-4">
-        <div className="mb-1 flex items-center justify-between gap-2">
-          <span className="text-[10px] font-semibold text-[#6e7e73]">{item.condition}</span>
-          <span className="flex items-center gap-1 text-[10px] text-[#879188]"><MapPin size={11} />{item.area}</span>
-        </div>
-        <h3 className="truncate text-[14px] font-bold text-[#24364b]">{item.title}</h3>
-        <p className="mt-1 truncate text-[11px] text-[#89948d]">{item.meta}</p>
-        <div className="mt-3 flex items-end gap-2">
-          <span className="text-[17px] font-extrabold tracking-[-.5px] text-[#174b3a]">{item.price}</span>
-          {item.old && <span className="pb-0.5 text-[11px] text-[#a2aaa4] line-through">{item.old}</span>}
-        </div>
-      </div>
-    </article>
-  );
+  return <><div className="announcement"><span>KENYA'S MARKETPLACE FOR LEARNING ESSENTIALS</span><a href="#how-it-works">A smarter way to shop <ArrowUpRight size={12}/></a></div>
+    <header className="site-header"><div className="page-wrap header-inner"><Brand/><nav className="desktop-nav" aria-label="Main navigation"><a href="#categories">Explore categories</a><a href="#why-edusoko">Why EduSoko</a><a href="#how-it-works">How it works</a></nav>
+      <div className="header-actions"><a className="login-link" href="/login">Log in</a><a className="button button-primary button-small" href="/sell">Sell an item <ArrowUpRight size={15}/></a><details className="mobile-menu"><summary aria-label="Open navigation menu"><Menu size={21}/></summary><nav aria-label="Mobile navigation"><a href="#categories">Explore categories</a><a href="#why-edusoko">Why EduSoko</a><a href="#how-it-works">How it works</a><a href="/login">Log in</a><a href="/sell">Sell an item</a></nav></details></div>
+    </div></header></>;
 }
 
 export default function HomePage() {
-  return (
-    <main className="min-h-screen overflow-hidden bg-white">
-      <Header />
+  return <main><Header/>
+    <section className="hero-section"><div className="hero-grid page-wrap"><div className="hero-copy"><div className="eyebrow"><span className="eyebrow-dot"/> THE SCHOOL ESSENTIALS MARKETPLACE</div>
+      <h1>School essentials.<br/><em>Shared smarter.</em></h1><p className="hero-description">Find what your learner needs. Give out what they’ve outgrown. EduSoko helps families keep useful school essentials moving.</p>
+      <form action="/search" className="hero-search"><Search size={20} aria-hidden="true"/><input name="q" type="search" placeholder="Search books, uniforms, calculators..." aria-label="Search school essentials"/><button type="submit">Search <ArrowRight size={16}/></button></form>
+      <div className="popular-searches"><span>Popular:</span><a href="/search?q=textbooks">Textbooks</a><a href="/search?q=uniforms">Uniforms</a><a href="/search?q=school+bags">School bags</a></div>
+      <div className="hero-proof"><span className="proof-icon"><ShieldCheck size={17}/></span><span><b>Built around trust and clarity</b><small>Know the item. Know the condition. Connect directly.</small></span></div>
+    </div><HeroArtwork/></div><div className="hero-bottom page-wrap"><span>MADE FOR THE LEARNING COMMUNITY</span><span className="hero-bottom-line"/><span>BUY <i>·</i> SELL <i>·</i> EXCHANGE <i>·</i> GIVE</span></div></section>
 
-      <section className="relative bg-[#f6f8f4]">
-        <div className="hero-pattern absolute inset-0 opacity-40" />
-        <div className="container-shell relative grid min-h-[570px] items-center gap-10 py-14 md:grid-cols-[1.08fr_.92fr] md:py-20">
-          <div className="max-w-[610px]">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#dce8dd] bg-white/80 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.12em] text-[#37674c] shadow-sm">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#f4a340]" /> Kenya’s school essentials marketplace
-            </div>
-            <h1 className="max-w-[620px] text-[43px] font-extrabold leading-[1.06] tracking-[-2.4px] text-[#172b4d] sm:text-[55px] lg:text-[64px]">
-              Good things deserve a <span className="relative inline-block text-[#1d6548]">second school life<span className="absolute -bottom-1 left-0 h-[5px] w-full rounded-full bg-[#f4a340]/75" /></span>.
-            </h1>
-            <p className="mt-6 max-w-[490px] text-[15px] leading-7 text-[#657467] sm:text-[16px]">
-              Find the books, uniforms and learning essentials you need. Sell what your learner has outgrown. Pass value on.
-            </p>
+    <section id="categories" className="categories-section section-pad"><div className="page-wrap"><div className="section-heading"><div><span className="section-kicker">FIND YOUR NEXT SCHOOL ESSENTIAL</span><h2>Start with what you need.</h2><p>From the first school bell to the final exam, find the essentials that help learners move forward.</p></div><a className="text-link" href="/categories">Explore all categories <ArrowRight size={16}/></a></div>
+      <div className="category-grid">{categories.map(({name,detail,icon:Icon,tone})=><a className="category-card" href={`/categories/${name.toLowerCase().replaceAll(" ","-")}`} key={name}><span className={`category-icon ${tone}`}><Icon size={22} strokeWidth={1.8}/></span><span className="category-card-copy"><b>{name}</b><small>{detail}</small></span><ChevronRight className="category-arrow" size={17}/></a>)}</div>
+    </div></section>
 
-            <form action="/search" className="mt-8 flex max-w-[550px] items-center rounded-2xl border border-[#e1e8df] bg-white p-1.5 shadow-[0_12px_32px_rgba(36,64,43,.08)]">
-              <Search className="ml-3 shrink-0 text-[#789080]" size={19} />
-              <input name="q" aria-label="Search school essentials" placeholder="What are you looking for?" className="h-11 min-w-0 flex-1 bg-transparent px-3 text-[13px] text-[#24364b] outline-none placeholder:text-[#a0aaa2]" />
-              <button type="submit" className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl bg-[#174b3a] px-4 text-[12px] font-bold text-white transition hover:bg-[#10392d] sm:px-5 sm:text-[13px]">Search <ArrowRight size={15} /></button>
-            </form>
+    <section id="why-edusoko" className="purpose-section section-pad"><div className="page-wrap purpose-layout"><div className="purpose-intro"><span className="section-kicker">MORE THAN BUYING AND SELLING</span><h2>Good learning essentials should go further.</h2><p>School items often have plenty of life left in them. EduSoko makes it easier to pass that value to another family, learner or educator.</p><a className="text-link" href="#how-it-works">Discover how it works <ArrowRight size={16}/></a></div>
+      <div className="purpose-cards"><article className="purpose-card"><span className="purpose-icon green"><BookOpen size={21}/></span><span className="purpose-number">01 / FIND</span><h3>Find what you need</h3><p>Discover new and pre-loved essentials across learning levels, subjects and school life.</p></article><article className="purpose-card"><span className="purpose-icon orange"><HeartHandshake size={21}/></span><span className="purpose-number">02 / PASS ON</span><h3>Give useful things another turn</h3><p>Sell, exchange or give away items your learner no longer needs.</p></article><article className="purpose-card"><span className="purpose-icon blue"><Users size={21}/></span><span className="purpose-number">03 / CONNECT</span><h3>Deal with clarity</h3><p>Connect with other members, agree on the details and arrange a handover.</p></article></div>
+    </div></section>
 
-            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-[#819084]">
-              <span className="font-bold text-[#647467]">Popular:</span>
-              <a href="/search?q=textbooks" className="underline decoration-[#cbd8cc] underline-offset-4 hover:text-[#174b3a]">Textbooks</a>
-              <a href="/search?q=uniforms" className="underline decoration-[#cbd8cc] underline-offset-4 hover:text-[#174b3a]">Uniforms</a>
-              <a href="/search?q=calculators" className="underline decoration-[#cbd8cc] underline-offset-4 hover:text-[#174b3a]">Calculators</a>
-              <a href="/search?q=school+bags" className="underline decoration-[#cbd8cc] underline-offset-4 hover:text-[#174b3a]">School bags</a>
-            </div>
+    <section id="how-it-works" className="how-section section-pad"><div className="page-wrap"><div className="how-heading"><span className="section-kicker">STRAIGHTFORWARD FROM THE START</span><h2>A better way to keep school essentials moving.</h2></div>
+      <div className="steps-grid"><div className="step"><span className="step-count">01</span><span className="step-icon"><Search size={21}/></span><h3>Discover</h3><p>Search by item, category or learning need. Explore options at your own pace.</p></div><div className="step-connector"/><div className="step"><span className="step-count">02</span><span className="step-icon"><Users size={21}/></span><h3>Connect</h3><p>Ask questions, discuss condition and agree on the details with the other person.</p></div><div className="step-connector"/><div className="step"><span className="step-count">03</span><span className="step-icon"><Truck size={21}/></span><h3>Complete the handover</h3><p>Arrange collection or delivery and confirm that the item has changed hands.</p></div></div>
+      <p className="direct-note"><ShieldCheck size={15}/> Payments and handovers are agreed directly between members. Always follow safe-trading guidance.</p>
+    </div></section>
 
-            <div className="mt-9 flex items-center gap-5 border-t border-[#e3eae1] pt-6">
-              <div className="flex -space-x-2">
-                {["bg-[#d8a47e]", "bg-[#8aaf9b]", "bg-[#d5c18e]", "bg-[#a8b7ce]"].map((c, i) => <span key={i} className={`grid h-8 w-8 place-items-center rounded-full border-2 border-[#f6f8f4] ${c} text-[9px] font-bold text-white`}>{["P","S","T","L"][i]}</span>)}
-              </div>
-              <p className="text-[11px] leading-4 text-[#758477]"><strong className="text-[#344b3b]">For families, learners & educators</strong><br />Buy better. Waste less. Keep learning.</p>
-            </div>
-          </div>
+    <section className="sell-banner-section"><div className="page-wrap"><div className="sell-banner"><div className="sell-banner-mark"><GraduationCap size={34}/></div><div className="sell-banner-copy"><span>MAKE ROOM. PASS VALUE ON.</span><h2>Someone else could use what you no longer need.</h2><p>List a school essential and help it find its next learner.</p></div><a className="button button-warm" href="/sell">Start selling <ArrowUpRight size={17}/></a><div className="banner-decoration" aria-hidden="true"/></div></div></section>
 
-          <div className="relative mx-auto hidden h-[440px] w-full max-w-[490px] md:block">
-            <div className="absolute right-3 top-5 h-[340px] w-[340px] rounded-full bg-[#e6eee4]" />
-            <div className="absolute right-0 top-0 h-[370px] w-[370px] rounded-full border border-[#d9e5d8]" />
-            <div className="absolute left-4 top-12 h-[310px] w-[310px] rounded-full border border-dashed border-[#cfddcf]" />
-            <div className="absolute left-[80px] top-[72px] h-[285px] w-[285px] rotate-[-8deg] rounded-[34px] bg-[#174b3a] p-6 shadow-[0_28px_60px_rgba(22,64,47,.22)]">
-              <div className="flex items-center justify-between text-white/70"><span className="text-[10px] font-bold uppercase tracking-[.2em]">The learning loop</span><Sparkles size={17} /></div>
-              <div className="mt-10 text-[39px] font-black leading-[.98] tracking-[-2px] text-white">Pass it<br />forward<span className="text-[#f4a340]">.</span></div>
-              <div className="mt-5 h-px bg-white/20" />
-              <div className="mt-4 flex items-center justify-between text-[11px] text-white/75"><span>Learn. Share. Repeat.</span><ArrowUpRight size={16} /></div>
-              <div className="absolute -bottom-5 right-7 h-[104px] w-[82px] rotate-[17deg] rounded-md bg-[#f4a340] p-2 shadow-xl">
-                <div className="h-full rounded border border-white/40 p-2 text-[8px] font-black leading-3 text-[#5e401e]">A NEW<br />CHAPTER<br /><span className="mt-2 block text-[20px]">↗</span></div>
-              </div>
-            </div>
-            <div className="absolute -left-1 top-[105px] flex items-center gap-3 rounded-2xl border border-[#e8eee7] bg-white p-3.5 shadow-[0_12px_30px_rgba(35,57,42,.10)]">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#edf4ec] text-[#286348]"><BookOpen size={19} /></span>
-              <span><strong className="block text-[12px] text-[#24364b]">Books find new readers</strong><small className="text-[10px] text-[#8b978e]">Keep knowledge moving</small></span>
-            </div>
-            <div className="absolute -right-2 bottom-[54px] flex items-center gap-3 rounded-2xl border border-[#e8eee7] bg-white p-3.5 shadow-[0_12px_30px_rgba(35,57,42,.10)]">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#fff3e3] text-[#b77932]"><Tag size={19} /></span>
-              <span><strong className="block text-[12px] text-[#24364b]">Value goes further</strong><small className="text-[10px] text-[#8b978e]">Buy, sell, swap or give</small></span>
-            </div>
-            <div className="absolute bottom-2 left-[92px] flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[10px] font-bold text-[#42634d] shadow-md"><span className="h-2 w-2 rounded-full bg-[#70a77d]" /> A more thoughtful marketplace</div>
-          </div>
-        </div>
-      </section>
-
-      <section className="border-y border-[#edf0ec] bg-white">
-        <div className="container-shell grid grid-cols-2 gap-5 py-5 sm:grid-cols-4 sm:gap-8">
-          {[
-            { icon: ShieldCheck, title: "Shop with clarity", sub: "Know who you’re dealing with" },
-            { icon: RefreshCwIcon, title: "Give items another turn", sub: "Buy, sell, exchange or give" },
-            { icon: MapPin, title: "Find items nearby", sub: "Discover by your area" },
-            { icon: Heart, title: "Keep value in use", sub: "Less waste, more opportunity" },
-          ].map(({ icon: Icon, title, sub }) => <div key={title} className="flex items-center gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#f0f5ef] text-[#3b6d4d]"><Icon size={17} /></span><span><strong className="block text-[11px] text-[#34475a] sm:text-[12px]">{title}</strong><small className="mt-0.5 block text-[9px] text-[#89948c] sm:text-[10px]">{sub}</small></span></div>)}
-        </div>
-      </section>
-
-      <section id="categories" className="container-shell py-16 sm:py-20">
-        <div className="mb-8 flex items-end justify-between gap-4">
-          <div><span className="eyebrow">Explore the marketplace</span><h2 className="mt-2 text-[27px] font-extrabold tracking-[-1px] text-[#172b4d] sm:text-[34px]">What are you looking for?</h2><p className="mt-2 text-[13px] text-[#849087]">A place for everything that helps a learner thrive.</p></div>
-          <a href="/categories" className="mb-1 hidden items-center gap-2 text-[12px] font-bold text-[#245c43] sm:inline-flex">All categories <ArrowRight size={15} /></a>
-        </div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {categories.map(({ name, detail, icon: Icon, tone }) => <a key={name} href={`/categories/${name.toLowerCase().replaceAll(" ", "-")}`} className="group rounded-2xl border border-[#e9ede9] bg-white p-4 transition hover:-translate-y-1 hover:border-[#cdddcf] hover:shadow-[0_10px_24px_rgba(31,65,43,.07)] sm:p-5"><span className={`mb-5 grid h-11 w-11 place-items-center rounded-[14px] ${tone} transition group-hover:scale-105`}><Icon size={20} strokeWidth={1.8} /></span><strong className="block text-[13px] font-bold text-[#293c50]">{name}</strong><span className="mt-1 block text-[10px] text-[#8b978e]">{detail}</span><ArrowUpRight className="mt-4 text-[#9eaaa0] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#245c43]" size={15} /></a>)}
-        </div>
-      </section>
-
-      <section id="listings" className="bg-[#f7f8f5] py-16 sm:py-20">
-        <div className="container-shell">
-          <div className="mb-8 flex items-end justify-between gap-4">
-            <div><span className="eyebrow">A little inspiration</span><h2 className="mt-2 text-[27px] font-extrabold tracking-[-1px] text-[#172b4d] sm:text-[34px]">Good finds go a long way.</h2><p className="mt-2 text-[13px] text-[#849087]">A preview of the kinds of essentials you’ll find on EduSoko.</p></div>
-            <a href="/search" className="mb-1 hidden items-center gap-2 text-[12px] font-bold text-[#245c43] sm:inline-flex">Explore items <ArrowRight size={15} /></a>
-          </div>
-          <div className="mb-5 flex flex-wrap gap-2">
-            {["All items", "Books", "Uniforms", "Stationery", "Under KSh 500"].map((label, i) => <a key={label} href={i === 0 ? "/search" : `/search?filter=${encodeURIComponent(label)}`} className={`rounded-full border px-4 py-2 text-[10px] font-bold transition ${i === 0 ? "border-[#174b3a] bg-[#174b3a] text-white" : "border-[#e1e7df] bg-white text-[#718075] hover:border-[#b8cbb9] hover:text-[#174b3a]"}`}>{label}</a>)}
-          </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
-            {sampleListings.map((item) => <ProductCard key={item.title} item={item} />)}
-          </div>
-          <p className="mt-4 text-center text-[10px] text-[#9aa49c]">Illustrative preview cards — live listings will appear when marketplace inventory is connected.</p>
-        </div>
-      </section>
-
-      <section id="how-it-works" className="container-shell py-16 sm:py-20">
-        <div className="mx-auto max-w-[590px] text-center"><span className="eyebrow">Simple by design</span><h2 className="mt-2 text-[28px] font-extrabold tracking-[-1.2px] text-[#172b4d] sm:text-[36px]">One marketplace. More ways to make it count.</h2><p className="mt-3 text-[13px] leading-6 text-[#829087]">Whether you’re looking for a bargain or clearing space at home, getting started should feel effortless.</p></div>
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
-          {[
-            { n: "01", icon: Search, title: "Find what you need", body: "Search by item, subject, level or location. Discover useful essentials without the endless hunt." },
-            { n: "02", icon: Users, title: "Connect with people", body: "Talk through the details, make an offer, or arrange an exchange that works for both sides." },
-            { n: "03", icon: Truck, title: "Make the handover", body: "Agree on payment and collection directly. Confirm the handover and keep the value moving." },
-          ].map(({ n, icon: Icon, title, body }) => <div key={n} className="relative rounded-2xl border border-[#e8ede7] p-6 sm:p-7"><span className="absolute right-6 top-6 text-[11px] font-extrabold tracking-widest text-[#d2dcd2]">{n}</span><span className="grid h-11 w-11 place-items-center rounded-[14px] bg-[#edf4ed] text-[#286348]"><Icon size={20} /></span><h3 className="mt-6 text-[16px] font-bold text-[#273b50]">{title}</h3><p className="mt-2 text-[12px] leading-6 text-[#819087]">{body}</p></div>)}
-        </div>
-      </section>
-
-      <section className="container-shell pb-16 sm:pb-20">
-        <div className="relative overflow-hidden rounded-[26px] bg-[#174b3a] px-6 py-10 sm:px-12 sm:py-14">
-          <div className="absolute -right-10 -top-24 h-72 w-72 rounded-full border border-white/10" /><div className="absolute -right-2 -top-16 h-56 w-56 rounded-full border border-white/10" />
-          <div className="relative flex flex-col items-start justify-between gap-7 md:flex-row md:items-center">
-            <div className="max-w-[540px]"><span className="text-[10px] font-bold uppercase tracking-[.16em] text-[#f5bd76]">Have something to pass on?</span><h2 className="mt-3 text-[30px] font-extrabold leading-tight tracking-[-1px] text-white sm:text-[39px]">Someone else could make great use of it.</h2><p className="mt-3 text-[13px] leading-6 text-white/70">List school essentials, find a new home for them, and help another learner get what they need.</p></div>
-            <a href="/sell" className="inline-flex h-12 shrink-0 items-center gap-3 rounded-xl bg-[#f4a340] px-6 text-[12px] font-extrabold text-[#352718] transition hover:-translate-y-0.5 hover:bg-[#ffb65c]">List an item <ArrowUpRight size={17} /></a>
-          </div>
-        </div>
-      </section>
-
-      <footer className="border-t border-[#e9ede9] bg-[#fbfcfa]">
-        <div className="container-shell grid gap-10 py-10 sm:grid-cols-[1.4fr_1fr_1fr_1fr] sm:py-14">
-          <div><Brand /><p className="mt-4 max-w-[230px] text-[11px] leading-5 text-[#859188]">The marketplace for learning essentials. Buy better, waste less, keep learning.</p><p className="mt-5 text-[10px] text-[#a1aaa3]">Made for the learning community in Kenya.</p></div>
-          <div><strong className="text-[11px] text-[#34475a]">Explore</strong><div className="mt-4 grid gap-3 text-[11px] text-[#849087]"><a href="/search">Browse items</a><a href="/categories">Categories</a><a href="/sell">Sell an item</a></div></div>
-          <div><strong className="text-[11px] text-[#34475a]">Community</strong><div className="mt-4 grid gap-3 text-[11px] text-[#849087]"><a href="#how-it-works">How it works</a><a href="/safety">Safety centre</a><a href="/help">Help & support</a></div></div>
-          <div><strong className="text-[11px] text-[#34475a]">Your account</strong><div className="mt-4 grid gap-3 text-[11px] text-[#849087]"><a href="/login">Log in</a><a href="/register">Create account</a><a href="/account">My EduSoko</a></div></div>
-        </div>
-        <div className="border-t border-[#e9ede9]"><div className="container-shell flex flex-col gap-2 py-5 text-[10px] text-[#9aa49c] sm:flex-row sm:items-center sm:justify-between"><span>© {new Date().getFullYear()} EduSoko. All rights reserved.</span><span className="flex items-center gap-1">A little more value in every school year <Heart size={11} className="text-[#d28d46]" /></span></div></div>
-      </footer>
-    </main>
-  );
-}
-
-function RefreshCwIcon({ size = 18 }: { size?: number }) {
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5" /><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3" /></svg>;
+    <footer className="site-footer"><div className="page-wrap footer-main"><div className="footer-brand"><Brand/><p>The marketplace for learning essentials. Buy better, waste less, keep learning.</p><span>Made for Kenya's learning community.</span></div><div className="footer-column"><b>Marketplace</b><a href="/search">Browse items</a><a href="/categories">Categories</a><a href="/sell">Sell an item</a></div><div className="footer-column"><b>Community</b><a href="#how-it-works">How it works</a><a href="/safety">Safety centre</a><a href="/help">Help & support</a></div><div className="footer-column"><b>Your account</b><a href="/login">Log in</a><a href="/register">Create account</a><a href="/account">My EduSoko</a></div></div>
+      <div className="footer-bottom"><div className="page-wrap"><span>© {new Date().getFullYear()} EduSoko. All rights reserved.</span><span>Pass value forward <HeartHandshake size={14}/></span></div></div>
+    </footer></main>;
 }
