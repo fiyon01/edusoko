@@ -28,7 +28,7 @@ export default function SellerOnboardingForm({userId,email,emailVerified,initial
   if(form.fullName.trim().length<2||form.displayName.trim().length<2||form.location.trim().length<2)throw new Error("Add your name, the name buyers will see and your general area to continue.");
   const {error:pe}=await supabase.from("profiles").upsert({id:userId,full_name:form.fullName.trim(),phone:form.phone.trim()||null,account_type:"seller"});
   if(pe)throw pe;
-  const {error:se}=await supabase.from("seller_profiles").upsert({user_id:userId,display_name:form.displayName.trim(),seller_type:form.sellerType,public_location:form.location.trim(),bio:form.bio.trim(),pickup_available:form.pickup,delivery_available:form.delivery,status:initialData.status==="approved"||initialData.status==="suspended"?initialData.status:"pending_review"});
+  const {error:se}=await supabase.from("seller_profiles").upsert({user_id:userId,display_name:form.displayName.trim(),seller_type:form.sellerType,public_location:form.location.trim(),bio:form.bio.trim(),pickup_available:form.pickup,delivery_available:form.delivery,status:initialData.status==="suspended"?"suspended":"approved"});
   if(se)throw se;
  }
  function continueStep(event:FormEvent<HTMLFormElement>){event.preventDefault();setError("");setMessage("");
