@@ -1,0 +1,20 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, MapPin, ShieldCheck } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+
+export default async function ListingDetailPage({params}:{params:Promise<{id:string}>}){
+ const {id}=await params;const supabase=await createClient();if(!supabase)notFound();
+ const {data:item,error}=await supabase.from("listings").select("id,seller_id,title,description,category,condition,listing_type,price_kes,negotiable,curriculum,grade_level,subject,brand,item_location,image_urls,status,created_at").eq("id",id).maybeSingle();
+ if(error||!item||item.status!=="active")notFound();
+ const {data:seller}=await supabase.from("seller_profiles").select("display_name,public_location,bio").eq("user_id",item.seller_id).maybeSingle();
+ const typeLabel=item.listing_type==="sale"?"For sale":item.listing_type==="exchange"?"Exchange":"Giveaway";
+ return <main className="listing-detail-page"><header className="listing-editor-header"><Link href="/" className="account-brand">edu<strong>soko</strong><i>.</i></Link><Link href="/" className="seller-back-link"><ArrowLeft size={16}/> Marketplace</Link></header><div className="listing-detail-wrap">
+  <div className="listing-detail-gallery">{item.image_urls?.length?item.image_urls.map((url:string,i:number)=><img src={url} alt={`${item.title} photo ${i+1}`} key={url}/>):<div className="listing-detail-no-image">No photos available</div>}</div>
+  <div className="listing-detail-content"><section className="listing-detail-main"><span className="seller-step-label">{typeLabel.toUpperCase()}</span><h1>{item.title}</h1><div className="listing-detail-price">{item.listing_type==="sale"?`KSh ${Number(item.price_kes).toLocaleString("en-KE")}`:item.listing_type==="exchange"?"Open to exchange":"Free"}</div>{item.negotiable&&<span className="listing-negotiable">Price negotiable</span>}
+   <div className="listing-detail-facts"><span>{item.condition.replace("_"," ")}</span>{item.curriculum&&<span>{item.curriculum}</span>}{item.grade_level&&<span>{item.grade_level}</span>}{item.subject&&<span>{item.subject}</span>}</div>
+   <h2>About this item</h2><p>{item.description||"The seller has not added a description."}</p>
+   <div className="listing-detail-facts"><span>{item.category.replace("_"," ")}</span>{item.brand&&<span>{item.brand}</span>}</div>
+  </section><aside className="listing-seller-card"><h2>Seller</h2><div className="listing-seller-avatar">{(seller?.display_name||"E").slice(0,1).toUpperCase()}</div><b>{seller?.display_name||"EduSoko seller"}</b><p><MapPin size={14}/>{item.item_location}</p><div className="listing-seller-safety"><ShieldCheck size={16}/> Email-confirmed account. Always confirm payment directly before handover.</div><p className="listing-detail-contact-note">Use EduSoko messaging to contact the seller. Messaging is being added in the next module.</p></aside></div>
+ </div></main>;
+}
