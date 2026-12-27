@@ -1,0 +1,20 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { ArrowLeft, ArrowRight, ExternalLink, PackagePlus } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+
+export const metadata:Metadata={title:"My listings | EduSoko"};
+const statusText:Record<string,string>={active:"Live",reserved:"Reserved",sold:"Sold",given_away:"Given away",unavailable:"Paused",removed:"Removed",expired:"Expired"};
+const categoryText:Record<string,string>={textbooks:"Textbooks & revision",uniforms:"Uniforms & shoes",bags:"Bags & accessories",maths_science:"Maths & science",stationery:"Stationery",technology:"Learning technology",school_equipment:"School equipment",other:"Other essentials"};
+export default async function SellerListingsPage({searchParams}:{searchParams:Promise<{created?:string}>}){
+ const params=await searchParams;const supabase=await createClient();
+ if(!supabase)return <main className="account-page"><div className="account-card"><h1>My listings</h1><p>Connect Supabase to manage listings.</p></div></main>;
+ const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login?next=/sell/listings");
+ const {data:items,error}=await supabase.from("listings").select("id,title,category,condition,listing_type,price_kes,status,image_urls,created_at").eq("seller_id",user.id).order("created_at",{ascending:false});
+ return <main className="seller-dashboard"><header className="seller-dashboard-header"><Link href="/" className="account-brand">edu<strong>soko</strong><i>.</i></Link><Link href="/account" className="seller-back-link"><ArrowLeft size={16}/> Dashboard</Link></header><div className="seller-dashboard-main">
+  <div className="seller-dashboard-top"><div><span className="seller-dashboard-eyebrow">YOUR SELLER WORKSPACE</span><h1>My listings</h1><p>Manage the items you have put up for sale, exchange or giveaway.</p></div><Link href="/sell/new" className="seller-dashboard-primary"><PackagePlus size={17}/> Add a listing <ArrowRight size={16}/></Link></div>
+  {params.created&&<div className="listing-published-message">Your listing has been published. Buyers can now discover it.</div>}
+  {error?<div className="seller-dashboard-card"><p>We couldn’t load your listings. Refresh the page to try again.</p></div>:!items?.length?<div className="seller-dashboard-card"><div className="seller-dashboard-empty"><div className="seller-dashboard-empty-icon"><PackagePlus size={23}/></div><h3>Your first listing starts here</h3><p>Pass on books, uniforms, stationery and other useful school essentials. Add a clear photo and a few details.</p><Link href="/sell/new" className="seller-dashboard-secondary">Create your first listing <ArrowRight size={15}/></Link></div></div>:<div className="seller-listing-grid">{items.map(item=><article className="seller-listing-card" key={item.id}><div className="seller-listing-thumb">{item.image_urls?.[0]?<img src={item.image_urls[0]} alt="" loading="lazy"/>:<PackagePlus size={26}/>}<span className={`seller-listing-status status-${item.status}`}>{statusText[item.status]||item.status}</span></div><div className="seller-listing-card-body"><small>{categoryText[item.category]||item.category} · {item.condition.replace("_"," ")}</small><h2>{item.title}</h2><b>{item.listing_type==="sale"?`KSh ${Number(item.price_kes).toLocaleString("en-KE")}`:item.listing_type==="exchange"?"Exchange":"Free"}</b><div className="seller-listing-card-actions"><Link href={`/listings/${item.id}`}>View listing <ExternalLink size={13}/></Link><span>{new Date(item.created_at).toLocaleDateString("en-KE",{day:"numeric",month:"short",year:"numeric"})}</span></div></div></article>)}</div>}
+ </div></main>;
+}
