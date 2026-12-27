@@ -6,12 +6,14 @@ import { FormEvent, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, Eye, EyeOff, LoaderCircle, ShieldCheck, ShoppingBag, Store } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
-type Mode = "login" | "signup";\ntype AccountType = "buyer" | "seller";
+type Mode = "login" | "signup";
+type AccountType = "buyer" | "seller";
 
 export default function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
   const params = useSearchParams();
-  const [name, setName] = useState("");\n  const [accountType, setAccountType] = useState<AccountType>("buyer");
+  const [name, setName] = useState("");
+  const [accountType, setAccountType] = useState<AccountType>("buyer");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
