@@ -90,7 +90,7 @@ export default function SellerOnboardingForm({ userId, email, initialData }: {
       bio: form.bio.trim(),
       pickup_available: form.pickup,
       delivery_available: form.delivery,
-      status: "pending_review",
+      status: initialData.status === "approved" || initialData.status === "suspended" ? initialData.status : "pending_review",
     });
     if (sellerError) {
       setError(sellerError.message);
