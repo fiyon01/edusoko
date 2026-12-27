@@ -22,12 +22,12 @@ export default async function AccountPage() {
   const isSeller = Boolean(seller);
   const sellerStatus = seller?.status || "not_started";
   const statusLabel = sellerStatus === "approved" ? "Seller profile approved" : sellerStatus === "suspended" ? "Seller profile restricted" : sellerStatus === "pending_review" ? "Seller profile under review" : "Seller profile not completed";
-  const identityLabel = identity === "approved" ? "Identity checked" : identity === "pending" ? "Identity review in progress" : identity === "rejected" ? "Identity check needs attention" : "Optional identity check";
+  const identityLabel = identity === "approved" ? "Identity checked" : identity === "pending" ? "Identity review in progress" : identity === "rejected" ? "Identity check needs attention" : "Optional identity check";\n  const emailLabel = user.email_confirmed_at ? "Email confirmed" : "Email confirmation pending";
   return (
     <main className="seller-dashboard">
       <header className="seller-dashboard-header">
         <Link href="/" className="account-brand">edu<strong>soko</strong><i>.</i></Link>
-        <div style={{display:"flex",alignItems:"center",gap:18}}><Link href="/search" className="login-link">Explore marketplace</Link><SignOutButton/></div>
+        <div style={{display:"flex",alignItems:"center",gap:18}}><Link href="/" className="login-link">Explore marketplace</Link><SignOutButton/></div>
       </header>
       <div className="seller-dashboard-main">
         <div className="seller-dashboard-top">
@@ -47,13 +47,13 @@ export default async function AccountPage() {
           </section>
           <aside className="seller-dashboard-card">
             <h2>Account & trust</h2><p>Your account status at a glance.</p>
-            <div className="seller-dashboard-status"><span className="seller-dashboard-status-icon"><CheckCircle2 size={17}/></span><span><b>Email confirmed</b><small>{user.email}</small></span></div>
+            <div className="seller-dashboard-status"><span className="seller-dashboard-status-icon"><CheckCircle2 size={17}/></span><span><b>{emailLabel}</b><small>{user.email}</small></span></div>
             <div className="seller-dashboard-status"><span className="seller-dashboard-status-icon"><Store size={17}/></span><span><b>{statusLabel}</b><small>{seller?.public_location || "No public seller location yet"}</small></span></div>
             <div className="seller-dashboard-status"><span className="seller-dashboard-status-icon"><ShieldCheck size={17}/></span><span><b>{identityLabel}</b><small>National ID is not required for ordinary listings.</small></span></div>
             <div className="seller-dashboard-links">
               <Link className="seller-dashboard-link" href="/sell/onboarding">Seller profile <ArrowRight size={15}/></Link>
               <Link className="seller-dashboard-link" href="/search">Saved & discover <ArrowRight size={15}/></Link>
-              <Link className="seller-dashboard-link" href="/help">Help & safety <ArrowRight size={15}/></Link>
+              <Link className="seller-dashboard-link" href="/">Help & safety <ArrowRight size={15}/></Link>
             </div>
             <div className="seller-dashboard-note">Keep conversations on EduSoko where possible. Never rely on a payment screenshot as proof of payment; confirm funds independently before handing over an item.</div>
           </aside>
