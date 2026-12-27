@@ -37,16 +37,20 @@ function Brand() {
   return (
     <a href="/" aria-label="EduSoko home" className="flex shrink-0 items-center gap-2.5">
       <span className="grid h-10 w-10 place-items-center rounded-[13px] bg-[#174b3a] text-white shadow-sm">
-        <span className="relative flex h-6 w-6 items-center justify-center rounded-md border-2 border-white/90">
-          <span className="absolute -right-1 -top-1 h-3 w-2 rounded-sm bg-[#f4a340]" />
-          <span className="h-3 w-3 rounded-sm border border-white/90" />
-        </span>
+        <svg aria-hidden="true" viewBox="0 0 48 48" className="h-8 w-8" fill="none">
+          <path d="M5.5 13.5 18.5 9l10 4v24l-10-4-13 4V13.5Z" fill="#F4A340" />
+          <path d="M18.5 9v24M8 18.5l7.5-2.5M8 24l7.5-2.5" stroke="#102D46" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="m28.5 13 9-3v22.5l-9 4.5V13Z" fill="#fff" />
+          <path d="M28.5 13v24" stroke="#102D46" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M25 38h17l-3.2-12H29" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="32" cy="42" r="2.1" fill="#F4A340" />
+          <circle cx="40" cy="42" r="2.1" fill="#F4A340" />
+        </svg>
       </span>
-      <span className="text-[21px] font-extrabold tracking-[-1.1px] text-[#172b4d]">edu<span className="text-[#174b3a]">soko</span><span className="text-[#f4a340]">.</span></span>
+      <span className="text-[21px] font-extrabold tracking-[-1.1px] text-[#172b4d]">Edu<span className="text-[#174b3a]">Soko</span></span>
     </a>
   );
 }
-
 function Header() {
   return (
     <>
