@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #172b4d;
+  --ink-soft: #40516b;
+  --muted: #718096;
+  --brand: #174b3a;
+  --brand-dark: #10392d;
+  --brand-soft: #eaf3ed;
+  --sun: #f4a340;
+  --paper: #f7f8f5;
+  --line: #e7ebe6;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+a { color: inherit; text-decoration: none; }
+::selection { background: #dcebe0; color: var(--brand-dark); }
+
+.container-shell {
+  width: min(1180px, calc(100% - 48px));
+  margin-inline: auto;
+}
+.eyebrow {
+  color: var(--brand);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.hero-pattern {
+  background-image: radial-gradient(rgba(23,75,58,.10) .8px, transparent .8px);
+  background-size: 18px 18px;
+}
+.product-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+.product-art::before {
+  content: "";
+  position: absolute;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: rgba(255,255,255,.62);
+  z-index: -1;
+}
+.book-cover {
+  width: 88px;
+  height: 116px;
+  border-radius: 5px 9px 9px 5px;
+  box-shadow: 8px 9px 18px rgba(27,42,35,.18), inset 5px 0 rgba(0,0,0,.10);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px 9px;
+  transform: rotate(-7deg);
+  color: white;
+}
+.book-cover span:first-child { font-size: 8px; letter-spacing: .12em; font-weight: 800; }
+.book-cover strong { font-family: Georgia, serif; font-size: 17px; line-height: 1.05; }
+.book-cover span:last-child { font-size: 7px; opacity: .8; }
+@media (max-width: 640px) {
+  .container-shell { width: min(100% - 32px, 1180px); }
+  html { scroll-behavior: auto; }
+}
