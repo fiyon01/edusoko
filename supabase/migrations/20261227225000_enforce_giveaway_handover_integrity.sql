@@ -103,7 +103,17 @@ $$;
 
 
 -- A person who requested a giveaway must be able to see its title/location
--- after it becomes reserved or completed, even though it is no longer public.
+-- after it becomes reserved or completed, without creating recursive RLS checks.
+create or replace function public.can_view_requested_giveaway(p_listing_id uuid)
+returns boolean language sql stable security definer set search_path = '' as $
+  select exists (
+    select 1 from public.giveaway_requests gr
+    where gr.listing_id = p_listing_id and gr.requester_id = (select auth.uid())
+  );
+$;
+revoke all on function public.can_view_requested_giveaway(uuid) from public;
+grant execute on function public.can_view_requested_giveaway(uuid) to anon, authenticated;
+
 drop policy if exists "Public can view active listings" on public.listings;
 create policy "Public can view active listings"
 on public.listings for select to anon, authenticated
@@ -111,8 +121,5 @@ using (
   status = 'active'
   or seller_id = (select auth.uid())
   or public.is_app_admin()
-  or exists (
-    select 1 from public.giveaway_requests gr
-    where gr.listing_id = listings.id and gr.requester_id = (select auth.uid())
-  )
+  or public.can_view_requested_giveaway(id)
 );
