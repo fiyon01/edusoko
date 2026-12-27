@@ -1,14 +1,15 @@
 import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
 import PwaRegister from "@/components/pwa-register";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "EduSoko — Give school essentials a second life",
+    default: "EduSoko — School essentials, shared smarter",
     template: "%s | EduSoko",
   },
   description:
-    "Buy, sell, exchange and give away school essentials. A smarter marketplace for families, learners and educators in Kenya.",
+    "Discover, buy, sell, exchange and give away school essentials. EduSoko is a marketplace for families, learners and educators in Kenya.",
   applicationName: "EduSoko",
   manifest: "/manifest.webmanifest",
   icons: {
@@ -32,7 +33,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({
   children,
-}: Readonly<{ children: React.ReactNode }>) {
+}: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en-KE">
       <body>

@@ -5,20 +5,18 @@ self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
     const page = await fetch("/", { cache: "reload" });
+
     if (page.ok) {
       await cache.put("/", page.clone());
 
-      // Pre-cache the critical Next.js assets referenced by the homepage so
-      // the first offline reload has its CSS and JavaScript available.
+      // Pre-cache critical Next.js assets referenced by the homepage.
       const html = await page.text();
       const assets = [...html.matchAll(/(?:src|href)=["']([^"']*\/_next\/static\/[^"']+)["']/g)]
         .map((match) => new URL(match[1], self.location.origin).href);
       await Promise.allSettled([...new Set(assets)].map((asset) => cache.add(asset)));
     }
 
-    await Promise.allSettled(
-      APP_SHELL.slice(1).map((asset) => cache.add(asset))
-    );
+    await Promise.allSettled(APP_SHELL.slice(1).map((asset) => cache.add(asset)));
   })());
   self.skipWaiting();
 });
@@ -42,7 +40,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
 
-  // Next.js build assets are immutable and safe to cache aggressively.
+  // Immutable Next.js build assets are safe to cache aggressively.
   if (url.pathname.startsWith("/_next/static/")) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
@@ -57,7 +55,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   // Only the public homepage is eligible for offline HTML caching.
-  // Future account, messaging and transaction pages must remain network-only.
+  // Account, messaging and transaction pages must remain network-only.
   if (request.mode === "navigate" && url.pathname === "/") {
     event.respondWith((async () => {
       try {
