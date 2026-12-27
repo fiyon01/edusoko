@@ -75,10 +75,10 @@ export default function AuthForm({ mode }: { mode: Mode }) {
         </Link>
         <div className="auth-story-copy">
           <span className="auth-eyebrow">THE MARKETPLACE FOR LEARNING ESSENTIALS</span>
-          <h1>{isSignup ? <>Good things<br/><em>start here.</em></> : <>Welcome back<br/><em>to your soko.</em></>}</h1>
-          <p>{isSignup ? "Create one account to discover, buy, sell, exchange and give away school essentials." : "Sign in to continue your conversations, manage your listings and keep your school essentials organised."}</p>
+          <h1>{isSignup ? <>School essentials.<br/><em>One soko.</em></> : <>Welcome back.<br/><em>Let’s continue.</em></>}</h1>
+          <p>{isSignup ? "Buy, sell, exchange and give away textbooks, uniforms, stationery and other school essentials." : "Access your saved items, seller listings and conversations."}</p>
         </div>
-        <div className="auth-story-foot"><ShieldCheck size={17}/><span>A community marketplace. Your account stays yours.</span></div>
+        <div className="auth-story-foot"><ShieldCheck size={17}/><span>One account. Choose Buyer or Seller when you join.</span></div>
         <div className="auth-decoration auth-decoration-one"/><div className="auth-decoration auth-decoration-two"/>
       </section>
 
