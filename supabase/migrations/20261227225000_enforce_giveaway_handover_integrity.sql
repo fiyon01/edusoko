@@ -80,3 +80,18 @@ using (
     )
   )
 );
+
+
+-- Listing status notifications are reserved for administrator/moderation changes.
+-- Seller actions and giveaway reservation events already have their own feedback.
+create or replace function public.notify_listing_status_change()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if new.status is distinct from old.status and public.is_app_admin() then
+    perform public.create_notification(new.seller_id,'listing_status_changed','Listing status updated',
+      'Your listing "' || new.title || '" is now ' || replace(new.status,'_',' ') || '.',
+      '/sell/listings','listing',new.id,(select auth.uid()));
+  end if;
+  return new;
+end;
+$$;
