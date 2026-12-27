@@ -21,7 +21,7 @@ export default async function AccountPage() {
   const identity = identityRows?.[0]?.status || "not_submitted";
   const isSeller = Boolean(seller);
   const sellerStatus = seller?.status || "not_started";
-  const statusLabel = sellerStatus === "approved" ? "Seller profile approved" : sellerStatus === "suspended" ? "Seller profile restricted" : sellerStatus === "pending_review" ? "Seller profile under review" : "Seller profile not completed";
+  const statusLabel = sellerStatus === "approved" ? "Basic seller access active" : sellerStatus === "suspended" ? "Seller profile restricted" : sellerStatus === "pending_review" ? "Seller profile under review" : "Seller profile not completed";
   const identityLabel = identity === "approved" ? "Identity checked" : identity === "pending" ? "Identity review in progress" : identity === "rejected" ? "Identity check needs attention" : "Optional identity check";\n  const emailLabel = user.email_confirmed_at ? "Email confirmed" : "Email confirmation pending";
   return (
     <main className="seller-dashboard">
