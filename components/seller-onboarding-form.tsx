@@ -39,7 +39,7 @@ const sellerTypes: { value: SellerType; label: string }[] = [
 export default function SellerOnboardingForm({ userId, email, initialData }: {
   userId: string;
   email: string;
-  initialData: Partial<SellerForm> & { status?: string; verificationStatus?: string };
+  initialData: Partial<SellerForm> & { status?: string; verificationStatus?: string; identityStatus?: string; identityLastFour?: string };
 }) {
   const [form, setForm] = useState<SellerForm>({ ...initialForm, ...initialData });
   const [loading, setLoading] = useState(false);
