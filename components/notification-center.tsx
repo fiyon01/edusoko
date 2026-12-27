@@ -23,10 +23,15 @@ export default function NotificationCenter({userId}:{userId:string}) {
       setLoading(false);
     };
     void load();
-    const channel=supabase.channel("user-notifications-"+userId).on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+userId},payload=>{
-      const next=payload.new as Notice;
-      setItems(current=>[next,...current.filter(item=>item.id!==next.id)].slice(0,30));
-    }).subscribe();
+    const channel=supabase.channel("user-notifications-"+userId)
+      .on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+userId},payload=>{
+        const next=payload.new as Notice;
+        setItems(current=>[next,...current.filter(item=>item.id!==next.id)].slice(0,30));
+      })
+      .on("postgres_changes",{event:"UPDATE",schema:"public",table:"notifications",filter:"user_id=eq."+userId},payload=>{
+        const next=payload.new as Notice;
+        setItems(current=>current.map(item=>item.id===next.id?next:item));
+      }).subscribe();
     return ()=>{alive=false;void supabase.removeChannel(channel);};
   },[userId]);
   const unread=items.filter(item=>!item.read_at).length;
