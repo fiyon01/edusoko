@@ -1,0 +1,13 @@
+{
+  "id": "/",
+  "name": "EduSoko — Learning Essentials Marketplace",
+  "short_name": "EduSoko",
+  "description": "Buy, sell, exchange and give away school essentials.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#174b3a",
+  "orientation": "portrait-primary",
+  "categories": ["shopping", "education"]
+}
