@@ -27,12 +27,12 @@ export default function SellerListingForm({sellerId,defaultLocation}:{sellerId:s
  async function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();setError("");if(title.trim().length<5){setError("Use at least 5 characters for the item title.");return;}if(location.trim().length<2){setError("Add the general area where the item is available.");return;}if(type==="sale"&&(!Number.isInteger(Number(price))||Number(price)<=0)){setError("Enter a valid price in Kenyan shillings.");return;}if(photos.length===0){setError("Add at least one clear photo so buyers can see the item.");return;}
  const supabase=createClient();if(!supabase){setError("Marketplace services are unavailable. Try again later.");return;}setLoading(true);
  try{
-  const urls:string[]=[];
-  for(let i=0;i<photos.length;i++){const blob=await compressImage(photos[i].file);if(blob.size>4*1024*1024)throw new Error("One of your photos is still too large. Choose a smaller image.");const path=`${sellerId}/${crypto.randomUUID()}.webp`;const {error:uploadError}=await supabase.storage.from("listing-images").upload(path,blob,{contentType:"image/webp",upsert:false,cacheControl:"31536000"});if(uploadError)throw uploadError;const {data}=supabase.storage.from("listing-images").getPublicUrl(path);urls.push(data.publicUrl);}
+  const urls:string[]=[];const uploadedPaths:string[]=[];
+  for(let i=0;i<photos.length;i++){const blob=await compressImage(photos[i].file);if(blob.size>4*1024*1024)throw new Error("One of your photos is still too large. Choose a smaller image.");const path=`${sellerId}/${crypto.randomUUID()}.webp`;const {error:uploadError}=await supabase.storage.from("listing-images").upload(path,blob,{contentType:"image/webp",upsert:false,cacheControl:"31536000"});if(uploadError)throw uploadError;uploadedPaths.push(path);const {data}=supabase.storage.from("listing-images").getPublicUrl(path);urls.push(data.publicUrl);}
   const {data,error:insertError}=await supabase.from("listings").insert({seller_id:sellerId,title:title.trim(),description:description.trim(),category,condition,listing_type:type,price_kes:type==="sale"?Number(price):null,negotiable:type==="sale"&&negotiable,curriculum:curriculum||null,grade_level:grade.trim()||null,subject:subject.trim()||null,brand:brand.trim()||null,item_location:location.trim(),image_urls:urls,status:"active"}).select("id").single();
   if(insertError)throw insertError;
   router.push(`/sell/listings?created=${data.id}`);router.refresh();
- }catch(e){setError(e instanceof Error?e.message:"We couldn't publish your listing. Please try again.");setLoading(false);}
+ }catch(e){if(uploadedPaths.length){await supabase.storage.from("listing-images").remove(uploadedPaths);}setError(e instanceof Error?e.message:"We couldn't publish your listing. Please try again.");setLoading(false);}
  }
  return <main className="listing-editor-page">
   <header className="listing-editor-header"><Link href="/account" className="account-brand">edu<strong>soko</strong><i>.</i></Link><Link href="/sell/listings" className="seller-back-link"><ArrowLeft size={16}/> My listings</Link></header>
