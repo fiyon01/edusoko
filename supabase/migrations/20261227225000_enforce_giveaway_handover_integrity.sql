@@ -46,11 +46,16 @@ $$;
 -- guard can verify that the reservation has a real request behind it.
 create or replace function public.select_giveaway_recipient(p_request_id uuid)
 returns void language plpgsql security definer set search_path = '' as $$
-declare req public.giveaway_requests%rowtype; item public.listings%rowtype;
+declare req public.giveaway_requests%rowtype; item public.listings%rowtype; target_listing_id uuid;
 begin
+  -- Lock the listing first for every competing selection to avoid deadlocks
+  -- between two request rows competing for the same single-item giveaway.
+  select listing_id into target_listing_id from public.giveaway_requests where id = p_request_id;
+  if target_listing_id is null then raise exception 'Giveaway request not found.'; end if;
+  select * into item from public.listings where id = target_listing_id for update;
+  if not found then raise exception 'Giveaway item not found.'; end if;
   select * into req from public.giveaway_requests where id = p_request_id for update;
   if not found then raise exception 'Giveaway request not found.'; end if;
-  select * into item from public.listings where id = req.listing_id for update;
   if item.seller_id <> (select auth.uid()) then raise exception 'Only the giver can select a recipient.'; end if;
   if item.listing_type <> 'giveaway' or item.status <> 'active' or req.status <> 'pending' then
     raise exception 'This giveaway is no longer available for selection.';
