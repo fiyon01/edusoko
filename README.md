@@ -125,5 +125,6 @@ After applying the earlier authentication, seller identity and listing migration
 3. 20261227222000_notification_realtime_preferences.sql
 4. 20261227223000_expand_notification_event_types.sql
 5. 20261227224000_giveaway_release_and_retry.sql
+6. 20261227225000_enforce_giveaway_handover_integrity.sql
 
 The application code is committed to GitHub, but these migrations have not been applied to the connected Supabase project from this development session. Do not consider the live giveaway or notification workflow ready until the migrations have been applied and tested against that project.
