@@ -55,12 +55,12 @@ The landing page currently contains illustrative preview cards. They are not liv
 
 Apply the SQL migration in `supabase/migrations` to the connected Supabase project before using `/sell/onboarding`. The migration creates private member profiles, public-safe seller profiles, verification requests and an admin membership table protected by row-level security.
 
-The initial seller workflow deliberately does not request identity document numbers or uploads. Phone and business verification requests are recorded as pending; they are not proof of verification. An administrator must be provisioned in `public.app_admins` through a trusted database/admin process before using privileged review policies. Never let users assign themselves admin membership or place service-role credentials in the browser.
+Email-confirmed users can activate basic seller access and publish ordinary listings without a National ID review. The National ID check is optional and intended for additional trust privileges and higher-risk activity; it is encrypted and reviewed manually. Phone numbers are optional profile information and are not phone-verified. An administrator must be provisioned in `public.app_admins` through a trusted database/admin process before using privileged review policies. Never let users assign themselves admin membership or place service-role credentials in the browser.
 
 
 ## Seller review operations
 
-The authenticated admin review page is available at `/admin/verifications`. It separates public seller-profile approval from phone, identity and business verification decisions. Identity and phone requests require an authorised check outside the app; the review form requires an audit note and does not accept document uploads.
+The authenticated admin review page is available at `/admin/verifications`. Optional seller identity checks are reviewed manually by authorised administrators; no government identity database or automated validation provider is connected. The review form requires an audit note and records administrator access.
 
 Provision an administrator only from the Supabase SQL editor or another trusted server-side process, after confirming the account identity:
 
