@@ -69,3 +69,50 @@ drop policy if exists "Admins read identity access logs" on public.seller_identi
 create policy "Admins read identity access logs"
 on public.seller_identity_access_events for select to authenticated
 using (public.is_app_admin());
+
+-- Refresh the recorded acknowledgement whenever a seller resubmits an ID.
+create or replace function public.save_seller_identity(
+  p_encrypted_id text,
+  p_iv text,
+  p_auth_tag text,
+  p_last_four text
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  current_user_id uuid := auth.uid();
+begin
+  if current_user_id is null then
+    raise exception 'Sign in is required.';
+  end if;
+  if not exists (
+    select 1 from public.seller_profiles s
+    where s.user_id = current_user_id
+  ) then
+    raise exception 'Create your seller profile before submitting identity details.';
+  end if;
+  if length(p_encrypted_id) > 2048 or length(p_iv) > 64 or length(p_auth_tag) > 64
+     or p_last_four !~ '^[0-9]{4}$' then
+    raise exception 'Invalid identity verification details.';
+  end if;
+
+  insert into public.seller_identity_records
+    (user_id, encrypted_id, iv, auth_tag, last_four, status, reviewer_note, reviewed_by, submitted_at, reviewed_at, consented_at)
+  values
+    (current_user_id, p_encrypted_id, p_iv, p_auth_tag, p_last_four, 'pending', null, null, now(), null, now())
+  on conflict (user_id) do update set
+    encrypted_id = excluded.encrypted_id,
+    iv = excluded.iv,
+    auth_tag = excluded.auth_tag,
+    last_four = excluded.last_four,
+    status = 'pending',
+    reviewer_note = null,
+    reviewed_by = null,
+    submitted_at = now(),
+    reviewed_at = null,
+    consented_at = now();
+end;
+$$;
