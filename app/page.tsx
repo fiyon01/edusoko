@@ -37,10 +37,11 @@ function Brand() {
   return (
     <a href="/" aria-label="EduSoko home" className="flex shrink-0 items-center gap-2.5">
       <span className="grid h-10 w-10 place-items-center rounded-[13px] bg-[#174b3a] text-white shadow-sm">
-        <span className="relative flex h-6 w-6 items-center justify-center rounded-md border-2 border-white/90">
-          <span className="absolute -right-1 -top-1 h-3 w-2 rounded-sm bg-[#f4a340]" />
-          <span className="h-3 w-3 rounded-sm border border-white/90" />
-        </span>
+        <svg aria-hidden="true" width="27" height="27" viewBox="0 0 32 32" fill="none">
+          <path d="M5 7h3l3.2 16.2h15.5l3-12H10" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+          <path d="M13 13.5h5v8h-5zM19.5 12h5v9.5h-5z" fill="#f4a340" stroke="white" strokeWidth="1.2" strokeLinejoin="round"/>
+          <circle cx="14" cy="27" r="1.8" fill="white"/><circle cx="25" cy="27" r="1.8" fill="white"/>
+        </svg>
       </span>
       <span className="text-[21px] font-extrabold tracking-[-1.1px] text-[#172b4d]">edu<span className="text-[#174b3a]">soko</span><span className="text-[#f4a340]">.</span></span>
     </a>
