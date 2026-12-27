@@ -15,7 +15,8 @@ export default async function AccountPage() {
   const [{ data: profile }, { data: seller }, { data: identityRows }, { data: listings }] = await Promise.all([
     supabase.from("profiles").select("full_name,account_type").eq("id", user.id).maybeSingle(),
     supabase.from("seller_profiles").select("display_name,public_location,status").eq("user_id", user.id).maybeSingle(),
-    supabase.rpc("get_my_seller_identity_status"),\n    supabase.from("listings").select("id,title,listing_type,price_kes,status,image_urls,created_at").eq("seller_id",user.id).order("created_at",{ascending:false}).limit(4),
+    supabase.rpc("get_my_seller_identity_status"),
+    supabase.from("listings").select("id,title,listing_type,price_kes,status,image_urls,created_at").eq("seller_id",user.id).order("created_at",{ascending:false}).limit(4),
   ]);
   const name = profile?.full_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "there";
   const identity = identityRows?.[0]?.status || "not_submitted";
