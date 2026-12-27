@@ -44,7 +44,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
         });
         if (authError) throw authError;
         if (data.session) {
-          router.replace("/account");
+          router.replace(accountType === "seller" ? "/sell/onboarding" : "/account");
           router.refresh();
         } else {
           setNotice("Your account has been created. Check your email for the confirmation link before signing in.");
