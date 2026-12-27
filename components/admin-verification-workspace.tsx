@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState } from "react";\nimport Link from "next/link";
 import { Check, ShieldCheck, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -99,7 +99,7 @@ export default function AdminVerificationWorkspace({ initialRequests, initialSel
 
   return (
     <main className="admin-review-page">
-      <header className="admin-review-header"><a className="account-brand" href="/">edu<strong>soko</strong><i>.</i></a><span><ShieldCheck size={16}/> Admin review workspace</span></header>
+      <header className="admin-review-header"><Link className="account-brand" href="/">edu<strong>soko</strong><i>.</i></Link><span><ShieldCheck size={16}/> Admin review workspace</span></header>
       <div className="admin-review-wrap">
         <span className="seller-step-label">EDUSOKO OPERATIONS</span>
         <h1>Trust & verification</h1>
