@@ -153,7 +153,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $seller_guard$
 begin
   if (select auth.uid()) = old.user_id
      and not public.is_app_admin()
@@ -162,7 +162,7 @@ begin
   end if;
   return new;
 end;
-$;
+$seller_guard$;
 
 drop trigger if exists seller_status_guard on public.seller_profiles;
 create trigger seller_status_guard
@@ -229,13 +229,13 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $verification_log$
 begin
   insert into public.verification_events (request_id, actor_id, event_type, note)
   values (new.id, new.user_id, 'submitted', 'Verification request submitted.');
   return new;
 end;
-$;
+$verification_log$;
 
 drop trigger if exists verification_request_submitted on public.verification_requests;
 create trigger verification_request_submitted
