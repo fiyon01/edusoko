@@ -50,6 +50,7 @@ export default function SellerOnboardingForm({ userId, email, initialData }: {
   const [idConsent, setIdConsent] = useState(false);
   const [identityStatus, setIdentityStatus] = useState(initialData.identityStatus || "not_submitted");
   const [identityLastFour, setIdentityLastFour] = useState(initialData.identityLastFour || "");
+  const [profileSaved, setProfileSaved] = useState(Boolean(initialData.status && initialData.status !== "draft"));
 
 
   function update<K extends keyof SellerForm>(key: K, value: SellerForm[K]) {
@@ -102,6 +103,7 @@ export default function SellerOnboardingForm({ userId, email, initialData }: {
       setLoading(false);
       return;
     }
+    setProfileSaved(true);
     setMessage("Your seller profile has been submitted for review. You can return here to update it if it needs changes.");
     setLoading(false);
   }
@@ -227,10 +229,10 @@ export default function SellerOnboardingForm({ userId, email, initialData }: {
           <div className="seller-id-form">
             <div className="seller-id-status">Status: <strong>{identityStatus === "approved" ? "Verified" : identityStatus === "pending" ? "Under review" : identityStatus === "rejected" ? "Action required" : "Not submitted"}</strong>{identityLastFour && <span> · ID ending {identityLastFour}</span>}</div>
             <label htmlFor="seller-national-id">Kenyan National ID number</label>
-            <input id="seller-national-id" inputMode="numeric" autoComplete="off" maxLength={10} value={nationalId} onChange={(event) => setNationalId(event.target.value.replace(/[^0-9]/g, ""))} placeholder="Enter your National ID number" aria-describedby="seller-id-explanation"/>
+            <input id="seller-national-id" disabled={!profileSaved || loading} inputMode="numeric" autoComplete="off" maxLength={10} value={nationalId} onChange={(event) => setNationalId(event.target.value.replace(/[^0-9]/g, ""))} placeholder="Enter your National ID number" aria-describedby="seller-id-explanation"/>
             <p id="seller-id-explanation" className="seller-id-explanation">Your ID number is encrypted before it is saved. Only authorised EduSoko verification administrators can access it for this check. It is never displayed on your public profile or to buyers.</p>
             <label className="seller-id-consent"><input type="checkbox" checked={idConsent} onChange={(event) => setIdConsent(event.target.checked)}/> I understand and consent to EduSoko using my National ID for seller identity verification and account safety.</label>
-            <button type="button" className="seller-secondary-button" onClick={submitNationalId} disabled={loading || !nationalId || !idConsent}>{loading ? "Submitting…" : identityStatus === "pending" ? "Resubmit ID for review" : "Submit National ID securely"}</button>
+            <button type="button" className="seller-secondary-button" onClick={submitNationalId} disabled={!profileSaved || loading || !nationalId || !idConsent}>{loading ? "Submitting…" : identityStatus === "pending" ? "Resubmit ID for review" : "Submit National ID securely"}</button>
           </div>
           <p className="seller-verification-footnote">EduSoko does not use your National ID for advertising, publish it, or share it with buyers. Do not submit another person’s ID. Under-18 users must use a parent or legal guardian-managed seller account.</p>
         </section>
