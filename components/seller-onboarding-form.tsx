@@ -45,7 +45,7 @@ export default function SellerOnboardingForm({ userId, email, initialData }: {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [verificationType, setVerificationType] = useState<"phone" | "identity" | "business">("phone");
+  const [verificationType, setVerificationType] = useState<"phone" | "business">("phone");
   const [nationalId, setNationalId] = useState("");
   const [idConsent, setIdConsent] = useState(false);
   const [identityStatus, setIdentityStatus] = useState(initialData.identityStatus || "not_submitted");
