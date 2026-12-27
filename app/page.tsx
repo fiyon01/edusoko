@@ -3,8 +3,6 @@ import {
   ArrowUpRight,
   BookOpen,
   BriefcaseBusiness,
-  Check,
-  ChevronDown,
   GraduationCap,
   Heart,
   Laptop,
@@ -17,7 +15,6 @@ import {
   Tag,
   Truck,
   Users,
-  X,
 } from "lucide-react";
 
 const categories = [
@@ -69,6 +66,17 @@ function Header() {
             <a href="/sell" className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#174b3a] px-4 text-[12px] font-bold text-white shadow-[0_4px_12px_rgba(23,75,58,.14)] transition hover:-translate-y-0.5 hover:bg-[#10392d] sm:px-5 sm:text-[13px]">
               Start selling <ArrowUpRight size={15} />
             </a>
+            <details className="relative lg:hidden">
+              <summary aria-label="Open navigation menu" className="grid h-10 w-10 cursor-pointer list-none place-items-center rounded-xl border border-[#e5ebe5] text-[#345443] [&::-webkit-details-marker]:hidden">
+                <Menu size={19} />
+              </summary>
+              <div className="absolute right-0 top-12 z-50 grid w-52 gap-1 rounded-2xl border border-[#e5ebe5] bg-white p-2 shadow-[0_16px_40px_rgba(20,45,30,.14)]">
+                <a className="rounded-xl px-3 py-3 text-[13px] font-semibold text-[#405348] hover:bg-[#f3f7f2]" href="#categories">Explore categories</a>
+                <a className="rounded-xl px-3 py-3 text-[13px] font-semibold text-[#405348] hover:bg-[#f3f7f2]" href="#listings">Discover items</a>
+                <a className="rounded-xl px-3 py-3 text-[13px] font-semibold text-[#405348] hover:bg-[#f3f7f2]" href="#how-it-works">How it works</a>
+                <a className="rounded-xl px-3 py-3 text-[13px] font-semibold text-[#405348] hover:bg-[#f3f7f2]" href="/login">Log in</a>
+              </div>
+            </details>
           </div>
         </div>
       </header>
