@@ -737,3 +737,7 @@ a { color: inherit; text-decoration: none; }
 .giveaway-request-location,.giveaway-request-date{display:block;margin:12px 0 0;color:#839087;font-size:10px}
 .giveaway-recipient-next-step{margin:14px 0 0;padding:11px;border-radius:8px;background:#f1f7f1;color:#52695a;font-size:10px;line-height:1.6}
 @media(max-width:520px){.listing-detail-header-actions{gap:8px}.listing-detail-header-actions .seller-back-link{font-size:10px}}
+
+
+.seller-listing-manage a{display:inline-flex;align-items:center;min-height:29px;padding:0 9px;border:1px solid #dce6dd;border-radius:5px;color:#53675a;background:#fff;font-size:9px;font-weight:800}
+.seller-listing-manage a:hover{border-color:#7ba187;color:var(--green)}
