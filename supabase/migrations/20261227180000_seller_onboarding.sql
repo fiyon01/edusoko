@@ -32,7 +32,7 @@ create table if not exists public.seller_profiles (
 create table if not exists public.verification_requests (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  verification_type text not null check (verification_type in ('phone','business')),
+  verification_type text not null check (verification_type in ('phone','identity','business')),
   status text not null default 'pending' check (status in ('pending','approved','rejected','cancelled')),
   applicant_note text not null default '',
   reviewer_note text,
@@ -148,11 +148,32 @@ create policy "Users create their seller profile"
 on public.seller_profiles for insert to authenticated
 with check ((select auth.uid()) = user_id and status in ('draft','pending_review'));
 
+create or replace function public.prevent_seller_status_escalation()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if (select auth.uid()) = old.user_id
+     and not public.is_app_admin()
+     and new.status is distinct from old.status then
+    raise exception 'Seller status can only be changed by an authorised reviewer.';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists seller_status_guard on public.seller_profiles;
+create trigger seller_status_guard
+before update on public.seller_profiles
+for each row execute function public.prevent_seller_status_escalation();
+
 drop policy if exists "Users update their seller profile" on public.seller_profiles;
 create policy "Users update their seller profile"
 on public.seller_profiles for update to authenticated
-using ((select auth.uid()) = user_id and status in ('draft','pending_review','rejected'))
-with check ((select auth.uid()) = user_id and status in ('draft','pending_review'));
+using ((select auth.uid()) = user_id)
+with check ((select auth.uid()) = user_id);
 
 drop policy if exists "Admins manage seller profiles" on public.seller_profiles;
 create policy "Admins manage seller profiles"
@@ -202,6 +223,24 @@ grant select, insert on public.verification_requests to authenticated;
 grant update on public.verification_requests to authenticated;
 grant select, insert on public.verification_events to authenticated;
 grant select on public.seller_profiles to anon;
+
+create or replace function public.log_verification_submission()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  insert into public.verification_events (request_id, actor_id, event_type, note)
+  values (new.id, new.user_id, 'submitted', 'Verification request submitted.');
+  return new;
+end;
+$;
+
+drop trigger if exists verification_request_submitted on public.verification_requests;
+create trigger verification_request_submitted
+after insert on public.verification_requests
+for each row execute function public.log_verification_submission();
 
 comment on table public.verification_requests is
 'Private seller verification workflow. Do not store identity document numbers or files here.';
