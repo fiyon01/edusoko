@@ -46,6 +46,10 @@ export default function SellerOnboardingForm({ userId, email, initialData }: {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [verificationType, setVerificationType] = useState<"phone" | "identity" | "business">("phone");
+  const [nationalId, setNationalId] = useState("");
+  const [idConsent, setIdConsent] = useState(false);
+  const [identityStatus, setIdentityStatus] = useState(initialData.identityStatus || "not_submitted");
+  const [identityLastFour, setIdentityLastFour] = useState(initialData.identityLastFour || "");
 
 
   function update<K extends keyof SellerForm>(key: K, value: SellerForm[K]) {
@@ -99,6 +103,42 @@ export default function SellerOnboardingForm({ userId, email, initialData }: {
     }
     setMessage("Your seller profile has been submitted for review. You can return here to update it if it needs changes.");
     setLoading(false);
+  }
+
+
+  async function submitNationalId() {
+    setLoading(true);
+    setError("");
+    setMessage("");
+    const cleanId = nationalId.replace(/\s+/g, "");
+    if (!/^[0-9]{7,10}$/.test(cleanId)) {
+      setError("Enter a valid Kenyan National ID number (7–10 digits).");
+      setLoading(false);
+      return;
+    }
+    if (!idConsent) {
+      setError("Please read and accept the National ID use notice before submitting.");
+      setLoading(false);
+      return;
+    }
+    try {
+      const response = await fetch("/api/seller/identity", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nationalId: cleanId, consent: true }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not submit your identity details.");
+      setIdentityStatus("pending");
+      setIdentityLastFour(result.lastFour || cleanId.slice(-4));
+      setNationalId("");
+      setIdConsent(false);
+      setMessage("Your National ID has been encrypted and submitted for seller identity review.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not submit your identity details.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function submitVerification() {
@@ -179,6 +219,20 @@ export default function SellerOnboardingForm({ userId, email, initialData }: {
           {message && <p className="seller-form-success" role="status"><CheckCircle2 size={17}/>{message}</p>}
           <button className="seller-submit-button" type="submit" disabled={loading}>{loading ? "Saving…" : "Save seller profile"} <ArrowRight size={17}/></button>
         </form>
+
+
+        <section className="seller-verification-card seller-id-card">
+          <div className="seller-verification-copy"><span>SELLER IDENTITY CHECK</span><h2>Verify who is behind this seller account.</h2><p>National ID is required for seller accounts, not buyer accounts. This information is used only to confirm the seller’s identity, reduce impersonation and fraudulent seller accounts, and support trust and safety reviews.</p></div>
+          <div className="seller-id-form">
+            <div className="seller-id-status">Status: <strong>{identityStatus === "approved" ? "Verified" : identityStatus === "pending" ? "Under review" : identityStatus === "rejected" ? "Action required" : "Not submitted"}</strong>{identityLastFour && <span> · ID ending {identityLastFour}</span>}</div>
+            <label htmlFor="seller-national-id">Kenyan National ID number</label>
+            <input id="seller-national-id" inputMode="numeric" autoComplete="off" maxLength={10} value={nationalId} onChange={(event) => setNationalId(event.target.value.replace(/[^0-9]/g, ""))} placeholder="Enter your National ID number" aria-describedby="seller-id-explanation"/>
+            <p id="seller-id-explanation" className="seller-id-explanation">Your ID number is encrypted before it is saved. Only authorised EduSoko verification administrators can access it for this check. It is never displayed on your public profile or to buyers.</p>
+            <label className="seller-id-consent"><input type="checkbox" checked={idConsent} onChange={(event) => setIdConsent(event.target.checked)}/> I understand and consent to EduSoko using my National ID for seller identity verification and account safety.</label>
+            <button type="button" className="seller-secondary-button" onClick={submitNationalId} disabled={loading || !nationalId || !idConsent}>{loading ? "Submitting…" : identityStatus === "pending" ? "Resubmit ID for review" : "Submit National ID securely"}</button>
+          </div>
+          <p className="seller-verification-footnote">EduSoko does not use your National ID for advertising, publish it, or share it with buyers. Do not submit another person’s ID. Under-18 users must use a parent or legal guardian-managed seller account.</p>
+        </section>
 
         <section className="seller-verification-card">
           <div className="seller-verification-copy"><span>TRUST & SAFETY</span><h2>Verification comes next.</h2><p>Phone, identity and business checks are separate from your seller profile. Request a review first; do not upload identity documents or send ID numbers through messages.</p></div>
