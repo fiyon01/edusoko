@@ -12,10 +12,10 @@ export default async function AccountPage() {
   if (!supabase) return <main className="account-page"><div className="account-card"><h1>Account setup pending</h1><p>Connect the Supabase project to activate account sessions.</p><Link href="/">Back to EduSoko</Link></div></main>;
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/account");
-  const [{ data: profile }, { data: seller }, { data: identityRows }] = await Promise.all([
+  const [{ data: profile }, { data: seller }, { data: identityRows }, { data: listings }] = await Promise.all([
     supabase.from("profiles").select("full_name,account_type").eq("id", user.id).maybeSingle(),
     supabase.from("seller_profiles").select("display_name,public_location,status").eq("user_id", user.id).maybeSingle(),
-    supabase.rpc("get_my_seller_identity_status"),
+    supabase.rpc("get_my_seller_identity_status"),\n    supabase.from("listings").select("id,title,listing_type,price_kes,status,image_urls,created_at").eq("seller_id",user.id).order("created_at",{ascending:false}).limit(4),
   ]);
   const name = profile?.full_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "there";
   const identity = identityRows?.[0]?.status || "not_submitted";
@@ -33,18 +33,13 @@ export default async function AccountPage() {
       <div className="seller-dashboard-main">
         <div className="seller-dashboard-top">
           <div><span className="seller-dashboard-eyebrow">YOUR EDUSOKO WORKSPACE</span><h1>Good to see you, {name.split(" ")[0]}.</h1><p>{isSeller ? "Your seller space is ready. Keep track of your setup and what comes next." : "Your account is ready. Explore the marketplace or set up a seller profile whenever you need one."}</p></div>
-          <Link href={isSeller ? "/sell/onboarding" : "/sell/onboarding"} className="seller-dashboard-primary"><FilePlus2 size={17}/> {isSeller ? "Edit seller profile" : "Start selling"} <ArrowRight size={16}/></Link>
+          <Link href={isSeller ? "/sell/new" : "/sell/onboarding"} className="seller-dashboard-primary"><FilePlus2 size={17}/> {isSeller ? "Add a listing" : "Start selling"} <ArrowRight size={16}/></Link>
         </div>
         <div className="seller-dashboard-grid">
           <section className="seller-dashboard-card">
             <h2>{isSeller ? "Your selling activity" : "Your marketplace space"}</h2>
             <p>{isSeller ? "Your seller tools and activity will live here." : "You can buy and sell using the same account. Selling is optional."}</p>
-            <div className="seller-dashboard-empty">
-              <div className="seller-dashboard-empty-icon"><Package size={23}/></div>
-              <h3>{isSeller ? "Your listings will appear here" : "Ready when you are"}</h3>
-              <p>{isSeller ? "The listing workspace is the next step. Your dashboard is ready to grow as you start adding school essentials." : "Have a textbook, uniform or calculator to pass on? Create a seller profile in a few simple steps."}</p>
-              <Link className="seller-dashboard-secondary" href={isSeller ? "/sell/onboarding" : "/sell/onboarding"}>{isSeller ? "Review seller details" : "Set up seller profile"} <ArrowRight size={15}/></Link>
-            </div>
+            {isSeller && listings?.length ? <div className="dashboard-recent-listings">{listings.map(item=><div className="dashboard-recent-listing" key={item.id}><div><b>{item.title}</b><small>{item.status.replace("_"," ")} · {item.listing_type==="sale"?`KSh ${Number(item.price_kes).toLocaleString("en-KE")}`:item.listing_type}</small></div><Link href="/sell/listings">Manage <ArrowRight size={14}/></Link></div>)}<Link className="seller-dashboard-secondary" href="/sell/listings">View all listings <ArrowRight size={15}/></Link></div> : <div className="seller-dashboard-empty"><div className="seller-dashboard-empty-icon"><Package size={23}/></div><h3>{isSeller ? "Your first listing starts here" : "Ready when you are"}</h3><p>{isSeller ? "Add a textbook, uniform, calculator or other school essential. Buyers can discover your listing once it is published." : "Have a textbook, uniform or calculator to pass on? Create a seller profile in a few simple steps."}</p><Link className="seller-dashboard-secondary" href={isSeller ? "/sell/new" : "/sell/onboarding"}>{isSeller ? "Create a listing" : "Set up seller profile"} <ArrowRight size={15}/></Link></div>}
           </section>
           <aside className="seller-dashboard-card">
             <h2>Account & trust</h2><p>Your account status at a glance.</p>
@@ -52,7 +47,7 @@ export default async function AccountPage() {
             <div className="seller-dashboard-status"><span className="seller-dashboard-status-icon"><Store size={17}/></span><span><b>{statusLabel}</b><small>{seller?.public_location || "No public seller location yet"}</small></span></div>
             <div className="seller-dashboard-status"><span className="seller-dashboard-status-icon"><ShieldCheck size={17}/></span><span><b>{identityLabel}</b><small>National ID is not required for ordinary listings.</small></span></div>
             <div className="seller-dashboard-links">
-              <Link className="seller-dashboard-link" href="/sell/onboarding">Seller profile <ArrowRight size={15}/></Link>
+              <Link className="seller-dashboard-link" href="/sell/onboarding">Seller profile <ArrowRight size={15}/></Link>\n              {isSeller&&<Link className="seller-dashboard-link" href="/sell/listings">Manage listings <ArrowRight size={15}/></Link>}
               <Link className="seller-dashboard-link" href="/search">Saved & discover <ArrowRight size={15}/></Link>
               <Link className="seller-dashboard-link" href="/">Help & safety <ArrowRight size={15}/></Link>
             </div>
