@@ -27,6 +27,13 @@ export async function GET(_request: Request, context: { params: Promise<{ userId
     .maybeSingle();
   if (error || !record) return NextResponse.json({ error: "Seller identity record not found." }, { status: 404 });
 
+  const { error: auditError } = await supabase.from("seller_identity_access_events").insert({
+    actor_id: user.id,
+    subject_user_id: userId,
+    action: "viewed",
+  });
+  if (auditError) return NextResponse.json({ error: "Could not record the secure access audit. ID remains hidden." }, { status: 503 });
+
   try {
     const key = Buffer.from(keyValue, "hex");
     const decipher = createDecipheriv("aes-256-gcm", key, Buffer.from(record.iv, "base64"));
