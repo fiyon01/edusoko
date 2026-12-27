@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, LoaderCircle, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-export default function GiveawayRequestActions({requestId,status}:{requestId:string;status:string}){
+export default function GiveawayRequestActions({requestId,status,role="giver"}:{requestId:string;status:string;role?:"giver"|"recipient"}){
  const [busy,setBusy]=useState(false),[error,setError]=useState("");
  const router=useRouter();
  async function run(action:"select"|"decline"|"confirm"){
@@ -19,7 +19,7 @@ export default function GiveawayRequestActions({requestId,status}:{requestId:str
   router.refresh();
  }
  return <div className="giveaway-request-actions">
-  {status==="pending"&&<><button type="button" onClick={()=>void run("select")} disabled={busy}>{busy?<LoaderCircle size={14}/>:<Check size={14}/>} Select recipient</button><button type="button" className="is-secondary" onClick={()=>void run("decline")} disabled={busy}><X size={14}/> Decline</button></>}
+  {role==="giver"&&status==="pending"&&<><button type="button" onClick={()=>void run("select")} disabled={busy}>{busy?<LoaderCircle size={14}/>:<Check size={14}/>} Select recipient</button><button type="button" className="is-secondary" onClick={()=>void run("decline")} disabled={busy}><X size={14}/> Decline</button></>}
   {status==="selected"&&<button type="button" onClick={()=>void run("confirm")} disabled={busy}>{busy?<LoaderCircle size={14}/>:<Check size={14}/>} Confirm handover</button>}
   {error&&<small role="alert">{error}</small>}
  </div>;
