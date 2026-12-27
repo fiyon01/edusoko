@@ -328,3 +328,72 @@ a { color: inherit; text-decoration: none; }
 .account-email{margin-top:27px;color:#849087;font-size:11px}.account-email strong{color:#526176}
 .account-card{width:min(480px,calc(100% - 36px));margin:100px auto;padding:30px;border:1px solid #e4eae4;border-radius:12px;background:#fff}.account-card h1{margin-top:0}.account-card p{color:#78858e;font-size:13px}
 @media(max-width:600px){.account-content{margin:48px auto}.account-header{height:66px}.account-action{padding:16px;gap:12px}.account-action small{line-height:1.5}}
+
+
+/* Seller onboarding */
+.seller-onboarding-page { min-height:100vh; background:#f6f8f5; color:var(--navy); }
+.seller-onboarding-header { height:76px; display:flex; align-items:center; justify-content:space-between; width:min(1120px,calc(100% - 48px)); margin:auto; border-bottom:1px solid #e5ebe5; }
+.seller-back-link { display:inline-flex; align-items:center; gap:8px; color:#607166; font-size:12px; font-weight:700; }
+.seller-onboarding-wrap { width:min(860px,calc(100% - 40px)); margin:0 auto; padding:58px 0 76px; }
+.seller-onboarding-intro { max-width:650px; }
+.seller-step-label,.seller-form-heading>div>span,.seller-verification-copy>span { color:var(--green); font-size:10px; font-weight:800; letter-spacing:.15em; }
+.seller-onboarding-intro h1 { margin:15px 0 0; max-width:620px; font-size:clamp(36px,5vw,52px); line-height:1.04; letter-spacing:-.055em; }
+.seller-onboarding-intro p { max-width:590px; margin:17px 0 0; color:#718078; font-size:14px; line-height:1.8; }
+.seller-progress { display:flex; align-items:center; gap:28px; margin:34px 0 18px; padding-bottom:17px; border-bottom:1px solid #e3eae3; color:#9aa59e; font-size:11px; font-weight:700; }
+.seller-progress span { display:flex; align-items:center; gap:8px; }
+.seller-progress i { display:grid; place-items:center; width:24px; height:24px; border:1px solid #dce5dd; border-radius:50%; font-size:10px; font-style:normal; }
+.seller-progress .seller-progress-active { color:var(--green); }
+.seller-progress .seller-progress-active i { border-color:var(--green); color:white; background:var(--green); }
+.seller-form-card,.seller-verification-card { padding:30px; border:1px solid #e5ebe5; border-radius:12px; background:#fff; box-shadow:0 12px 34px rgba(23,43,77,.045); }
+.seller-form-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:15px; margin-bottom:25px; }
+.seller-form-heading h2,.seller-verification-copy h2 { margin:8px 0 0; font-size:23px; letter-spacing:-.035em; }
+.seller-form-heading>small { color:#8a968f; font-size:10px; overflow-wrap:anywhere; }
+.seller-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:19px 16px; }
+.seller-form-grid label,.seller-verification-controls label { display:grid; gap:8px; color:#34483e; font-size:11px; font-weight:700; }
+.seller-form-grid input,.seller-form-grid select,.seller-form-grid textarea,.seller-verification-controls select { width:100%; min-width:0; min-height:47px; padding:12px 13px; border:1px solid #dfe7df; border-radius:7px; outline:none; color:#253b32; background:#fff; font:inherit; font-size:12px; font-weight:400; }
+.seller-form-grid textarea { min-height:105px; resize:vertical; line-height:1.6; }
+.seller-form-grid input:focus,.seller-form-grid select:focus,.seller-form-grid textarea:focus,.seller-verification-controls select:focus { border-color:#6c9b7b; box-shadow:0 0 0 3px rgba(23,75,58,.08); }
+.seller-field-wide { grid-column:1/-1; }
+.seller-field-wide small { color:#89958e; font-size:10px; font-weight:400; }
+.seller-optional { display:inline; color:#9aa49e; font-size:10px; font-weight:400; }
+.seller-preferences { display:flex; align-items:center; flex-wrap:wrap; gap:18px; margin-top:24px; padding:18px 0; border-top:1px solid #edf1ed; border-bottom:1px solid #edf1ed; }
+.seller-preferences>span { width:100%; color:#34483e; font-size:11px; font-weight:700; }
+.seller-preferences label { display:flex; align-items:center; gap:8px; color:#65736b; font-size:11px; }
+.seller-preferences input { accent-color:var(--green); }
+.seller-privacy-note { display:flex; align-items:flex-start; gap:11px; margin-top:19px; padding:14px; border-radius:8px; color:var(--green); background:#f0f6f0; }
+.seller-privacy-note svg { flex:0 0 auto; margin-top:1px; }
+.seller-privacy-note p { margin:0; color:#5e7065; font-size:10px; line-height:1.65; }
+.seller-form-error,.seller-form-success { display:flex; align-items:flex-start; gap:8px; margin:17px 0 0; padding:12px; border-radius:7px; font-size:11px; line-height:1.5; }
+.seller-form-error { color:#9e3737; background:#fff0ef; }
+.seller-form-success { color:#286143; background:#edf7ef; }
+.seller-form-success svg { flex:0 0 auto; }
+.seller-submit-button,.seller-secondary-button { display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:48px; padding:0 19px; border:0; border-radius:7px; color:#fff; background:var(--green); font-size:12px; font-weight:700; cursor:pointer; }
+.seller-submit-button { margin-top:21px; }
+.seller-submit-button:disabled,.seller-secondary-button:disabled { opacity:.6; cursor:wait; }
+.seller-verification-card { display:grid; grid-template-columns:1fr 240px; gap:24px; margin-top:17px; }
+.seller-verification-copy h2 { font-size:20px; }
+.seller-verification-copy p { max-width:490px; margin:10px 0 0; color:#718078; font-size:11px; line-height:1.7; }
+.seller-verification-controls { display:grid; align-content:start; gap:9px; }
+.seller-verification-controls label { font-size:10px; }
+.seller-verification-controls select { min-height:42px; }
+.seller-secondary-button { min-height:42px; padding:0 12px; font-size:10px; }
+.seller-verification-footnote { grid-column:1/-1; margin:0; padding-top:15px; border-top:1px solid #edf1ed; color:#87938c; font-size:10px; line-height:1.6; }
+.seller-minor-note { max-width:700px; margin:18px auto 0; color:#87938c; font-size:10px; line-height:1.6; text-align:center; }
+@media(max-width:650px) {
+  .seller-onboarding-header { width:calc(100% - 34px); height:66px; }
+  .seller-onboarding-wrap { width:calc(100% - 28px); padding:38px 0 55px; }
+  .seller-onboarding-intro h1 { font-size:38px; }
+  .seller-onboarding-intro p { font-size:12px; }
+  .seller-progress { gap:10px; justify-content:space-between; font-size:9px; }
+  .seller-progress span { gap:5px; }
+  .seller-progress i { width:21px; height:21px; }
+  .seller-form-card,.seller-verification-card { padding:19px; border-radius:10px; }
+  .seller-form-heading { display:block; }
+  .seller-form-heading>small { display:block; margin-top:10px; }
+  .seller-form-grid { grid-template-columns:1fr; gap:15px; }
+  .seller-field-wide { grid-column:auto; }
+  .seller-preferences { display:grid; gap:12px; }
+  .seller-verification-card { grid-template-columns:1fr; gap:18px; }
+  .seller-verification-footnote { grid-column:auto; }
+  .seller-submit-button { width:100%; }
+}
