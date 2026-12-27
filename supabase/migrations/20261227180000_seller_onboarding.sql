@@ -157,7 +157,7 @@ as $seller_guard$
 begin
   if (select auth.uid()) = old.user_id
      and not public.is_app_admin()
-     and new.status is distinct from old.status then
+     and new.status is distinct from old.status\n     and not (old.status = 'rejected' and new.status = 'pending_review') then
     raise exception 'Seller status can only be changed by an authorised reviewer.';
   end if;
   return new;
