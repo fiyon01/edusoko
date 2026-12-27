@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";\nimport Link from "next/link";
+import { useState } from "react";
+import Link from "next/link";
 import { Check, ShieldCheck, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -15,6 +16,8 @@ type VerificationItem = {
   phone: string;
 };
 
+type IdentityRecord = { user_id: string; last_four: string; status: string; submitted_at: string; applicant_name: string };
+
 type SellerItem = {
   user_id: string;
   display_name: string;
@@ -24,16 +27,62 @@ type SellerItem = {
   created_at: string;
 };
 
-export default function AdminVerificationWorkspace({ initialRequests, initialSellers, adminId }: {
+export default function AdminVerificationWorkspace({ initialRequests, initialSellers, initialIdentityRecords, adminId }: {
   initialRequests: VerificationItem[];
   initialSellers: SellerItem[];
+  initialIdentityRecords: IdentityRecord[];
   adminId: string;
 }) {
   const [requests, setRequests] = useState(initialRequests);
   const [sellers, setSellers] = useState(initialSellers);
+  const [identityRecords, setIdentityRecords] = useState(initialIdentityRecords);
+  const [revealedIds, setRevealedIds] = useState<Record<string, string>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState("");
   const [notice, setNotice] = useState("");
+
+
+  async function revealNationalId(userId: string) {
+    setBusy(userId);
+    setNotice("");
+    try {
+      const response = await fetch(`/api/admin/seller-identity/${userId}`, { cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not retrieve the ID.");
+      setRevealedIds((current) => ({ ...current, [userId]: result.nationalId }));
+    } catch (cause) {
+      setNotice(cause instanceof Error ? cause.message : "Could not retrieve the ID.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function decideIdentity(item: IdentityRecord, decision: "approved" | "rejected") {
+    const note = (notes[item.user_id] || "").trim();
+    if (note.length < 5) {
+      setNotice("Add a reviewer note before recording an identity decision.");
+      return;
+    }
+    setBusy(item.user_id);
+    setNotice("");
+    const supabase = createClient();
+    if (!supabase) {
+      setNotice("Supabase is not configured.");
+      setBusy("");
+      return;
+    }
+    const { error } = await supabase.rpc("review_seller_identity", {
+      p_user_id: item.user_id,
+      p_status: decision,
+      p_reviewer_note: note,
+    });
+    if (error) setNotice(error.message);
+    else {
+      setIdentityRecords((current) => current.filter((record) => record.user_id !== item.user_id));
+      setNotice(decision === "approved" ? "Seller identity verified." : "Seller identity verification rejected.");
+    }
+    setBusy("");
+  }
 
   async function reviewRequest(item: VerificationItem, decision: "approved" | "rejected") {
     setBusy(item.id);
