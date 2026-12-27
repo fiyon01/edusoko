@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight, Bookmark, CheckCircle2, CircleUserRound, FilePlus2, LayoutDashboard, MessageCircle, Package, ShieldCheck, Store } from "lucide-react";
 import SignOutButton from "@/components/sign-out-button";
+import NotificationCenter from "@/components/notification-center";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Seller dashboard" };
@@ -12,11 +13,15 @@ export default async function AccountPage() {
   if (!supabase) return <main className="account-page"><div className="account-card"><h1>Account setup pending</h1><p>Connect the Supabase project to activate account sessions.</p><Link href="/">Back to EduSoko</Link></div></main>;
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/account");
-  const [{ data: profile }, { data: seller }, { data: identityRows }, { data: listings }] = await Promise.all([
+  const [{ data: profile }, { data: seller }, { data: identityRows }, { data: listings }, { count: activeCount }, { count: reservedCount }, { count: completedCount }, { count: giveawayRequestCount }] = await Promise.all([
     supabase.from("profiles").select("full_name,account_type").eq("id", user.id).maybeSingle(),
     supabase.from("seller_profiles").select("display_name,public_location,status").eq("user_id", user.id).maybeSingle(),
     supabase.rpc("get_my_seller_identity_status"),
     supabase.from("listings").select("id,title,listing_type,price_kes,status,image_urls,created_at").eq("seller_id",user.id).order("created_at",{ascending:false}).limit(4),
+    supabase.from("listings").select("id",{count:"exact",head:true}).eq("seller_id",user.id).eq("status","active"),
+    supabase.from("listings").select("id",{count:"exact",head:true}).eq("seller_id",user.id).eq("status","reserved"),
+    supabase.from("listings").select("id",{count:"exact",head:true}).eq("seller_id",user.id).in("status",["sold","given_away"]),
+    supabase.from("giveaway_requests").select("id",{count:"exact",head:true}).eq("status","pending").in("listing_id",(await supabase.from("listings").select("id").eq("seller_id",user.id).eq("listing_type","giveaway")).data?.map(row=>row.id)||[]),
   ]);
   const name = profile?.full_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "there";
   const identity = identityRows?.[0]?.status || "not_submitted";
@@ -29,13 +34,19 @@ export default async function AccountPage() {
     <main className="seller-dashboard">
       <header className="seller-dashboard-header">
         <Link href="/" className="account-brand">edu<strong>soko</strong><i>.</i></Link>
-        <div style={{display:"flex",alignItems:"center",gap:18}}><Link href="/" className="login-link">Explore marketplace</Link><SignOutButton/></div>
+        <div style={{display:"flex",alignItems:"center",gap:18}}><NotificationCenter userId={user.id}/><Link href="/" className="login-link">Explore marketplace</Link><SignOutButton/></div>
       </header>
       <div className="seller-dashboard-main">
         <div className="seller-dashboard-top">
           <div><span className="seller-dashboard-eyebrow">YOUR EDUSOKO WORKSPACE</span><h1>Good to see you, {name.split(" ")[0]}.</h1><p>{isSeller ? "Your seller space is ready. Keep track of your setup and what comes next." : "Your account is ready. Explore the marketplace or set up a seller profile whenever you need one."}</p></div>
           <Link href={isSeller ? "/sell/new" : "/sell/onboarding"} className="seller-dashboard-primary"><FilePlus2 size={17}/> {isSeller ? "Add a listing" : "Start selling"} <ArrowRight size={16}/></Link>
         </div>
+        {isSeller&&<section className="seller-metrics-grid" aria-label="Seller activity overview">
+          <div className="seller-metric"><span>Active listings</span><b>{activeCount||0}</b><small>Visible in the marketplace</small></div>
+          <div className="seller-metric"><span>Reserved</span><b>{reservedCount||0}</b><small>Awaiting handover</small></div>
+          <div className="seller-metric"><span>Giveaway requests</span><b>{giveawayRequestCount||0}</b><small>Waiting for your decision</small></div>
+          <div className="seller-metric"><span>Completed</span><b>{completedCount||0}</b><small>Sales and giveaways</small></div>
+        </section>}
         <div className="seller-dashboard-grid">
           <section className="seller-dashboard-card">
             <h2>{isSeller ? "Your selling activity" : "Your marketplace space"}</h2>
@@ -50,6 +61,9 @@ export default async function AccountPage() {
             <div className="seller-dashboard-links">
               <Link className="seller-dashboard-link" href="/sell/onboarding">Seller profile <ArrowRight size={15}/></Link>
               {isSeller&&<Link className="seller-dashboard-link" href="/sell/listings">Manage listings <ArrowRight size={15}/></Link>}
+              {isSeller&&<Link className="seller-dashboard-link" href="/sell/giveaways">Giveaway requests <ArrowRight size={15}/></Link>}
+              <Link className="seller-dashboard-link" href="/account/notifications">Notification settings <ArrowRight size={15}/></Link>
+              {false&&<Link className="seller-dashboard-link" href="/sell/listings">Manage listings <ArrowRight size={15}/></Link>}
               <Link className="seller-dashboard-link" href="/search">Saved & discover <ArrowRight size={15}/></Link>
               <Link className="seller-dashboard-link" href="/">Help & safety <ArrowRight size={15}/></Link>
             </div>
