@@ -5,11 +5,11 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "EduSoko — Give school essentials a second life",
+    default: "EduSoko — School essentials, shared smarter",
     template: "%s | EduSoko",
   },
   description:
-    "Buy, sell, exchange and give away school essentials. A smarter marketplace for families, learners and educators in Kenya.",
+    "Discover, buy, sell, exchange and give away school essentials. EduSoko is a marketplace for families, learners and educators in Kenya.",
   applicationName: "EduSoko",
   manifest: "/manifest.webmanifest",
   icons: {
