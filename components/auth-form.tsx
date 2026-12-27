@@ -50,13 +50,15 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           setNotice("Your account has been created. Check your email for the confirmation link before signing in.");
         }
       } else {
-        const { error: authError } = await supabase.auth.signInWithPassword({
+        const { data: signInData, error: authError } = await supabase.auth.signInWithPassword({
           email: email.trim(),
           password,
         });
         if (authError) throw authError;
         const next = params.get("next");
-        router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : "/account");
+        const { data: profile } = await supabase.from("profiles").select("account_type").eq("id", signInData.user.id).maybeSingle();
+        const defaultDestination = profile?.account_type === "seller" ? "/sell/onboarding" : "/account";
+        router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : defaultDestination);
         router.refresh();
       }
     } catch (cause) {
