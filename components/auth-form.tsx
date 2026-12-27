@@ -3,15 +3,15 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, Eye, EyeOff, LoaderCircle, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Eye, EyeOff, LoaderCircle, ShieldCheck, ShoppingBag, Store } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
-type Mode = "login" | "signup";
+type Mode = "login" | "signup";\ntype AccountType = "buyer" | "seller";
 
 export default function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
   const params = useSearchParams();
-  const [name, setName] = useState("");
+  const [name, setName] = useState("");\n  const [accountType, setAccountType] = useState<AccountType>("buyer");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -85,16 +85,16 @@ export default function AuthForm({ mode }: { mode: Mode }) {
         <div className="auth-form-wrap">
           <span className="auth-form-kicker">{isSignup ? "JOIN THE COMMUNITY" : "YOUR EDU SOKO ACCOUNT"}</span>
           <h2>{isSignup ? "Create your account" : "Sign in to EduSoko"}</h2>
-          <p className="auth-form-subtitle">{isSignup ? "A few details and you’re ready to get started." : "Enter your details to pick up where you left off."}</p>
+          <p className="auth-form-subtitle">{isSignup ? "Choose how you’ll use EduSoko. You can add the other role later." : "Enter your details to pick up where you left off."}</p>
           <form className="auth-form" onSubmit={handleSubmit}>
-            {isSignup && <label>Full name<input autoComplete="name" value={name} onChange={event=>setName(event.target.value)} placeholder="Your name" required minLength={2} maxLength={80}/></label>}
+            {isSignup && <><label>Full name<input autoComplete="name" value={name} onChange={event=>setName(event.target.value)} placeholder="Your name" required minLength={2} maxLength={80}/></label><fieldset className="account-type-field"><legend>I want to join as</legend><div className="account-type-options"><button type="button" className={accountType === "buyer" ? "account-type-option selected" : "account-type-option"} onClick={() => setAccountType("buyer")} aria-pressed={accountType === "buyer"}><ShoppingBag size={19}/><span><b>Buyer</b><small>Find and buy school essentials</small></span><i/></button><button type="button" className={accountType === "seller" ? "account-type-option selected" : "account-type-option"} onClick={() => setAccountType("seller")} aria-pressed={accountType === "seller"}><Store size={19}/><span><b>Seller</b><small>List items and reach buyers</small></span><i/></button></div><p className="account-type-help">{accountType === "seller" ? "Seller setup includes identity verification. Your National ID is kept private and is never shown to buyers." : "You can browse, save items and contact sellers. You can become a seller later without creating another account."}</p></fieldset></>}
             <label>Email address<input type="email" autoComplete="email" value={email} onChange={event=>setEmail(event.target.value)} placeholder="you@example.com" required maxLength={254}/></label>
             <label>Password<span className="password-field"><input type={showPassword ? "text" : "password"} autoComplete={isSignup ? "new-password" : "current-password"} value={password} onChange={event=>setPassword(event.target.value)} placeholder={isSignup ? "At least 8 characters" : "Your password"} required minLength={8} maxLength={72}/><button type="button" className="password-toggle" onClick={()=>setShowPassword(value=>!value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></span></label>
             {error && <p className="auth-message auth-error" role="alert">{error}</p>}
             {notice && <p className="auth-message auth-success" role="status">{notice}</p>}
             <button className="auth-submit" type="submit" disabled={busy}>{busy ? <><LoaderCircle size={17} className="auth-spinner"/> Please wait</> : <>{isSignup ? "Create account" : "Log in"} <ArrowRight size={17}/></>}</button>
           </form>
-          <p className="auth-terms">By continuing, you agree to use EduSoko responsibly and follow our community safety guidelines.</p>
+          <p className="auth-terms">By continuing, you agree to use EduSoko responsibly and follow our community safety guidelines. Seller identity information is used only for account verification and safety.</p>
           <div className="auth-divider"><span/> <small>BUILT FOR KENYA’S LEARNING COMMUNITY</small> <span/></div>
         </div>
       </section>
