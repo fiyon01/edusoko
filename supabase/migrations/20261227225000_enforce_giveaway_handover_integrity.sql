@@ -123,3 +123,8 @@ using (
   or public.is_app_admin()
   or public.can_view_requested_giveaway(id)
 );
+
+
+-- The public listing policy calls this safe boolean helper for anonymous reads.
+-- It returns false when auth.uid() is null and exposes no admin membership data.
+grant execute on function public.is_app_admin() to anon;
