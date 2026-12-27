@@ -45,7 +45,7 @@ export default function SellerOnboardingForm({ userId, email, initialData }: {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [verificationType, setVerificationType] = useState<"phone" | "business">("phone");
+  const [verificationType, setVerificationType] = useState<"phone" | "identity" | "business">("phone");
 
 
   function update<K extends keyof SellerForm>(key: K, value: SellerForm[K]) {
@@ -181,7 +181,7 @@ export default function SellerOnboardingForm({ userId, email, initialData }: {
         </form>
 
         <section className="seller-verification-card">
-          <div className="seller-verification-copy"><span>TRUST & SAFETY</span><h2>Verification comes next.</h2><p>Phone confirmation and business checks are separate from your seller profile. Request a review and we’ll show the requirements before any sensitive documents are requested.</p></div>
+          <div className="seller-verification-copy"><span>TRUST & SAFETY</span><h2>Verification comes next.</h2><p>Phone, identity and business checks are separate from your seller profile. Request a review first; do not upload identity documents or send ID numbers through messages.</p></div>
           <div className="seller-verification-controls">
             <label htmlFor="verification-type">What would you like reviewed?</label>
             <select id="verification-type" value={verificationType} onChange={(e) => setVerificationType(e.target.value as "phone" | "business")}>
