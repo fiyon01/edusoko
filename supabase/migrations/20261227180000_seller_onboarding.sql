@@ -151,8 +151,14 @@ with check ((select auth.uid()) = user_id and status in ('draft','pending_review
 drop policy if exists "Users update their seller profile" on public.seller_profiles;
 create policy "Users update their seller profile"
 on public.seller_profiles for update to authenticated
-using ((select auth.uid()) = user_id and status in ('draft','rejected'))
+using ((select auth.uid()) = user_id and status in ('draft','pending_review','rejected'))
 with check ((select auth.uid()) = user_id and status in ('draft','pending_review'));
+
+drop policy if exists "Admins manage seller profiles" on public.seller_profiles;
+create policy "Admins manage seller profiles"
+on public.seller_profiles for update to authenticated
+using (public.is_app_admin())
+with check (public.is_app_admin());
 
 drop policy if exists "Owners read their verification requests" on public.verification_requests;
 create policy "Owners read their verification requests"
