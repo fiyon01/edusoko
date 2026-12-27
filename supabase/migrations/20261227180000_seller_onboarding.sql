@@ -45,6 +45,10 @@ create table if not exists public.verification_requests (
 create index if not exists verification_requests_user_created_idx
   on public.verification_requests(user_id, submitted_at desc);
 
+create unique index if not exists one_pending_verification_per_type
+  on public.verification_requests(user_id, verification_type)
+  where status = 'pending';
+
 create table if not exists public.verification_events (
   id uuid primary key default gen_random_uuid(),
   request_id uuid not null references public.verification_requests(id) on delete cascade,
