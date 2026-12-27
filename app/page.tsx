@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -35,7 +36,7 @@ const sampleListings = [
 
 function Brand() {
   return (
-    <a href="/" aria-label="EduSoko home" className="flex shrink-0 items-center gap-2.5">
+    <Link href="/" aria-label="EduSoko home" className="flex shrink-0 items-center gap-2.5">
       <span className="grid h-10 w-10 place-items-center rounded-[13px] bg-[#174b3a] text-white shadow-sm">
         <svg aria-hidden="true" width="27" height="27" viewBox="0 0 32 32" fill="none">
           <path d="M5 7h3l3.2 16.2h15.5l3-12H10" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -44,7 +45,7 @@ function Brand() {
         </svg>
       </span>
       <span className="text-[21px] font-extrabold tracking-[-1.1px] text-[#172b4d]">edu<span className="text-[#174b3a]">soko</span><span className="text-[#f4a340]">.</span></span>
-    </a>
+    </Link>
   );
 }
 
