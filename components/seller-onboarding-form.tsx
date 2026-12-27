@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -47,9 +47,6 @@ export default function SellerOnboardingForm({ userId, email, initialData }: {
   const [error, setError] = useState("");
   const [verificationType, setVerificationType] = useState<"phone" | "business">("phone");
 
-  useEffect(() => {
-    if (!form.displayName && form.fullName) setForm((current) => ({ ...current, displayName: current.fullName }));
-  }, [form.fullName, form.displayName]);
 
   function update<K extends keyof SellerForm>(key: K, value: SellerForm[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -155,6 +152,8 @@ export default function SellerOnboardingForm({ userId, email, initialData }: {
           <h1>Build a seller profile people can trust.</h1>
           <p>Tell buyers who you are, what you offer and the general area you serve. You can browse EduSoko without completing this setup.</p>
         </div>
+
+        <div className="seller-current-status"><span>Seller profile: <strong>{initialData.status === "approved" ? "Approved" : initialData.status === "pending_review" ? "Awaiting review" : initialData.status === "rejected" ? "Changes requested" : "Not submitted"}</strong></span><span>Latest verification request: <strong>{initialData.verificationStatus === "pending" ? "Pending" : initialData.verificationStatus === "approved" ? "Approved" : initialData.verificationStatus === "rejected" ? "Not approved" : "None"}</strong></span></div>
 
         <div className="seller-progress" aria-label="Seller setup progress">
           <span className="seller-progress-active"><i>1</i> Profile</span><span><i>2</i> Verification review</span><span><i>3</i> Start listing</span>
