@@ -100,3 +100,19 @@ begin
   return new;
 end;
 $$;
+
+
+-- A person who requested a giveaway must be able to see its title/location
+-- after it becomes reserved or completed, even though it is no longer public.
+drop policy if exists "Public can view active listings" on public.listings;
+create policy "Public can view active listings"
+on public.listings for select to anon, authenticated
+using (
+  status = 'active'
+  or seller_id = (select auth.uid())
+  or public.is_app_admin()
+  or exists (
+    select 1 from public.giveaway_requests gr
+    where gr.listing_id = listings.id and gr.requester_id = (select auth.uid())
+  )
+);
