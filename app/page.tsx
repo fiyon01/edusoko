@@ -25,7 +25,7 @@ function Brand() {
 
 function Header() {
   return <>
-    <div className="announcement"><span>KENYA'S SCHOOL ESSENTIALS MARKETPLACE</span><span className="announcement-right">BUY · SELL · EXCHANGE · GIVE</span></div>
+    <div className="announcement"><span>KENYA&apos;S SCHOOL ESSENTIALS MARKETPLACE</span><span className="announcement-right">BUY · SELL · EXCHANGE · GIVE</span></div>
     <header className="site-header"><div className="page-wrap header-inner"><Brand/>
       <nav className="desktop-nav" aria-label="Main navigation"><a href="#marketplace">Explore</a><a href="#how-it-works">How it works</a><a href="#community">Our community</a></nav>
       <div className="header-actions"><Link className="login-link" href="/login">Log in</Link><Link className="button button-primary button-small" href="/sell">Start selling <ArrowUpRight size={15}/></Link>
@@ -56,7 +56,7 @@ function Hero() {
       <div className="showcase-book"><BookOpen size={78} strokeWidth={1.1}/><b>LEARN<br/>MORE</b></div><div className="showcase-bag"><Backpack size={112} strokeWidth={1.05}/></div><div className="showcase-calculator"><Calculator size={47} strokeWidth={1.2}/></div><div className="showcase-pencil"><PencilRuler size={55} strokeWidth={1.1}/></div><div className="showcase-uniform"><Shirt size={75} strokeWidth={1.1}/></div>
       <div className="showcase-label label-bottom"><Sparkles size={14}/> Give good things another chapter</div>
     </div>
-  </div><div className="hero-bottom page-wrap"><span>MADE FOR KENYA'S LEARNING COMMUNITY</span><span className="hero-bottom-line"/><span>FIND IT <i>·</i> PASS IT ON <i>·</i> KEEP LEARNING</span></div></section>;
+  </div><div className="hero-bottom page-wrap"><span>MADE FOR KENYA&apos;S LEARNING COMMUNITY</span><span className="hero-bottom-line"/><span>FIND IT <i>·</i> PASS IT ON <i>·</i> KEEP LEARNING</span></div></section>;
 }
 
 function MarketplaceSection() {
@@ -93,6 +93,6 @@ function SellBanner() {
 
 export default function HomePage() {
   return <main><Header/><Hero/><MarketplaceSection/><WaysToUse/><HowItWorks/><SellBanner/>
-    <footer className="site-footer"><div className="page-wrap footer-main"><div className="footer-brand"><Brand/><p>The marketplace for learning essentials. Buy, sell, exchange and give school items a second life.</p><span>Made for Kenya's learning community.</span></div><div className="footer-column"><b>Marketplace</b><Link href="/search">Browse items</Link><Link href="/categories">Categories</Link><Link href="/sell">Sell an item</Link></div><div className="footer-column"><b>Community</b><Link href="#how-it-works">How it works</Link><Link href="/safety">Safety centre</Link><Link href="/help">Help & support</Link></div><div className="footer-column"><b>Your account</b><Link href="/login">Log in</Link><Link href="/register">Create account</Link><Link href="/account">My EduSoko</Link></div></div><div className="footer-bottom"><div className="page-wrap"><span>© {new Date().getFullYear()} EduSoko. All rights reserved.</span><span>Pass value forward <HeartHandshake size={14}/></span></div></div></footer>
+    <footer className="site-footer"><div className="page-wrap footer-main"><div className="footer-brand"><Brand/><p>The marketplace for learning essentials. Buy, sell, exchange and give school items a second life.</p><span>Made for Kenya&apos;s learning community.</span></div><div className="footer-column"><b>Marketplace</b><Link href="/search">Browse items</Link><Link href="/categories">Categories</Link><Link href="/sell">Sell an item</Link></div><div className="footer-column"><b>Community</b><Link href="#how-it-works">How it works</Link><Link href="/safety">Safety centre</Link><Link href="/help">Help & support</Link></div><div className="footer-column"><b>Your account</b><Link href="/login">Log in</Link><Link href="/register">Create account</Link><Link href="/account">My EduSoko</Link></div></div><div className="footer-bottom"><div className="page-wrap"><span>© {new Date().getFullYear()} EduSoko. All rights reserved.</span><span>Pass value forward <HeartHandshake size={14}/></span></div></div></footer>
   </main>;
 }
