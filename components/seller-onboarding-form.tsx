@@ -113,6 +113,11 @@ export default function SellerOnboardingForm({ userId, email, initialData }: {
     setLoading(true);
     setError("");
     setMessage("");
+    if (!profileSaved) {
+      setError("Save your seller profile before submitting your National ID.");
+      setLoading(false);
+      return;
+    }
     const cleanId = nationalId.replace(/\s+/g, "");
     if (!/^[0-9]{7,10}$/.test(cleanId)) {
       setError("Enter a valid Kenyan National ID number (7–10 digits).");
