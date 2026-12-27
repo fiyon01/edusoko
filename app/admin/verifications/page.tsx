@@ -51,6 +51,7 @@ export default async function AdminVerificationsPage() {
   return <AdminVerificationWorkspace
     adminId={user.id}
     initialRequests={requestItems}
-    initialSellers={sellers ?? []}\n    initialIdentityRecords={(identityRecords ?? []).map((record) => ({ ...record, applicant_name: profileById.get(record.user_id)?.full_name || "EduSoko member" }))}
+    initialSellers={sellers ?? []}
+    initialIdentityRecords={(identityRecords ?? []).map((record) => ({ ...record, applicant_name: profileById.get(record.user_id)?.full_name || "EduSoko member" }))}
   />;
 }
