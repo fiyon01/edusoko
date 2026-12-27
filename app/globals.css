@@ -741,3 +741,5 @@ a { color: inherit; text-decoration: none; }
 
 .seller-listing-manage a{display:inline-flex;align-items:center;min-height:29px;padding:0 9px;border:1px solid #dce6dd;border-radius:5px;color:#53675a;background:#fff;font-size:9px;font-weight:800}
 .seller-listing-manage a:hover{border-color:#7ba187;color:var(--green)}
+
+.giveaway-confirmation-status{align-self:center;color:#52705c;font-size:10px;line-height:1.5}
