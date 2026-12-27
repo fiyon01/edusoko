@@ -116,3 +116,27 @@ begin
     consented_at = now();
 end;
 $$;
+
+-- A seller profile cannot be approved until the seller's identity check is approved.
+create or replace function public.require_verified_seller_identity()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.status = 'approved' and old.status is distinct from 'approved'
+     and not exists (
+       select 1 from public.seller_identity_records r
+       where r.user_id = new.user_id and r.status = 'approved'
+     ) then
+    raise exception 'Complete and approve seller identity verification before approving this seller profile.';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists seller_identity_required_before_approval on public.seller_profiles;
+create trigger seller_identity_required_before_approval
+before update of status on public.seller_profiles
+for each row execute function public.require_verified_seller_identity();
