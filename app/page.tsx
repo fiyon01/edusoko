@@ -3,14 +3,20 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
+  Backpack,
+  Calculator,
+  Check,
+  ChevronRight,
   BriefcaseBusiness,
   GraduationCap,
   Heart,
+  HeartHandshake,
   Laptop,
   MapPin,
   Menu,
   Package,
   Search,
+  Shirt,
   ShieldCheck,
   Sparkles,
   Tag,
@@ -59,7 +65,7 @@ function HeroArtwork() {
 }
 
 function Header() {
-  return <><div className="announcement"><span>KENYA'S MARKETPLACE FOR LEARNING ESSENTIALS</span><a href="#how-it-works">A smarter way to shop <ArrowUpRight size={12}/></a></div>
+  return <><div className="announcement"><span>KENYA&apos;S MARKETPLACE FOR LEARNING ESSENTIALS</span><a href="#how-it-works">A smarter way to shop <ArrowUpRight size={12}/></a></div>
     <header className="site-header"><div className="page-wrap header-inner"><Brand/><nav className="desktop-nav" aria-label="Main navigation"><a href="#categories">Explore categories</a><a href="#why-edusoko">Why EduSoko</a><a href="#how-it-works">How it works</a></nav>
       <div className="header-actions"><a className="login-link" href="/login">Log in</a><a className="button button-primary button-small" href="/sell">Sell an item <ArrowUpRight size={15}/></a><details className="mobile-menu"><summary aria-label="Open navigation menu"><Menu size={21}/></summary><nav aria-label="Mobile navigation"><a href="#categories">Explore categories</a><a href="#why-edusoko">Why EduSoko</a><a href="#how-it-works">How it works</a><a href="/login">Log in</a><a href="/sell">Sell an item</a></nav></details></div>
     </div></header></>;
@@ -89,7 +95,7 @@ export default function HomePage() {
 
     <section className="sell-banner-section"><div className="page-wrap"><div className="sell-banner"><div className="sell-banner-mark"><GraduationCap size={34}/></div><div className="sell-banner-copy"><span>MAKE ROOM. PASS VALUE ON.</span><h2>Someone else could use what you no longer need.</h2><p>List a school essential and help it find its next learner.</p></div><a className="button button-warm" href="/sell">Start selling <ArrowUpRight size={17}/></a><div className="banner-decoration" aria-hidden="true"/></div></div></section>
 
-    <footer className="site-footer"><div className="page-wrap footer-main"><div className="footer-brand"><Brand/><p>The marketplace for learning essentials. Buy better, waste less, keep learning.</p><span>Made for Kenya's learning community.</span></div><div className="footer-column"><b>Marketplace</b><a href="/search">Browse items</a><a href="/categories">Categories</a><a href="/sell">Sell an item</a></div><div className="footer-column"><b>Community</b><a href="#how-it-works">How it works</a><a href="/safety">Safety centre</a><a href="/help">Help & support</a></div><div className="footer-column"><b>Your account</b><a href="/login">Log in</a><a href="/register">Create account</a><a href="/account">My EduSoko</a></div></div>
+    <footer className="site-footer"><div className="page-wrap footer-main"><div className="footer-brand"><Brand/><p>The marketplace for learning essentials. Buy better, waste less, keep learning.</p><span>Made for Kenya&apos;s learning community.</span></div><div className="footer-column"><b>Marketplace</b><a href="/search">Browse items</a><a href="/categories">Categories</a><a href="/sell">Sell an item</a></div><div className="footer-column"><b>Community</b><a href="#how-it-works">How it works</a><a href="/safety">Safety centre</a><a href="/help">Help & support</a></div><div className="footer-column"><b>Your account</b><a href="/login">Log in</a><a href="/register">Create account</a><a href="/account">My EduSoko</a></div></div>
       <div className="footer-bottom"><div className="page-wrap"><span>© {new Date().getFullYear()} EduSoko. All rights reserved.</span><span>Pass value forward <HeartHandshake size={14}/></span></div></div>
     </footer></main>;
 }
