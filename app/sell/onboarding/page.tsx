@@ -4,8 +4,8 @@ import SellerOnboardingForm from "@/components/seller-onboarding-form";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
-  title: "Set up your seller profile",
-  description: "Create your EduSoko seller profile and request a verification review.",
+  title: "Start selling on EduSoko",
+  description: "Create a simple seller profile and list an item on EduSoko.",
 };
 
 export default async function SellOnboardingPage() {
@@ -26,6 +26,7 @@ export default async function SellOnboardingPage() {
   return <SellerOnboardingForm
     userId={user.id}
     email={user.email ?? ""}
+    emailVerified={Boolean(user.email_confirmed_at)}
     initialData={{
       fullName: profile?.full_name || user.user_metadata?.full_name || "",
       phone: profile?.phone || "",
