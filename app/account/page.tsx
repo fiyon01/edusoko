@@ -21,7 +21,7 @@ export default async function AccountPage() {
     supabase.from("listings").select("id",{count:"exact",head:true}).eq("seller_id",user.id).eq("status","active"),
     supabase.from("listings").select("id",{count:"exact",head:true}).eq("seller_id",user.id).eq("status","reserved"),
     supabase.from("listings").select("id",{count:"exact",head:true}).eq("seller_id",user.id).in("status",["sold","given_away"]),
-    supabase.from("giveaway_requests").select("id",{count:"exact",head:true}).eq("status","pending").in("listing_id",(await supabase.from("listings").select("id").eq("seller_id",user.id).eq("listing_type","giveaway")).data?.map(row=>row.id)||[]),
+    supabase.from("giveaway_requests").select("id,listings!inner(seller_id)",{count:"exact",head:true}).eq("status","pending").eq("listings.seller_id",user.id),
   ]);
   const name = profile?.full_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "there";
   const identity = identityRows?.[0]?.status || "not_submitted";
