@@ -79,6 +79,7 @@ export default function AdminVerificationWorkspace({ initialRequests, initialSel
     if (error) setNotice(error.message);
     else {
       setIdentityRecords((current) => current.filter((record) => record.user_id !== item.user_id));
+      setRevealedIds((current) => { const next = { ...current }; delete next[item.user_id]; return next; });
       setNotice(decision === "approved" ? "Seller identity verified." : "Seller identity verification rejected.");
     }
     setBusy("");
