@@ -21,14 +21,14 @@ begin
     end if;
   end if;
 
-  if old.listing_type = 'giveaway' and new.status = 'reserved'
+  if new.listing_type = 'giveaway' and new.status = 'reserved'
      and not exists (
        select 1 from public.giveaway_requests gr
        where gr.listing_id = old.id and gr.status = 'selected'
      ) then
     raise exception 'A giveaway can only be reserved after a recipient is selected.';
   end if;
-  if old.listing_type = 'giveaway' and new.status = 'given_away'
+  if new.listing_type = 'giveaway' and new.status = 'given_away'
      and not exists (
        select 1 from public.giveaway_requests gr
        where gr.listing_id = old.id and gr.status = 'completed'
