@@ -1,0 +1,104 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { FormEvent, useState } from "react";
+import { ArrowLeft, ArrowRight, BookOpen, Eye, EyeOff, LoaderCircle, ShieldCheck } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+
+type Mode = "login" | "signup";
+
+export default function AuthForm({ mode }: { mode: Mode }) {
+  const router = useRouter();
+  const params = useSearchParams();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+  const isSignup = mode === "signup";
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setNotice("");
+    const supabase = createClient();
+    if (!supabase) {
+      setError("Authentication is not configured yet. Add the Supabase project URL and anon key to the environment, then try again.");
+      return;
+    }
+    setBusy(true);
+    try {
+      if (isSignup) {
+        const { data, error: authError } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: {
+            data: { full_name: name.trim() },
+            emailRedirectTo: `${window.location.origin}/auth/callback?next=/account`,
+          },
+        });
+        if (authError) throw authError;
+        if (data.session) {
+          router.replace("/account");
+          router.refresh();
+        } else {
+          setNotice("Your account has been created. Check your email for the confirmation link before signing in.");
+        }
+      } else {
+        const { error: authError } = await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
+        if (authError) throw authError;
+        const next = params.get("next");
+        router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : "/account");
+        router.refresh();
+      }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Something went wrong. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="auth-page">
+      <section className="auth-story">
+        <Link href="/" className="auth-brand" aria-label="EduSoko home">
+          <span className="auth-brand-mark"><BookOpen size={23}/></span>
+          <span>edu<strong>soko</strong><i>.</i></span>
+        </Link>
+        <div className="auth-story-copy">
+          <span className="auth-eyebrow">THE MARKETPLACE FOR LEARNING ESSENTIALS</span>
+          <h1>{isSignup ? <>Good things<br/><em>start here.</em></> : <>Welcome back<br/><em>to your soko.</em></>}</h1>
+          <p>{isSignup ? "Create one account to discover, buy, sell, exchange and give away school essentials." : "Sign in to continue your conversations, manage your listings and keep your school essentials organised."}</p>
+        </div>
+        <div className="auth-story-foot"><ShieldCheck size={17}/><span>A community marketplace. Your account stays yours.</span></div>
+        <div className="auth-decoration auth-decoration-one"/><div className="auth-decoration auth-decoration-two"/>
+      </section>
+
+      <section className="auth-panel">
+        <div className="auth-panel-top"><Link href="/" className="auth-back"><ArrowLeft size={16}/> Back to EduSoko</Link><span>{isSignup ? "Already a member?" : "New to EduSoko?"} <Link href={isSignup ? "/login" : "/signup"}>{isSignup ? "Log in" : "Create account"}</Link></span></div>
+        <div className="auth-form-wrap">
+          <span className="auth-form-kicker">{isSignup ? "JOIN THE COMMUNITY" : "YOUR EDU SOKO ACCOUNT"}</span>
+          <h2>{isSignup ? "Create your account" : "Sign in to EduSoko"}</h2>
+          <p className="auth-form-subtitle">{isSignup ? "A few details and you’re ready to get started." : "Enter your details to pick up where you left off."}</p>
+          <form className="auth-form" onSubmit={handleSubmit}>
+            {isSignup && <label>Full name<input autoComplete="name" value={name} onChange={event=>setName(event.target.value)} placeholder="Your name" required minLength={2} maxLength={80}/></label>}
+            <label>Email address<input type="email" autoComplete="email" value={email} onChange={event=>setEmail(event.target.value)} placeholder="you@example.com" required maxLength={254}/></label>
+            <label>Password<span className="password-field"><input type={showPassword ? "text" : "password"} autoComplete={isSignup ? "new-password" : "current-password"} value={password} onChange={event=>setPassword(event.target.value)} placeholder={isSignup ? "At least 8 characters" : "Your password"} required minLength={8} maxLength={72}/><button type="button" className="password-toggle" onClick={()=>setShowPassword(value=>!value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></span></label>
+            {!isSignup && <div className="auth-inline-link"><Link href="/forgot-password">Forgot password?</Link></div>}
+            {error && <p className="auth-message auth-error" role="alert">{error}</p>}
+            {notice && <p className="auth-message auth-success" role="status">{notice}</p>}
+            <button className="auth-submit" type="submit" disabled={busy}>{busy ? <><LoaderCircle size={17} className="auth-spinner"/> Please wait</> : <>{isSignup ? "Create account" : "Log in"} <ArrowRight size={17}/></>}</button>
+          </form>
+          <p className="auth-terms">By continuing, you agree to use EduSoko responsibly and follow our community safety guidelines.</p>
+          <div className="auth-divider"><span/> <small>BUILT FOR KENYA’S LEARNING COMMUNITY</small> <span/></div>
+        </div>
+      </section>
+    </main>
+  );
+}
