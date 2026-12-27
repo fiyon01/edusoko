@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, Backpack, BookOpen, Calculator, Check,
+  ArrowRight, ArrowUpRight, Backpack, BookOpen, Calculator,
   ChevronRight, GraduationCap, HeartHandshake, Laptop, Menu, Search,
-  ShieldCheck, Shirt, Sparkles, Tag, Truck, Users, PencilRuler,
+  ShieldCheck, Shirt, Sparkles, Tag, Users, PencilRuler,
 } from "lucide-react";
 
 const categories = [
@@ -62,7 +62,7 @@ function Hero() {
 function MarketplaceSection() {
   return <section id="marketplace" className="marketplace-section section-pad"><div className="page-wrap">
     <div className="marketplace-intro"><div><span className="section-kicker">A MARKETPLACE BUILT AROUND SCHOOL LIFE</span><h2>What are you looking for?</h2><p>Explore the essentials learners use every day. Find something new, discover a pre-loved option, or pass an item on when it is no longer needed.</p></div><Link className="text-link" href="/categories">View all categories <ArrowRight size={16}/></Link></div>
-    <div className="product-grid">{categories.map((item,index)=>{const Icon=item.icon;return <Link className="product-card" href={`/search?category=${encodeURIComponent(item.name)}`} key={item.name}>
+    <div className="product-grid">{categories.map((item,index)=>{return <Link className="product-card" href={`/search?category=${encodeURIComponent(item.name)}`} key={item.name}>
       <ProductVisual type={item.visual}/><div className="product-card-body"><div className="product-card-meta"><span>{item.label}</span><span className="product-card-number">0{index+1}</span></div><h3>{item.name}</h3><p>{item.detail}</p><span className="product-card-link">Explore category <ArrowUpRight size={15}/></span></div>
     </Link>})}</div>
     <div className="marketplace-footnote"><ShieldCheck size={16}/><span>Listings are created by community members. Check item details and condition, ask questions, and agree on payment and handover directly.</span></div>
