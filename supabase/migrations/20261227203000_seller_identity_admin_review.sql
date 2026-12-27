@@ -36,6 +36,9 @@ begin
   if not found then
     raise exception 'Seller identity record not found.';
   end if;
+
+  insert into public.seller_identity_access_events (actor_id, subject_user_id, action)
+  values (auth.uid(), p_user_id, p_status);
 end;
 $$;
 
