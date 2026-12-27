@@ -167,6 +167,18 @@ export default function AdminVerificationWorkspace({ initialRequests, initialSel
         </section>
 
         <section className="admin-review-section">
+          <div className="admin-review-section-heading"><div><span>NATIONAL ID CHECKS</span><h2>Seller identity submissions</h2></div><b>{identityRecords.length}</b></div>
+          {identityRecords.length === 0 ? <p className="admin-review-empty">No National ID submissions are waiting for review.</p> : identityRecords.map((item) => (
+            <article className="admin-review-card" key={item.user_id}>
+              <div className="admin-review-card-top"><div><h3>{item.applicant_name}</h3><p>Kenyan National ID · ending {item.last_four}</p></div><span>{new Date(item.submitted_at).toLocaleDateString()}</span></div>
+              <div className="admin-id-reveal">{revealedIds[item.user_id] ? <p>National ID: <strong>{revealedIds[item.user_id]}</strong></p> : <button type="button" onClick={() => revealNationalId(item.user_id)} disabled={busy === item.user_id}>Reveal ID for identity check</button>}</div>
+              <label className="admin-review-note">Reviewer note<textarea rows={2} maxLength={500} value={notes[item.user_id] || ""} onChange={(event) => setNotes((current) => ({ ...current, [item.user_id]: event.target.value }))} placeholder="Record the verification method and outcome."/></label>
+              <div className="admin-review-actions"><button disabled={busy === item.user_id || !revealedIds[item.user_id]} onClick={() => decideIdentity(item, "approved")}><Check size={15}/> Verify identity</button><button className="admin-reject" disabled={busy === item.user_id} onClick={() => decideIdentity(item, "rejected")}><X size={15}/> Reject</button></div>
+            </article>
+          ))}
+        </section>
+
+        <section className="admin-review-section">
           <div className="admin-review-section-heading"><div><span>VERIFICATION REQUESTS</span><h2>Requests awaiting review</h2></div><b>{requests.length}</b></div>
           {requests.length === 0 ? <p className="admin-review-empty">No verification requests are waiting for review.</p> : requests.map((item) => (
             <article className="admin-review-card" key={item.id}>
