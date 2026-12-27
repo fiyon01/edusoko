@@ -48,7 +48,8 @@ export default async function AccountPage() {
             <div className="seller-dashboard-status"><span className="seller-dashboard-status-icon"><Store size={17}/></span><span><b>{statusLabel}</b><small>{seller?.public_location || "No public seller location yet"}</small></span></div>
             <div className="seller-dashboard-status"><span className="seller-dashboard-status-icon"><ShieldCheck size={17}/></span><span><b>{identityLabel}</b><small>National ID is not required for ordinary listings.</small></span></div>
             <div className="seller-dashboard-links">
-              <Link className="seller-dashboard-link" href="/sell/onboarding">Seller profile <ArrowRight size={15}/></Link>\n              {isSeller&&<Link className="seller-dashboard-link" href="/sell/listings">Manage listings <ArrowRight size={15}/></Link>}
+              <Link className="seller-dashboard-link" href="/sell/onboarding">Seller profile <ArrowRight size={15}/></Link>
+              {isSeller&&<Link className="seller-dashboard-link" href="/sell/listings">Manage listings <ArrowRight size={15}/></Link>}
               <Link className="seller-dashboard-link" href="/search">Saved & discover <ArrowRight size={15}/></Link>
               <Link className="seller-dashboard-link" href="/">Help & safety <ArrowRight size={15}/></Link>
             </div>
