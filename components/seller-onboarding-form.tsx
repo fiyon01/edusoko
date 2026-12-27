@@ -243,7 +243,7 @@ export default function SellerOnboardingForm({ userId, email, initialData }: {
         </section>
 
         <section className="seller-verification-card">
-          <div className="seller-verification-copy"><span>TRUST & SAFETY</span><h2>Verification comes next.</h2><p>Phone, identity and business checks are separate from your seller profile. Request a review first; do not upload identity documents or send ID numbers through messages.</p></div>
+          <div className="seller-verification-copy"><span>TRUST & SAFETY</span><h2>Verification comes next.</h2><p>Phone and business checks are separate from your National ID identity check. Do not send identity numbers or documents through messages.</p></div>
           <div className="seller-verification-controls">
             <label htmlFor="verification-type">What would you like reviewed?</label>
             <select id="verification-type" value={verificationType} onChange={(e) => setVerificationType(e.target.value as "phone" | "business")}>
