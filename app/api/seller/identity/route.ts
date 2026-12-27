@@ -11,6 +11,10 @@ function getEncryptionKey() {
 }
 
 export async function POST(request: Request) {
+  const origin = request.headers.get("origin");
+  if (origin && origin !== new URL(request.url).origin) {
+    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  }
   const supabase = await createClient();
   if (!supabase) return NextResponse.json({ error: "Account services are not configured." }, { status: 503 });
   const { data: { user } } = await supabase.auth.getUser();
