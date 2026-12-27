@@ -21,6 +21,9 @@ begin
     end if;
   end if;
 
+  if new.listing_type = 'giveaway' and new.status = 'sold' then
+    raise exception 'A giveaway cannot be marked as sold.';
+  end if;
   if new.listing_type = 'giveaway' and new.status = 'reserved'
      and not exists (
        select 1 from public.giveaway_requests gr
@@ -60,3 +63,20 @@ end;
 $$;
 revoke all on function public.select_giveaway_recipient(uuid) from public, anon;
 grant execute on function public.select_giveaway_recipient(uuid) to authenticated;
+
+-- Do not allow a listing with an active giveaway request or reservation to
+-- be deleted behind the other participant's back.
+drop policy if exists "Sellers delete their own listings" on public.listings;
+create policy "Sellers delete unreserved listings without active giveaway requests"
+on public.listings for delete to authenticated
+using (
+  public.is_app_admin()
+  or (
+    seller_id = (select auth.uid())
+    and status <> 'reserved'
+    and not exists (
+      select 1 from public.giveaway_requests gr
+      where gr.listing_id = listings.id and gr.status in ('pending','selected')
+    )
+  )
+);
