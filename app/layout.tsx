@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import PwaRegister from "@/components/pwa-register";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,6 +11,11 @@ export const metadata: Metadata = {
     "Buy, sell, exchange and give away school essentials. A smarter marketplace for families, learners and educators in Kenya.",
   applicationName: "EduSoko",
   manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [{ url: "/edusoko-mark.svg", type: "image/svg+xml" }],
+    shortcut: ["/edusoko-mark.svg"],
+    apple: [{ url: "/edusoko-mark.svg", type: "image/svg+xml" }],
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -21,14 +27,18 @@ export const viewport: Viewport = {
   themeColor: "#174b3a",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en-KE">
+      <body>
+        <PwaRegister />
+        {children}
+      </body>
     </html>
   );
 }
