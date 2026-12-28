@@ -3,13 +3,13 @@ import Link from "next/link";
 import SellerListingForm from "@/components/seller-listing-form";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Create a listing | EduSoko" };
+export const metadata = { title: "Add a product | EduSoko" };
 
 export default async function NewListingPage({searchParams}:{searchParams:Promise<{type?:string}>}){
  const params=await searchParams;
  const defaultType=params.type==="giveaway"?"giveaway":params.type==="exchange"?"exchange":"sale";
  const supabase=await createClient();
- if(!supabase) return <main className="account-page"><div className="account-card"><h1>Listings are almost ready</h1><p>Connect Supabase to publish items.</p><Link href="/account">Back to account</Link></div></main>;
+ if(!supabase) return <main className="account-page"><div className="account-card"><h1>Products are almost ready</h1><p>Connect Supabase to publish products.</p><Link href="/account">Back to account</Link></div></main>;
  const {data:{user}}=await supabase.auth.getUser();
  if(!user) redirect("/login?next=/sell/new");
  if(!user.email_confirmed_at) redirect("/sell/onboarding");
