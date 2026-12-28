@@ -7,6 +7,10 @@ const __dirname = dirname(__filename);
 const compat = new FlatCompat({ baseDirectory: __dirname });
 
 const eslintConfig = [
+  {
+    // Next.js generates this file; its contents are managed by the framework.
+    ignores: ["next-env.d.ts", ".next/**", "node_modules/**"],
+  },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
 ];
 
