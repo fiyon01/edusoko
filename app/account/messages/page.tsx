@@ -12,9 +12,10 @@ export default async function SellerMessagesPage(){
  const conversations=rows||[];const listingIds=[...new Set(conversations.map(c=>c.listing_id))];const otherIds=[...new Set(conversations.map(c=>c.buyer_id===user.id?c.seller_id:c.buyer_id))];
  const [{data:listings},{data:profiles},{data:sellerProfiles}]=await Promise.all([
   listingIds.length?supabase.from("listings").select("id,title,image_urls").in("id",listingIds):Promise.resolve({data:[]}),
-  otherIds.length?supabase.from("profiles").select("id,full_name").in("id",otherIds):Promise.resolve({data:[]})
+  otherIds.length?supabase.from("profiles").select("id,full_name,email_verified").in("id",otherIds):Promise.resolve({data:[]}),
+  otherIds.length?supabase.from("seller_profiles").select("user_id,display_name,store_name,store_enabled,status").in("user_id",otherIds):Promise.resolve({data:[]})
  ]);
- const listingMap=new Map((listings||[]).map(x=>[x.id,x]));const profileMap=new Map((profiles||[]).map(x=>[x.id,x.full_name]));
+ const listingMap=new Map((listings||[]).map(x=>[x.id,x]));const profileMap=new Map((profiles||[]).map(x=>[x.id,x]));const sellerMap=new Map((sellerProfiles||[]).map(x=>[x.user_id,x]));
  const unread=conversations.filter(c=>{const readAt=c.buyer_id===user.id?c.buyer_last_read_at:c.seller_last_read_at;return Boolean(c.last_message_at&&c.last_message_sender_id!==user.id&&(!readAt||new Date(c.last_message_at)>new Date(readAt)));}).length;
  return <main className="seller-dashboard"><SellerWorkspaceNav userId={user.id} isSeller={Boolean(sellerProfile)} active="messages"/><div className="seller-dashboard-main seller-messages-main">
   <div className="seller-dashboard-top"><div><span className="seller-dashboard-eyebrow">YOUR EDU SOKO INBOX</span><h1>Messages</h1><p>Conversations about products you’re buying, selling or giving away.</p></div><div className="messages-inbox-count"><b>{unread}</b><small>unread</small></div></div>
