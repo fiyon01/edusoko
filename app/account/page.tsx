@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, Bell, CheckCircle2, CircleAlert, Gift, Handshake, Plus, ShieldCheck, Sparkles, Store, UserRound } from "lucide-react";
+import { ArrowRight, Bell, CheckCircle2, CircleAlert, Gift, Handshake, Plus, ShieldCheck, Store, UserRound } from "lucide-react";
 import SellerWorkspaceNav from "@/components/seller-workspace-nav";
 import { createClient } from "@/lib/supabase/server";
 
