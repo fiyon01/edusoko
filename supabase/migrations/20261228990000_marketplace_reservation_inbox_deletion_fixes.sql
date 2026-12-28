@@ -16,6 +16,31 @@ alter table public.exchange_handoffs drop constraint if exists exchange_handoffs
 alter table public.exchange_handoffs add constraint exchange_handoffs_conversation_id_fkey
  foreign key(conversation_id) references public.conversations(id) on delete set null;
 
+alter table public.marketplace_transactions
+ add column if not exists connection_fee_unlocked_at timestamptz;
+
+-- Snapshot the conversation unlock onto every sale transaction so delivery
+-- remains available after the chat and its fee-to-conversation link are deleted.
+create or replace function public.sync_connection_fee_unlock_to_transactions()
+returns trigger language plpgsql security definer set search_path='' as $
+begin
+ if new.status='paid' and new.paid_at is not null and new.conversation_id is not null then
+  update public.marketplace_transactions set connection_fee_unlocked_at=coalesce(connection_fee_unlocked_at,new.paid_at)
+  where conversation_id=new.conversation_id and buyer_id=new.buyer_id and seller_id=new.seller_id;
+ end if;
+ return new;
+end;
+$;
+drop trigger if exists connection_fee_unlock_sync_transactions on public.connection_fee_payments;
+create trigger connection_fee_unlock_sync_transactions
+after insert or update on public.connection_fee_payments
+for each row execute function public.sync_connection_fee_unlock_to_transactions();
+
+update public.marketplace_transactions t set connection_fee_unlocked_at=p.paid_at
+from public.connection_fee_payments p
+where p.conversation_id=t.conversation_id and p.buyer_id=t.buyer_id and p.seller_id=t.seller_id
+ and p.status='paid' and t.connection_fee_unlocked_at is null;
+
 -- Conversation participants must be able to read the associated listing even
 -- after it is reserved, sold or otherwise inactive.
 drop policy if exists "Public can view active listings" on public.listings;
@@ -113,6 +138,11 @@ begin
  insert into public.marketplace_transactions(listing_id,listing_title,listing_image_url,item_location,conversation_id,buyer_id,seller_id,amount_kes)
  values(item.id,item.title,item.image_urls[1],item.item_location,conv.id,conv.buyer_id,conv.seller_id,item.price_kes)
  returning id into transaction_id;
+ update public.marketplace_transactions set connection_fee_unlocked_at=(
+  select p.paid_at from public.connection_fee_payments p
+  where p.conversation_id=conv.id and p.buyer_id=conv.buyer_id and p.seller_id=conv.seller_id and p.status='paid'
+  order by p.paid_at desc limit 1
+ ) where id=transaction_id;
  perform public.create_notification(conv.buyer_id,'system','Product reserved for you',
   'The seller reserved '||item.title||' for you. Open the sale handover to choose collection or optional delivery.',
   '/account/transactions/'||transaction_id::text,'marketplace_transaction',transaction_id,actor);
@@ -134,8 +164,7 @@ begin
   select * into t from public.marketplace_transactions where id=p_transaction_id for update;
   if not found or t.buyer_id<>auth.uid() then raise exception 'Only the buyer can request delivery.'; end if;
   if t.status in ('completed','cancelled','disputed') then raise exception 'Delivery cannot be requested for this transaction.'; end if;
-  if not exists(select 1 from public.connection_fee_payments p
-    where p.listing_id=t.listing_id and p.buyer_id=t.buyer_id and p.seller_id=t.seller_id and p.status='paid') then
+  if t.connection_fee_unlocked_at is null then
     raise exception 'Pay the KSh 50 connection fee before sharing a delivery location.';
   end if;
   if char_length(trim(coalesce(p_dropoff_address,'')))<4 or char_length(trim(p_dropoff_address))>240 then
