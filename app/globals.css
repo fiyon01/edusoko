@@ -1003,3 +1003,7 @@ a { color: inherit; text-decoration: none; }
  .seller-workspace-header{z-index:46}
  .seller-header-tools .notification-center{z-index:47}
 }
+
+@media(max-width:760px){
+ .seller-header-tools .notification-bell{z-index:3}
+}
