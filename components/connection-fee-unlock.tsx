@@ -95,7 +95,7 @@ export default function ConnectionFeeUnlock({
           <div className="connection-unlock-success">
             <span className="connection-unlock-success-icon"><CheckCircle2 size={30} /></span>
             <span className="connection-unlock-eyebrow">PAYMENT CONFIRMED</span>
-            <h2 id="connection-unlock-title">You're connected</h2>
+            <h2 id="connection-unlock-title">You&apos;re connected</h2>
             <p>Contact details and private location sharing are now available in this conversation.</p>
             <button type="button" onClick={onClose}>Continue to conversation</button>
           </div>
@@ -104,7 +104,7 @@ export default function ConnectionFeeUnlock({
             <div className="connection-unlock-copy">
               <span className="connection-unlock-eyebrow">CONNECT WITH THE SELLER</span>
               <h2 id="connection-unlock-title">Make the handover easier</h2>
-              <p id="connection-unlock-description">Unlock direct contact and private location sharing when you're ready. You can keep messaging for free.</p>
+              <p id="connection-unlock-description">Unlock direct contact and private location sharing when you&apos;re ready. You can keep messaging for free.</p>
             </div>
 
             <div className="connection-unlock-price">
