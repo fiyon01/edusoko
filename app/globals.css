@@ -3540,13 +3540,14 @@ a { color: inherit; text-decoration: none; }
 .conversation-unlock-reminder>button{flex:0 0 auto;border:0;border-radius:8px;background:#174b3a;color:#fff;padding:10px 13px;font-size:11px;font-weight:800;cursor:pointer}
 @media(max-width:520px){.conversation-unlock-reminder{align-items:center;flex-wrap:nowrap;gap:8px;margin:10px 8px 8px;padding:9px 10px;border-radius:10px}.conversation-unlock-reminder-icon{flex:0 0 28px;width:28px;height:28px;border-radius:8px}.conversation-unlock-reminder-icon svg{width:14px;height:14px}.conversation-unlock-reminder>div:nth-child(2){flex:1 1 auto;min-width:0}.conversation-unlock-reminder b{font-size:10px;line-height:1.25}.conversation-unlock-reminder p{margin-top:2px;font-size:9px;line-height:1.3}.conversation-unlock-reminder>button{width:auto;min-height:32px;padding:7px 9px;border-radius:7px;font-size:9px;white-space:nowrap}}
 
-/* Persistent, compact unlock CTA on mobile chat only. */
+/* Persistent slim unlock bar above the mobile composer. */
 .conversation-mobile-unlock-cta{display:none}
 @media(max-width:700px){
- .conversation-mobile-unlock-cta{position:fixed;display:flex;align-items:center;justify-content:space-between;gap:10px;left:10px;right:10px;bottom:calc(124px + env(safe-area-inset-bottom));z-index:39;padding:8px 10px;border:1px solid #ead8b5;border-radius:10px;background:#fffaf0;box-shadow:0 3px 14px rgba(20,43,30,.10);color:#25382e}
- .conversation-mobile-unlock-cta>div{display:flex;flex-direction:column;gap:2px;min-width:0}
- .conversation-mobile-unlock-cta b{font-size:10px;line-height:1.25}
- .conversation-mobile-unlock-cta span{font-size:9px;color:#68756d}
- .conversation-mobile-unlock-cta button{flex:0 0 auto;border:0;border-radius:7px;background:#174b3a;color:#fff;padding:8px 12px;font-size:10px;font-weight:800}
- .messages-split-chat .conversation-messages{padding-bottom:205px!important}
+ .conversation-mobile-unlock-cta{position:fixed;display:flex;align-items:center;justify-content:space-between;gap:8px;left:10px;right:10px;bottom:calc(124px + env(safe-area-inset-bottom));z-index:39;height:40px;box-sizing:border-box;padding:4px 8px;border:1px solid #ead8b5;border-radius:8px;background:#fffaf0;box-shadow:0 2px 9px rgba(20,43,30,.08);color:#25382e}
+ .conversation-mobile-unlock-cta>div{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+ .conversation-mobile-unlock-cta>div svg{flex:0 0 auto;color:#94611e}
+ .conversation-mobile-unlock-cta b{overflow:hidden;text-overflow:ellipsis;font-size:10px;line-height:1.2}
+ .conversation-mobile-unlock-cta span{flex:0 0 auto;font-size:9px;color:#68756d}
+ .conversation-mobile-unlock-cta button{flex:0 0 auto;border:0;border-radius:6px;background:#174b3a;color:#fff;padding:6px 10px;font-size:9px;font-weight:800;line-height:1.2}
+ .messages-split-chat .conversation-messages{padding-bottom:185px!important}
 }
