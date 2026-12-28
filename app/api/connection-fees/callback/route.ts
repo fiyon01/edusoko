@@ -7,11 +7,11 @@ export async function POST(request:Request){
   const payload=await request.json();const callback=payload?.Body?.stkCallback;if(!callback?.CheckoutRequestID)return NextResponse.json({ResultCode:0,ResultDesc:"Accepted"});
   const url=process.env.NEXT_PUBLIC_SUPABASE_URL,serviceKey=process.env.SUPABASE_SERVICE_ROLE_KEY;if(!url||!serviceKey)return NextResponse.json({ResultCode:0,ResultDesc:"Accepted"});
   const admin=createAdminClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
-  const {data:payment}=await admin.from("connection_fee_payments").select("id,amount_kes").eq("checkout_request_id",callback.CheckoutRequestID).maybeSingle();if(!payment)return NextResponse.json({ResultCode:0,ResultDesc:"Accepted"});
+  const {data:payment}=await admin.from("connection_fee_payments").select("id,amount_kes,mpesa_timestamp").eq("checkout_request_id",callback.CheckoutRequestID).maybeSingle();if(!payment)return NextResponse.json({ResultCode:0,ResultDesc:"Accepted"});
   if(Number(callback.ResultCode)!==0){await admin.from("connection_fee_payments").update({status:"failed",result_code:String(callback.ResultCode),result_description:String(callback.ResultDesc||"Payment not completed")}).eq("id",payment.id);return NextResponse.json({ResultCode:0,ResultDesc:"Accepted"});}
   // Do not unlock from the callback payload alone: independently query the STK request.
   const {accessToken,host}=await token();const shortcode=process.env.MPESA_SHORTCODE,passkey=process.env.MPESA_PASSKEY;if(!shortcode||!passkey)return NextResponse.json({ResultCode:0,ResultDesc:"Accepted"});
-  const timestamp=new Date().toISOString().replace(/[-T:.Z]/g,"").slice(0,14);const password=Buffer.from(shortcode+passkey+timestamp).toString("base64");
+  const timestamp=payment.mpesa_timestamp;if(!timestamp)return NextResponse.json({ResultCode:0,ResultDesc:"Accepted"});const password=Buffer.from(shortcode+passkey+timestamp).toString("base64");
   const verify=await fetch(host+"/mpesa/stkpushquery/v1/query",{method:"POST",headers:{Authorization:"Bearer "+accessToken,"Content-Type":"application/json"},body:JSON.stringify({BusinessShortCode:shortcode,Password:password,Timestamp:timestamp,CheckoutRequestID:callback.CheckoutRequestID})});
   const verified=await verify.json();if(!verify.ok||String(verified.ResultCode)!=="0")return NextResponse.json({ResultCode:0,ResultDesc:"Accepted"});
   const metadata=callback.CallbackMetadata?.Item||[];const receipt=metadata.find((item:{Name:string})=>item.Name==="MpesaReceiptNumber")?.Value;const paidAmount=Number(metadata.find((item:{Name:string})=>item.Name==="Amount")?.Value);
