@@ -4,6 +4,9 @@ import { redirect } from "next/navigation";
 import { ArrowRight, Bell, CheckCircle2, CircleAlert, Clock3, Gift, Handshake, MessageCircle, Plus, ReceiptText, ShieldCheck, Store, UserRound, WalletCards } from "lucide-react";
 import SellerWorkspaceNav from "@/components/seller-workspace-nav";
 import ShareSellerPageButton from "@/components/share-seller-page-button";
+import MarketplaceSearch from "@/components/marketplace-search";
+import BuyerRecommendations from "@/components/buyer-recommendations";
+import { rankRecommendedProducts } from "@/lib/recommendations";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "My EduSoko account" };
@@ -14,7 +17,7 @@ export default async function AccountPage(){
  if(!supabase)return <main className="account-page"><div className="account-card"><h1>Account setup pending</h1><p>Connect the Supabase project to activate account sessions.</p><Link href="/">Back to EduSoko</Link></div></main>;
  const {data:{user}}=await supabase.auth.getUser();
  if(!user)redirect("/login?next=/account");
- const [{data:profile},{data:seller},{data:salesSummaryRows},{count:giveawayRequestCount},{data:activity},{count:buyerConversationCount},{count:buyerPurchaseCount},{count:buyerGiveawayCount}]=await Promise.all([
+ const [{data:profile},{data:seller},{data:salesSummaryRows},{count:giveawayRequestCount},{data:activity},{data:buyerConversationRows},{count:buyerPurchaseCount},{count:buyerGiveawayCount}]=await Promise.all([
   supabase.from("profiles").select("full_name").eq("id",user.id).maybeSingle(),
   supabase.from("seller_profiles").select("display_name,seller_type,public_location,status,bio,pickup_available,delivery_available,public_slug,store_enabled,store_name").eq("user_id",user.id).maybeSingle(),
   supabase.rpc("seller_sales_summary"),
@@ -25,7 +28,17 @@ export default async function AccountPage(){
   supabase.from("giveaway_requests").select("id",{count:"exact",head:true}).eq("requester_id",user.id)
  ]);
  const salesSummary=(salesSummaryRows||[])[0] as {confirmed_sales_total:number;confirmed_sales_count:number;awaiting_payment_count:number;awaiting_handover_count:number;completed_sales_count:number}|undefined;
- const buyerUnreadMessages=(buyerConversationCount||[]).filter(c=>c.last_message_at&&c.last_message_sender_id!==user.id&&(!c.buyer_last_read_at||new Date(c.last_message_at)>new Date(c.buyer_last_read_at))).length;
+ const buyerUnreadMessages=(buyerConversationRows||[]).filter(c=>c.last_message_at&&c.last_message_sender_id!==user.id&&(!c.buyer_last_read_at||new Date(c.last_message_at)>new Date(c.buyer_last_read_at))).length;
+ let recommendedProducts: ReturnType<typeof rankRecommendedProducts> = [];
+ let hasPersonalSignals = false;
+ if (!seller) {
+  const [{data:signals},{data:candidates}] = await Promise.all([
+   supabase.from("listing_interactions").select("category,item_variant,listing_type,item_location,event_type,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(80),
+   supabase.from("listings").select("id,title,category,condition,listing_type,price_kes,item_location,image_urls,item_variant,brand,created_at,seller_id").eq("status","active").neq("seller_id",user.id).order("created_at",{ascending:false}).limit(100)
+  ]);
+  hasPersonalSignals = Boolean(signals?.length);
+  recommendedProducts = rankRecommendedProducts(candidates||[],signals||[],6);
+ }
  const name=profile?.full_name||user.user_metadata?.full_name||user.email?.split("@")[0]||"there";
  const isSeller=Boolean(seller),sellerStatus=seller?.status||"not_started";
  const checks=[Boolean(seller?.display_name),Boolean(seller?.public_location),Boolean(seller?.bio&&seller.bio.trim().length>=30),seller?.pickup_available===true||seller?.delivery_available===true,Boolean(user.email_confirmed_at)];
@@ -38,6 +51,8 @@ export default async function AccountPage(){
   <div className="seller-dashboard-main seller-overview-main">
    <div className="seller-overview-heading"><div><span className="seller-dashboard-eyebrow">YOUR EDU SOKO WORKSPACE</span><h1>Good to see you, {name.split(" ")[0]}.</h1><p>Your activity, decisions and next steps — all in one place.</p></div><div className="seller-overview-heading-actions">{!isSeller&&<><Link href="/account/messages" className="buyer-header-action"><MessageCircle size={15}/> Messages</Link><Link href="/account/notifications" className="buyer-header-action"><Bell size={15}/> Updates</Link></>}{isSeller&&seller?.public_slug&&<ShareSellerPageButton slug={seller.public_slug} storeEnabled={Boolean(seller.store_enabled)} />}{isSeller&&<span className={sellerStatus==="suspended"?"seller-status-chip is-warning":"seller-status-chip"}><i/>{sellerStatus==="suspended"?"Account restricted":sellerStatus==="approved"?"Ready to sell":"Profile in progress"}</span>}</div></div>
    {!isSeller?<>
+    <section className="buyer-dashboard-discovery"><div className="buyer-discovery-heading"><div><span className="seller-dashboard-eyebrow">DISCOVER YOUR NEXT FIND</span><h2>What are you looking for?</h2><p>Search listings across school essentials from people and suppliers in Kenya.</p></div><Link href="/search">Browse everything <ArrowRight size={14}/></Link></div><MarketplaceSearch className="buyer-dashboard-search" placeholder="Search textbooks, calculators, uniforms…" buttonLabel="Search"/></section>
+    <BuyerRecommendations products={recommendedProducts} personalised={hasPersonalSignals}/>
     <section className="buyer-welcome-panel"><div><span className="seller-dashboard-eyebrow">YOUR BUYER WORKSPACE</span><h2>Find what you need for learning.</h2><p>Keep track of your conversations, purchases and giveaway requests in one simple place.</p><div className="buyer-welcome-actions"><Link href="/search" className="seller-dashboard-primary">Explore school items <ArrowRight size={16}/></Link><Link href="/account/giveaways" className="buyer-secondary-action">My giveaway requests</Link><Link href="/sell/onboarding" className="buyer-secondary-action">Start selling</Link></div></div><div className="buyer-welcome-art"><Store size={42}/><span>Buy thoughtfully.<br/>Learn confidently.</span></div></section>
     <section className="buyer-metrics-grid" aria-label="Buyer activity">
      <Link href="/account/messages" className="buyer-metric-card"><span><Bell size={16}/> Conversations</span><b>{buyerConversationCount}</b><small>{buyerUnreadMessages>0?buyerUnreadMessages+" unread · ":""}Chats with sellers</small></Link>

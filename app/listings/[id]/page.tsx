@@ -8,6 +8,7 @@ import BrandLogo from "@/components/brand-logo";
 import StartConversationButton from "@/components/start-conversation-button";
 import SellerWorkspaceNav from "@/components/seller-workspace-nav";
 import SellerListingActions from "@/components/seller-listing-actions";
+import ListingInteractionTracker from "@/components/listing-interaction-tracker";
 export default async function ListingDetailPage({params}:{params:Promise<{id:string}>}){
  const {id}=await params;const supabase=await createClient();if(!supabase)notFound();
  const {data:{user}}=await supabase.auth.getUser();
@@ -19,7 +20,7 @@ export default async function ListingDetailPage({params}:{params:Promise<{id:str
  }
  const {data:seller}=await supabase.from("seller_profiles").select("display_name,public_location,bio,public_slug,store_enabled,store_name").eq("user_id",item.seller_id).maybeSingle();
  const typeLabel=item.listing_type==="sale"?"For sale":item.listing_type==="exchange"?"Exchange":"Giveaway";
- return <main className="listing-detail-page">{user && user.id===item.seller_id?<SellerWorkspaceNav userId={user.id} active="products"/>:<header className="listing-editor-header"><BrandLogo/><div className="listing-detail-header-actions">{user&&<NotificationCenter userId={user.id}/>}<Link href="/search" className="seller-back-link"><ArrowLeft size={16}/> Marketplace</Link></div></header>}<div className="listing-detail-wrap">
+ return <main className="listing-detail-page"><ListingInteractionTracker listingId={item.id}/>{user && user.id===item.seller_id?<SellerWorkspaceNav userId={user.id} active="products"/>:<header className="listing-editor-header"><BrandLogo/><div className="listing-detail-header-actions">{user&&<NotificationCenter userId={user.id}/>}<Link href="/search" className="seller-back-link"><ArrowLeft size={16}/> Marketplace</Link></div></header>}<div className="listing-detail-wrap">
   <div className="listing-detail-gallery">{item.image_urls?.length?item.image_urls.map((url:string,i:number)=><img src={url} alt={item.title+" photo "+(i+1)} key={url}/>):<div className="listing-detail-no-image">No photos available</div>}</div>
   <div className="listing-detail-content"><section className="listing-detail-main"><span className="seller-step-label">{typeLabel.toUpperCase()}</span><h1>{item.title}</h1><div className="listing-detail-price">{item.listing_type==="sale"?"KSh "+Number(item.price_kes).toLocaleString("en-KE"):item.listing_type==="exchange"?"Open to exchange":"Free"}</div>{item.negotiable&&<span className="listing-negotiable">Price negotiable</span>}
    <div className="listing-detail-facts"><span>{item.condition.replace("_"," ")}</span>{item.curriculum&&<span>{item.curriculum}</span>}{item.grade_level&&<span>{item.grade_level}</span>}{item.subject&&<span>{item.subject}</span>}</div><h2>About this item</h2><p>{item.description||"The seller has not added a description."}</p><div className="listing-detail-facts"><span>{item.category.replace("_"," ")}</span>{item.item_variant&&<span>{String(item.item_variant).replaceAll("_"," ")}</span>}{item.brand&&<span>{item.brand}</span>}</div>
