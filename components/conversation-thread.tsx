@@ -8,7 +8,7 @@ export default function ConversationThread({conversationId,userId,otherName,prod
  const [messages,setMessages]=useState(initialMessages),[body,setBody]=useState(""),[sending,setSending]=useState(false),[error,setError]=useState("");
  const endRef=useRef<HTMLDivElement>(null),retryId=useRef<string|null>(null),textareaRef=useRef<HTMLTextAreaElement>(null);
  useEffect(()=>{const supabase=createClient();if(!supabase)return;let alive=true;
-  const load=async()=>{const {data}=await supabase.from("messages").select("id,conversation_id,sender_id,client_message_id,body,created_at").eq("conversation_id",conversationId).order("created_at",{ascending:false}).limit(200);if(alive&&data)setMessages((data as Message[]).reverse());};
+  const load=async()=>{const {data}=await supabase.from("messages").select("id,conversation_id,sender_id,client_message_id,body,created_at").eq("conversation_id",conversationId).order("created_at",{ascending:false}).limit(200);if(alive&&data)setMessages(current=>{const merged=new Map<string,Message>();for(const message of [...(data as Message[]).reverse(),...current])merged.set(message.id,message);return [...merged.values()].sort((a,b)=>new Date(a.created_at).getTime()-new Date(b.created_at).getTime());});};
   void load();void supabase.rpc("mark_conversation_read",{p_conversation_id:conversationId});
   const channel=supabase.channel("conversation-"+conversationId)
    .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+conversationId},payload=>{const next=payload.new as Message;setMessages(current=>current.some(m=>m.id===next.id)?current:[...current,next]);if(next.sender_id!==userId)void supabase.rpc("mark_conversation_read",{p_conversation_id:conversationId});})
