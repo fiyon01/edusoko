@@ -13,14 +13,13 @@ export default async function AccountPage(){
  if(!supabase)return <main className="account-page"><div className="account-card"><h1>Account setup pending</h1><p>Connect the Supabase project to activate account sessions.</p><Link href="/">Back to EduSoko</Link></div></main>;
  const {data:{user}}=await supabase.auth.getUser();
  if(!user)redirect("/login?next=/account");
- const [{data:profile},{data:seller},{count:reservedCount},{count:completedCount},{count:giveawayRequestCount},{data:activity},{count:unreadCount}]=await Promise.all([
+ const [{data:profile},{data:seller},{count:reservedCount},{count:completedCount},{count:giveawayRequestCount},{data:activity}]=await Promise.all([
   supabase.from("profiles").select("full_name").eq("id",user.id).maybeSingle(),
   supabase.from("seller_profiles").select("display_name,seller_type,public_location,status,bio,pickup_available,delivery_available").eq("user_id",user.id).maybeSingle(),
   supabase.from("listings").select("id",{count:"exact",head:true}).eq("seller_id",user.id).eq("status","reserved"),
   supabase.from("listings").select("id",{count:"exact",head:true}).eq("seller_id",user.id).in("status",["sold","given_away"]),
   supabase.from("giveaway_requests").select("id,listings!inner(seller_id)",{count:"exact",head:true}).eq("status","pending").eq("listings.seller_id",user.id),
-  supabase.from("notifications").select("id,title,body,href,read_at,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(5),
-  supabase.from("notifications").select("id",{count:"exact",head:true}).eq("user_id",user.id).is("read_at",null)
+  supabase.from("notifications").select("id,title,body,href,read_at,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(5)
  ]);
  const name=profile?.full_name||user.user_metadata?.full_name||user.email?.split("@")[0]||"there";
  const isSeller=Boolean(seller),sellerStatus=seller?.status||"not_started";
