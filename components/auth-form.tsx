@@ -57,8 +57,14 @@ export default function AuthForm({ mode }: { mode: Mode }) {
         });
         if (authError) throw authError;
         const next = params.get("next");
-        const { data: profile } = await supabase.from("profiles").select("account_type").eq("id", signInData.user.id).maybeSingle();
-        const defaultDestination = profile?.account_type === "seller" ? "/sell/onboarding" : "/account";
+        const [{ data: profile }, { data: seller }] = await Promise.all([
+          supabase.from("profiles").select("account_type").eq("id", signInData.user.id).maybeSingle(),
+          supabase.from("seller_profiles").select("status").eq("user_id", signInData.user.id).maybeSingle(),
+        ]);
+        const defaultDestination =
+          profile?.account_type === "seller" && seller?.status !== "approved"
+            ? "/sell/onboarding"
+            : "/account";
         router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : defaultDestination);
         router.refresh();
       }
