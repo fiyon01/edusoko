@@ -35,7 +35,7 @@ export default function SellerWorkspaceNav({userId,isSeller=true,active}:Props){
    </nav>
    <div className="seller-header-tools">
     <NotificationCenter userId={userId}/>
-    <Link href="/account/settings" className="seller-header-profile" aria-label="Settings"><UserRound size={17}/></Link><SignOutButton/>
+    <Link href="/account/settings" className={pathname.startsWith("/account/settings")?"seller-header-profile is-active":"seller-header-profile"} aria-label="Settings"><UserRound size={17}/></Link><SignOutButton/>
    </div>
   </header>
   <nav className="seller-mobile-nav" aria-label="Seller navigation">
