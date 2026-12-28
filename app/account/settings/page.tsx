@@ -13,10 +13,11 @@ export default async function AccountSettingsPage(){
  if(!user)redirect("/login?next=/account/settings");
  const [{data:profile},{data:seller}]=await Promise.all([
   supabase.from("profiles").select("full_name,account_type").eq("id",user.id).maybeSingle(),
-  supabase.from("seller_profiles").select("display_name,seller_type,public_location,status").eq("user_id",user.id).maybeSingle()
+  supabase.from("seller_profiles").select("display_name,seller_type,public_location,status,public_slug,store_enabled,store_name").eq("user_id",user.id).maybeSingle()
  ]);
  const fullName=profile?.full_name||user.user_metadata?.full_name||"Not added";
  const accountType=profile?.account_type||"buyer";
+ const sellerTypeLabel:Record<string,string>={individual:"Individual seller",parent_guardian:"Parent / guardian",bookshop:"Bookshop",school_supplier:"School supplier",registered_business:"Registered business"};
  return <main className="seller-dashboard">
   <SellerWorkspaceNav userId={user.id} isSeller={Boolean(seller)} active="notifications"/>
   <div className="seller-dashboard-main seller-workspace-page-main account-settings-main">
@@ -33,7 +34,7 @@ export default async function AccountSettingsPage(){
      </section>
      <section className="seller-dashboard-card account-settings-card">
       <div className="account-settings-section-heading"><span><Store size={18}/></span><div><h2>Seller profile</h2><p>Your public-facing details and collection arrangements.</p></div></div>
-      {seller?<><div className="account-settings-rows"><div><small>Display name</small><b>{seller.display_name||"Not added"}</b></div><div><small>Seller type</small><b>{seller.seller_type==="business"?"Business":"Individual"}</b></div><div><small>Public location</small><b>{seller.public_location||"Not added"}</b></div><div><small>Profile status</small><b>{seller.status==="suspended"?"Restricted":seller.status==="approved"?"Ready":"In progress"}</b></div></div><Link className="account-settings-action" href="/sell/onboarding">Edit seller profile <ArrowRight size={15}/></Link></>:<div className="account-settings-callout"><p>You have not set up a seller profile. You can still browse and request items.</p><Link className="account-settings-action" href="/sell/onboarding">Set up seller profile <ArrowRight size={15}/></Link></div>}
+      {seller?<><div className="account-settings-rows"><div><small>Display name</small><b>{seller.display_name||"Not added"}</b></div><div><small>Seller type</small><b>{sellerTypeLabel[seller.seller_type]||"Seller"}</b></div><div><small>Public location</small><b>{seller.public_location||"Not added"}</b></div><div><small>Profile status</small><b>{seller.status==="suspended"?"Restricted":seller.status==="approved"?"Ready":"In progress"}</b></div></div><Link className="account-settings-action" href="/sell/onboarding">Edit seller profile / store <ArrowRight size={15}/></Link>{seller.public_slug&&<Link className="account-settings-action" href={`${seller.store_enabled?"/store/":"/seller/"}${seller.public_slug}`} target="_blank">View public {seller.store_enabled?"store":"seller page"} <ArrowRight size={15}/></Link>}</>:<div className="account-settings-callout"><p>You have not set up a seller profile. You can still browse and request items.</p><Link className="account-settings-action" href="/sell/onboarding">Set up seller profile <ArrowRight size={15}/></Link></div>}
      </section>
      <section className="seller-dashboard-card account-settings-card account-notification-settings-card">
       <div className="account-settings-section-heading"><span><Bell size={18}/></span><div><h2>Notifications</h2><p>Choose the updates EduSoko should send and where.</p></div></div>
