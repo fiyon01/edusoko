@@ -21,20 +21,22 @@ function ProductCard({ item }: { item: RecommendationCandidate }) {
   const kind = item.listing_type === "sale" ? "For sale" : item.listing_type === "exchange" ? "Swap" : "Free";
   const price = item.listing_type === "sale" ? "KSh " + Number(item.price_kes || 0).toLocaleString("en-KE") : item.listing_type === "exchange" ? "Open to swap" : "Free";
   return (
-    <Link href={"/listings/" + item.id} className="buyer-market-card">
+    <article className="buyer-market-card">
       <div className="buyer-market-card-image">
         <SaveListingButton listingId={item.id} compact/>
-        {item.image_urls?.[0] ? <img src={item.image_urls[0]} alt={item.title} loading="lazy" /> : <div className="buyer-market-image-placeholder"><Package size={30} /></div>}
+        <Link href={"/listings/" + item.id} aria-label={"View " + item.title}>
+          {item.image_urls?.[0] ? <img src={item.image_urls[0]} alt={item.title} loading="lazy" /> : <div className="buyer-market-image-placeholder"><Package size={30} /></div>}
+        </Link>
         <span className={"buyer-market-kind buyer-market-kind-" + item.listing_type}>{kind}</span>
       </div>
-      <div className="buyer-market-card-copy">
+      <Link href={"/listings/" + item.id} className="buyer-market-card-copy">
         <small>{item.category.replaceAll("_", " ")}{item.item_variant ? " · " + item.item_variant.replaceAll("_", " ") : ""}</small>
         <b>{item.title}</b>
         {item.brand && <span className="buyer-market-brand">{item.brand}</span>}
         <strong>{price}</strong>
         <span className="buyer-market-card-location"><MapPin size={12} />{item.item_location || "Location shared by seller"}</span>
-      </div>
-    </Link>
+      </Link>
+    </article>
   );
 }
 
