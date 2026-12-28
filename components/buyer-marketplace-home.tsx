@@ -76,7 +76,7 @@ export default function BuyerMarketplaceHome({ products, recommendations, person
       <section className="buyer-market-hero">
         <div className="buyer-market-hero-copy">
           <span className="buyer-market-hero-kicker"><span /> SCHOOL ESSENTIALS, ALL IN ONE PLACE</span>
-          <h1>{heroSettings?.hero_headline||<>Find what they need.<br /><em>Make every school day easier.</em></>}</h1>
+          <h1>{heroSettings?.hero_headline&&heroSettings.hero_headline!=="Find what they need."?heroSettings.hero_headline:<>Find what they need.<br /><em>Make every school day easier.</em></>}</h1>
           <p>{heroSettings?.hero_description||"Shop textbooks, uniforms, calculators and more from sellers across Kenya."}</p>
           <div className="buyer-market-hero-search">
             <MarketplaceSearch className="buyer-dashboard-search" placeholder="Search books, calculators, uniforms…" buttonLabel="Search" />
