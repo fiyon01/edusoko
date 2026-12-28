@@ -54,11 +54,41 @@ export async function POST(request: Request) {
       const { data: conversation } = await supabase.from("conversations")
         .select("id,listing_id,buyer_id,seller_id").eq("id", conversationId).maybeSingle();
       if (!conversation || conversation.buyer_id !== user.id) return json("Only the buyer can pay the connection fee.", 403);
-      const { data: listing } = await supabase.from("listings").select("listing_type")
-        .eq("id", conversation.listing_id).maybeSingle();
-      if (!listing || !["sale", "exchange"].includes(listing.listing_type)) return json("This conversation does not require a connection fee.");
-      const { data: feeStatus } = await supabase.rpc("connection_fee_status", { p_conversation_id: conversationId });
-      if (feeStatus?.[0]?.is_unlocked) return NextResponse.json({ unlocked: true });
+      // Eligibility is conversation-wide because one buyer/seller thread can contain
+      // several listings. The database RPC is the single source of truth.
+      const { data: feeStatus, error: feeStatusError } = await supabase.rpc(
+        "connection_fee_status",
+        { p_conversation_id: conversationId }
+      );
+      if (feeStatusError || !feeStatus?.[0]) {
+        console.error("[paystack/charge] Could not verify connection-fee eligibility:", {
+          code: feeStatusError?.code,
+          message: feeStatusError?.message,
+        });
+        return json("Could not verify this conversation's connection-fee status. Please refresh and try again.", 503);
+      }
+      if (feeStatus[0].payment_status === "not_required") {
+        return json("This conversation does not require a connection fee.");
+      }
+      if (feeStatus[0].is_unlocked) return NextResponse.json({ unlocked: true });
+
+      // Store the actual fee-eligible listing, not a different listing that may
+      // currently be selected as the shared conversation's display context.
+      const { data: linkedListings } = await admin.from("conversation_listings")
+        .select("listing_id,created_at")
+        .eq("conversation_id", conversationId)
+        .order("created_at", { ascending: false });
+      const candidateIds = [...new Set([
+        conversation.listing_id,
+        ...(linkedListings || []).map((item: { listing_id: string }) => item.listing_id),
+      ])];
+      const { data: eligibleListings } = await admin.from("listings")
+        .select("id,listing_type")
+        .in("id", candidateIds)
+        .in("listing_type", ["sale", "exchange"]);
+      const feeListingId = eligibleListings?.find(item => item.id === conversation.listing_id)?.id
+        || eligibleListings?.[0]?.id;
+      if (!feeListingId) return json("This conversation does not require a connection fee.");
       const { data: open } = await admin.from("connection_fee_payments")
         .select("id,status,provider,created_at").eq("conversation_id", conversationId)
         .eq("buyer_id", user.id).in("status", ["pending", "initiated"])
@@ -69,7 +99,7 @@ export async function POST(request: Request) {
         await admin.from("connection_fee_payments").update({ status: "expired", result_description: "Payment request expired." }).eq("id", open.id);
       }
       const { data: fee, error: feeError } = await admin.from("connection_fee_payments").insert({
-        conversation_id: conversation.id, listing_id: conversation.listing_id,
+        conversation_id: conversation.id, listing_id: feeListingId,
         buyer_id: user.id, seller_id: conversation.seller_id, amount_kes: 50,
         provider: "paystack", phone_number: phone, status: "pending"
       }).select("id").single();
