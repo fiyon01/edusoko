@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { Bike, CheckCircle2, LoaderCircle, MapPin, PackageCheck, TriangleAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import SignOutButton from "@/components/sign-out-button";
@@ -22,7 +23,7 @@ export default function RiderDashboard({name,status,initialRows}:{name:string;st
  const active=rows.filter(x=>!["delivered","cancelled"].includes(x.status));
  const completed=rows.filter(x=>["delivered","cancelled"].includes(x.status));
  return <main className="rider-dashboard-page">
-  <header className="rider-topbar"><div className="rider-topbar-brand"><span><Bike size={20}/></span><div><b>EduSoko Delivery</b><small>Rider workspace</small></div></div><div className="rider-topbar-actions"><a href="/">Marketplace</a><SignOutButton redirectTo="/rider/login"/></div></header>
+  <header className="rider-topbar"><div className="rider-topbar-brand"><span><Bike size={20}/></span><div><b>EduSoko Delivery</b><small>Rider workspace</small></div></div><div className="rider-topbar-actions"><Link href="/">Marketplace</Link><SignOutButton redirectTo="/rider/login"/></div></header>
   <div className="rider-dashboard-main">
    <div className="rider-dashboard-heading"><div><span>YOUR DELIVERY WORKSPACE</span><h1>Hello, {name.split(" ")[0]}.</h1><p>Only packages assigned to your rider account appear here.</p></div><span className={"rider-status-chip "+status}>{status==="active"?"Approved rider":status==="pending"?"Awaiting approval":"Account suspended"}</span></div>
    {status==="pending"?<div className="rider-dashboard-message">Your registration is complete. EduSoko operations will review and activate your rider account before assigning packages.</div>:status==="suspended"?<div className="rider-dashboard-error">Your rider access is suspended. Please contact EduSoko operations.</div>:<>
