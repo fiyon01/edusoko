@@ -21,6 +21,8 @@ export async function POST(request:Request){
   const url=process.env.NEXT_PUBLIC_SUPABASE_URL,serviceKey=process.env.SUPABASE_SERVICE_ROLE_KEY;
   if(!url||!serviceKey)return json("Payment service is not configured. Please try again later.",503);
   const admin=createAdminClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
+  const {data:openAttempt}=await admin.from("connection_fee_payments").select("id,checkout_request_id,status").eq("conversation_id",conversationId).eq("buyer_id",user.id).in("status",["pending","initiated"]).order("created_at",{ascending:false}).limit(1).maybeSingle();
+  if(openAttempt){return NextResponse.json({success:true,message:"An M-Pesa request is already pending. Complete it on your phone or wait for its status.",checkoutRequestId:openAttempt.checkout_request_id,waiting:true});}
   const {data:pending,error:insertError}=await admin.from("connection_fee_payments").insert({conversation_id:conversationId,listing_id:conversation.listing_id,buyer_id:user.id,seller_id:conversation.seller_id,phone_number:phone,amount_kes:50,status:"pending"}).select("id").single();
   if(insertError||!pending)return json("Could not prepare your connection payment. Please try again.",500);
   const shortcode=process.env.MPESA_SHORTCODE,passkey=process.env.MPESA_PASSKEY,callback=process.env.MPESA_CALLBACK_URL;
@@ -28,7 +30,7 @@ export async function POST(request:Request){
   const {token,host}=await darajaToken();const timestamp=new Date().toISOString().replace(/[-T:.Z]/g,"").slice(0,14);const password=Buffer.from(shortcode+passkey+timestamp).toString("base64");
   const response=await fetch(host+"/mpesa/stkpush/v1/processrequest",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({BusinessShortCode:shortcode,Password:password,Timestamp:timestamp,TransactionType:"CustomerPayBillOnline",Amount:50,PartyA:phone,PartyB:shortcode,PhoneNumber:phone,CallBackURL:callback,AccountReference:"EDUSOKO-"+pending.id.slice(0,8),TransactionDesc:"EduSoko connection fee"})});
   const result=await response.json();if(!response.ok||result.ResponseCode!=="0"||!result.CheckoutRequestID){await admin.from("connection_fee_payments").update({status:"failed",result_code:String(result.errorCode||result.ResponseCode||"STK_ERROR"),result_description:String(result.errorMessage||result.ResponseDescription||"STK push failed")}).eq("id",pending.id);return json(result.errorMessage||result.ResponseDescription||"M-Pesa could not start the payment.");}
-  await admin.from("connection_fee_payments").update({status:"initiated",merchant_request_id:result.MerchantRequestID,checkout_request_id:result.CheckoutRequestID,initiated_at:new Date().toISOString()}).eq("id",pending.id);
+  await admin.from("connection_fee_payments").update({status:"initiated",merchant_request_id:result.MerchantRequestID,checkout_request_id:result.CheckoutRequestID,mpesa_timestamp:timestamp,initiated_at:new Date().toISOString()}).eq("id",pending.id);
   return NextResponse.json({success:true,message:"Check your phone and enter your M-Pesa PIN to pay KSh 50.",checkoutRequestId:result.CheckoutRequestID});
  }catch(error){return json(error instanceof Error?error.message:"Could not start M-Pesa payment.",500);}
 }
