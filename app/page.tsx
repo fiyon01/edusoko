@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { selectFeaturedProducts } from "@/lib/featured-products";
 import {
   ArrowRight, ArrowUpRight, Backpack, BookOpen, Calculator, GraduationCap, HeartHandshake, Laptop, Menu, Search,
-  ShieldCheck, Shirt, Sparkles, Tag, Users, PencilRuler,
+  ShieldCheck, Shirt, Tag, Users, PencilRuler,
 } from "lucide-react";
 
 const categories = [
