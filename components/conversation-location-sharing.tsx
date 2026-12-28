@@ -21,8 +21,8 @@ function getPosition(): Promise<GeolocationPosition> {
   });
 }
 
-export default function ConversationLocationSharing({ conversationId, userId, otherUserId, otherName, unlocked, onUnlock }: {
-  conversationId: string; userId: string; otherUserId: string; otherName: string; unlocked: boolean; onUnlock: () => void;
+export default function ConversationLocationSharing({ conversationId, userId, otherUserId, otherName, isBuyer, unlocked, onUnlock }: {
+  conversationId: string; userId: string; otherUserId: string; otherName: string; isBuyer: boolean; unlocked: boolean; onUnlock: () => void;
 }) {
   const [pins, setPins] = useState<Pin[]>([]);
   const [live, setLive] = useState<LiveLocation[]>([]);
