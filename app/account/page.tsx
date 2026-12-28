@@ -35,7 +35,7 @@ export default async function AccountPage(){
  return <main className="seller-dashboard">
   <SellerWorkspaceNav userId={user.id} isSeller={isSeller} active="overview"/>
   <div className="seller-dashboard-main seller-overview-main">
-   <div className="seller-overview-heading"><div><span className="seller-dashboard-eyebrow">YOUR EDU SOKO WORKSPACE</span><h1>Good to see you, {name.split(" ")[0]}.</h1><p>Your activity, decisions and next steps — all in one place.</p></div><div className="seller-overview-heading-actions">{isSeller&&seller?.public_slug&&<ShareSellerPageButton slug={seller.public_slug} storeEnabled={Boolean(seller.store_enabled)}/ >}{isSeller&&<span className={sellerStatus==="suspended"?"seller-status-chip is-warning":"seller-status-chip"}><i/>{sellerStatus==="suspended"?"Account restricted":sellerStatus==="approved"?"Ready to sell":"Profile in progress"}</span>}</div></div>
+   <div className="seller-overview-heading"><div><span className="seller-dashboard-eyebrow">YOUR EDU SOKO WORKSPACE</span><h1>Good to see you, {name.split(" ")[0]}.</h1><p>Your activity, decisions and next steps — all in one place.</p></div><div className="seller-overview-heading-actions">{isSeller&&seller?.public_slug&&<ShareSellerPageButton slug={seller.public_slug} storeEnabled={Boolean(seller.store_enabled)} />}{isSeller&&<span className={sellerStatus==="suspended"?"seller-status-chip is-warning":"seller-status-chip"}><i/>{sellerStatus==="suspended"?"Account restricted":sellerStatus==="approved"?"Ready to sell":"Profile in progress"}</span>}</div></div>
    {!isSeller?<>
     <section className="buyer-welcome-panel"><div><span className="seller-dashboard-eyebrow">YOUR BUYER WORKSPACE</span><h2>Find what you need for learning.</h2><p>Keep track of your conversations, purchases and giveaway requests in one simple place.</p><div className="buyer-welcome-actions"><Link href="/search" className="seller-dashboard-primary">Explore school items <ArrowRight size={16}/></Link><Link href="/account/giveaways" className="buyer-secondary-action">My giveaway requests</Link><Link href="/sell/onboarding" className="buyer-secondary-action">Start selling</Link></div></div><div className="buyer-welcome-art"><Store size={42}/><span>Buy thoughtfully.<br/>Learn confidently.</span></div></section>
     <section className="buyer-metrics-grid" aria-label="Buyer activity">
@@ -81,6 +81,7 @@ export default async function AccountPage(){
      </section></aside>
     </div>
    <div className="seller-overview-footer-note"><ShieldCheck size={16}/><span>EduSoko never receives or holds buyer money. Sales value counts only when the seller confirms receipt; a sale completes only after both people confirm handover. Giveaways remain free.</span></div>
+   </>}
   </div>
  </main>;
 }
