@@ -66,7 +66,6 @@ export default function BuyerMarketplaceHome({ products, recommendations, person
   return (
     <div className="buyer-market-home">
       <div className="buyer-market-search-row">
-        <div className="buyer-market-search-mark"><Search size={18} /></div>
         <MarketplaceSearch className="buyer-dashboard-search" placeholder="Search books, calculators, uniforms…" buttonLabel="Search" />
       </div>
 
