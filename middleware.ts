@@ -20,7 +20,8 @@ export async function middleware(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser();
   const protectedPath = request.nextUrl.pathname.startsWith("/account") ||
-    request.nextUrl.pathname.startsWith("/sell");
+    request.nextUrl.pathname.startsWith("/sell") ||
+    request.nextUrl.pathname.startsWith("/rider/dashboard");
   if (protectedPath && !user) {
     const destination = request.nextUrl.clone();
     destination.pathname = "/login";
@@ -40,5 +41,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/account/:path*", "/sell/:path*", "/login", "/signup", "/register"],
+  matcher: ["/account/:path*", "/sell/:path*", "/rider/dashboard/:path*", "/login", "/signup", "/register"],
 };
