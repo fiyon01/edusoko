@@ -9,7 +9,7 @@ export default async function SellerMessagesPage({searchParams}:{searchParams:Pr
  const supabase=await createClient();if(!supabase)redirect("/login");
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login?next=/account/messages");
  const {data:sellerProfile}=await supabase.from("seller_profiles").select("user_id").eq("user_id",user.id).maybeSingle();
- const {data:rows,error}=await supabase.from("conversations").select("id,listing_id,buyer_id,seller_id,buyer_last_read_at,seller_last_read_at,last_message_at,last_message_preview,last_message_sender_id",{count:"exact"}).or("buyer_id.eq."+user.id+",seller_id.eq."+user.id).order("last_message_at",{ascending:false,nullsFirst:false}).range(offset,offset+pageSize-1);
+ const {data:rows,error,count}=await supabase.from("conversations").select("id,listing_id,buyer_id,seller_id,buyer_last_read_at,seller_last_read_at,last_message_at,last_message_preview,last_message_sender_id",{count:"exact"}).or("buyer_id.eq."+user.id+",seller_id.eq."+user.id).order("last_message_at",{ascending:false,nullsFirst:false}).range(offset,offset+pageSize-1);
  const conversations=rows||[];const totalConversations=count||0;const totalPages=Math.max(1,Math.ceil(totalConversations/pageSize));const listingIds=[...new Set(conversations.map(c=>c.listing_id))];const otherIds=[...new Set(conversations.map(c=>c.buyer_id===user.id?c.seller_id:c.buyer_id))];
  const [{data:listings},{data:profiles},{data:sellerProfiles}]=await Promise.all([
   listingIds.length?supabase.from("listings").select("id,title,image_urls").in("id",listingIds):Promise.resolve({data:[]}),
