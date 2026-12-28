@@ -25,9 +25,9 @@ function Header() {
   return <>
     <div className="announcement"><span>KENYA&apos;S SCHOOL ESSENTIALS MARKETPLACE</span><span className="announcement-right">BUY · SELL · EXCHANGE · GIVE</span></div>
     <header className="site-header"><div className="page-wrap header-inner"><Brand/>
-      <nav className="desktop-nav" aria-label="Main navigation"><a href="#marketplace">Explore</a><a href="#how-it-works">How it works</a><a href="#community">Our community</a></nav>
+      <nav className="desktop-nav" aria-label="Main navigation"><a href="#marketplace">Explore</a><a href="#how-it-works">How it works</a><a href="/safety">Safety</a></nav>
       <div className="header-actions"><Link className="login-link" href="/login">Log in</Link><Link className="button button-primary button-small" href="/sell">Start selling <ArrowUpRight size={15}/></Link>
-        <details className="mobile-menu"><summary aria-label="Open navigation menu"><Menu size={21}/></summary><nav aria-label="Mobile navigation"><a href="#marketplace">Explore</a><a href="#how-it-works">How it works</a><a href="#community">Our community</a><Link href="/login">Log in</Link><Link href="/sell">Start selling</Link></nav></details>
+        <details className="mobile-menu"><summary aria-label="Open navigation menu"><Menu size={21}/></summary><nav aria-label="Mobile navigation"><a href="#marketplace">Explore</a><a href="#how-it-works">How it works</a><a href="/safety">Safety</a><Link href="/login">Log in</Link><Link href="/sell">Start selling</Link></nav></details>
       </div>
     </div></header>
   </>;
@@ -70,17 +70,6 @@ function MarketplaceSection() {
   </div></section>;
 }
 
-function WaysToUse() {
-  const ways=[
-    {n:"01",title:"Buy what you need",copy:"Find school essentials from other families, learners and education communities.",icon:Search,tone:"green",cta:"Browse items"},
-    {n:"02",title:"Sell what you’ve outgrown",copy:"Give textbooks, uniforms, bags and equipment a useful next life.",icon:Tag,tone:"orange",cta:"List an item"},
-    {n:"03",title:"Exchange with someone",copy:"Swap useful school items instead of letting them sit unused.",icon:HeartHandshake,tone:"blue",cta:"Explore exchanges"},
-    {n:"04",title:"Give it away",copy:"Offer items in good condition to someone who can put them to use.",icon:Users,tone:"violet",cta:"See how it works"},
-  ];
-  return <section id="community" className="ways-section section-pad"><div className="page-wrap"><div className="section-heading centered-heading"><span className="section-kicker">MORE THAN A SHOP</span><h2>Four ways to make school essentials go further.</h2><p>EduSoko connects people around the things that help learning happen.</p></div>
-    <div className="ways-grid">{ways.map(({n,title,copy,icon:Icon,tone,cta})=><article className="way-card" key={n}><div className="way-top"><span className={`way-icon ${tone}`}><Icon size={22}/></span><span className="way-number">{n}</span></div><h3>{title}</h3><p>{copy}</p><Link href={n==="02"?"/sell":"/search"}>{cta}<ArrowRight size={15}/></Link></article>)}</div>
-  </div></section>;
-}
 
 function HowItWorks() {
   return <section id="how-it-works" className="how-section section-pad"><div className="page-wrap how-layout"><div className="how-heading"><span className="section-kicker">SIMPLE BY DESIGN</span><h2>From finding an item to getting it home.</h2><p>No complicated checkout. Connect with the person listing the item, ask what you need to know, then agree on a safe collection or delivery.</p><Link href="/safety" className="text-link">Read safe-trading tips <ArrowRight size={16}/></Link></div>
@@ -96,7 +85,7 @@ export default async function HomePage() {
   const supabase = await createClient();
   const { data: candidates } = supabase ? await supabase.from("listings").select("id,title,description,category,condition,listing_type,price_kes,item_location,image_urls,item_variant,created_at,seller_id").eq("status","active").order("created_at",{ascending:false}).limit(48) : { data: [] };
   const featuredProducts = selectFeaturedProducts(candidates || [], 12);
-  return <main><Header/><Hero/><MarketplaceSection/><FeaturedProductsCarousel products={featuredProducts || []}/><WaysToUse/><HowItWorks/><SellBanner/>
+  return <main><Header/><Hero/><MarketplaceSection/><FeaturedProductsCarousel products={featuredProducts || []}/><HowItWorks/><SellBanner/>
     <footer className="site-footer"><div className="page-wrap footer-main"><div className="footer-brand"><Brand/><p>The marketplace for learning essentials. Buy, sell, exchange and give school items a second life.</p><span>Made for Kenya&apos;s learning community.</span></div><div className="footer-column"><b>Marketplace</b><Link href="/search">Browse items</Link><Link href="/search">Categories</Link><Link href="/sell">Sell an item</Link></div><div className="footer-column"><b>Community</b><Link href="#how-it-works">How it works</Link><Link href="/safety">Safety centre</Link><Link href="/help">Help & support</Link></div><div className="footer-column"><b>Your account</b><Link href="/login">Log in</Link><Link href="/register">Create account</Link><Link href="/account">My EduSoko</Link></div></div><div className="footer-bottom"><div className="page-wrap"><span>© {new Date().getFullYear()} EduSoko. All rights reserved.</span><span>Pass value forward <HeartHandshake size={14}/></span></div></div></footer>
   </main>;
 }
