@@ -31,6 +31,49 @@ using(
    where cl.listing_id=id and (select auth.uid()) in(c.buyer_id,c.seller_id))
 );
 
+-- The shared buyer/seller thread must follow the product the buyer most
+-- recently selected. Keep the product context current when reusing the thread.
+create or replace function public.start_listing_conversation(p_listing_id uuid)
+returns uuid language plpgsql security definer set search_path='' as $
+declare
+ v_actor uuid:=auth.uid();
+ v_item public.listings%rowtype;
+ v_conversation_id uuid;
+begin
+ if v_actor is null then raise exception 'Sign in to contact this seller.'; end if;
+ if not exists(select 1 from auth.users u where u.id=v_actor and u.email_confirmed_at is not null) then
+  raise exception 'Confirm your email before sending a message.';
+ end if;
+ select l.* into v_item from public.listings l where l.id=p_listing_id for share;
+ if not found or v_item.status<>'active' then raise exception 'This product is no longer available for new conversations.'; end if;
+ if v_item.seller_id=v_actor then raise exception 'You cannot message yourself about your own product.'; end if;
+ perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(v_actor::text||':'||v_item.seller_id::text,0));
+ select c.id into v_conversation_id from public.conversations c
+ where c.buyer_id=v_actor and c.seller_id=v_item.seller_id
+ order by c.created_at asc,c.id asc limit 1 for update;
+ if v_conversation_id is null then
+  insert into public.conversations(listing_id,buyer_id,seller_id,buyer_last_read_at,last_message_at)
+  values(p_listing_id,v_actor,v_item.seller_id,now(),null)
+  returning id into v_conversation_id;
+ else
+  update public.conversations c set listing_id=p_listing_id,buyer_deleted_at=null,seller_deleted_at=null,updated_at=now()
+  where c.id=v_conversation_id;
+ end if;
+ insert into public.conversation_listings(conversation_id,listing_id,added_by)
+ values(v_conversation_id,p_listing_id,v_actor)
+ on conflict on constraint conversation_listings_pkey do nothing;
+ return v_conversation_id;
+end;
+$;
+revoke all on function public.start_listing_conversation(uuid) from public,anon;
+grant execute on function public.start_listing_conversation(uuid) to authenticated;
+
+-- One buyer/seller thread may contain separate sale arrangements for multiple
+-- listings. The listing-level unique index remains the reservation guard.
+drop index if exists public.marketplace_transactions_one_active_conversation_idx;
+create index if not exists marketplace_transactions_conversation_activity_idx
+ on public.marketplace_transactions(conversation_id,created_at desc);
+
 create or replace function public.get_conversation_listing_context(p_conversation_id uuid)
 returns table(listing_title text,listing_type text,listing_status text,listing_seller_id uuid)
 language sql stable security definer set search_path='' as $$
