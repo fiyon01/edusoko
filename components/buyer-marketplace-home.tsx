@@ -62,6 +62,8 @@ export default function BuyerMarketplaceHome({ products, recommendations, person
   const fresh = products.slice(0, 10);
   const freeAndSwap = products.filter(x => x.listing_type === "giveaway" || x.listing_type === "exchange").slice(0, 8);
   const under500 = products.filter(x => x.listing_type === "sale" && Number(x.price_kes || 0) > 0 && Number(x.price_kes || 0) <= 500).slice(0, 8);
+  // Compose the hero visual from real active marketplace photos, never stock imagery.
+  const heroProducts = products.filter(item => item.image_urls?.[0]).slice(0, 3);
 
   return (
     <div className="buyer-market-home">
@@ -78,14 +80,17 @@ export default function BuyerMarketplaceHome({ products, recommendations, person
             <span><ArrowRight size={13} /> Buy, swap or find free items</span>
           </div>
         </div>
-        <div className="buyer-market-hero-art" aria-label="Recently listed school essentials">
-          {products.slice(0, 3).map((item, index) => (
-            <Link href={"/listings/" + item.id} key={item.id} className={"buyer-market-hero-product buyer-market-hero-product-" + index}>
-              {item.image_urls?.[0] ? <img src={item.image_urls[0]} alt={item.title} /> : <span><Package size={26} /></span>}
-              <small>{item.title}</small>
+        <div className="buyer-market-hero-poster" aria-label="A collage of three available school essentials">
+          {heroProducts.length ? heroProducts.map((item, index) => (
+            <Link href={"/listings/" + item.id} key={item.id} className={"buyer-market-poster-tile buyer-market-poster-tile-" + index}>
+              <img src={item.image_urls![0]} alt={item.title} />
+              <span>{item.title}</span>
             </Link>
-          ))}
-        </div>
+          )) : (
+            <div className="buyer-market-poster-empty"><BookOpen size={42} /><Calculator size={38} /><Backpack size={44} /></div>
+          )}
+          <span className="buyer-market-poster-caption">REAL FINDS ON EDUSOKO</span>
+        </div>>
       </section>
 
 
