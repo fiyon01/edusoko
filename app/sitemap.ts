@@ -15,7 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = await createClient();
   if (!supabase) return entries;
 
-  for (let offset = 0; offset < 50000; offset += PAGE_SIZE) {
+  for (let offset = 0; offset < 40000; offset += PAGE_SIZE) {
     const { data } = await supabase.from("listings").select("id,created_at")
       .eq("status", "active").order("created_at", { ascending: false })
       .range(offset, offset + PAGE_SIZE - 1);
@@ -31,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (rows.length < PAGE_SIZE) break;
   }
 
-  for (let offset = 0; offset < 10000; offset += PAGE_SIZE) {
+  for (let offset = 0; offset < 9000; offset += PAGE_SIZE) {
     const { data } = await supabase.from("seller_profiles").select("public_slug,store_enabled")
       .eq("status", "approved").not("public_slug", "is", null)
       .range(offset, offset + PAGE_SIZE - 1);
