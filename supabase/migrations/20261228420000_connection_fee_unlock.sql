@@ -74,10 +74,10 @@ begin
    and not exists(select 1 from public.connection_fee_payments p
      where p.conversation_id=conv.id and p.buyer_id=conv.buyer_id and p.status='paid')
    and (
-     new.body ~* '(https?://|www\\.)'
+     new.body ~* '(https?://|www[.])'
      or new.body ~* '(([+]254|254)(7|1)[0-9]{8}|0(7|1)[0-9]{8})'
-     or new.body ~* '(whatsapp|wa\\.me|call me|text me|my number|pin location|share location|google maps|maps\\.app)'
-     or new.body ~* '(-?[0-9]{1,2}\\.[0-9]{4,}[,[:space:]]+-?[0-9]{1,3}\\.[0-9]{4,})'
+     or new.body ~* '(whatsapp|wa[.]me|call me|text me|my number|pin location|share location|google maps|maps[.]app)'
+     or new.body ~* '(-?[0-9]{1,2}[.][0-9]{4,}[,[:space:]]+-?[0-9]{1,3}[.][0-9]{4,})'
    ) then
    raise exception 'Unlock contact and location sharing with the KSh 50 connection fee before sharing phone numbers, links or map coordinates.';
  end if;
