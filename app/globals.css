@@ -1721,3 +1721,35 @@ a { color: inherit; text-decoration: none; }
 .buyer-trust-note svg{flex:0 0 auto;color:#176b48}
 @media(max-width:760px){.buyer-welcome-panel{align-items:flex-start}.buyer-welcome-art{display:none}.buyer-dashboard-columns{grid-template-columns:1fr}.buyer-metrics-grid{gap:9px}.buyer-metric-card{padding:13px}.buyer-metric-card>b{font-size:24px}}
 @media(max-width:430px){.buyer-metrics-grid{grid-template-columns:1fr}.buyer-metric-card{grid-template-columns:1fr auto;align-items:center;gap:5px 10px}.buyer-metric-card>span{grid-column:1}.buyer-metric-card>b{grid-column:2;grid-row:1/3}.buyer-metric-card>small{grid-column:1}}
+
+/* Buyer account and notification inbox refinement */
+.notification-inbox-page{padding-bottom:110px}
+.notification-inbox-heading-actions{display:flex;align-items:center;gap:10px}
+.notification-inbox-unread{padding:8px 11px;border:1px solid #dce8de;border-radius:999px;background:#f5faf5;color:#176b48;font-size:11px;font-weight:800}
+.notification-inbox-heading-actions .seller-dashboard-secondary{display:inline-flex;align-items:center;gap:7px}
+.notification-inbox-card{overflow:hidden;padding:0}
+.notification-inbox-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #edf1ed;color:#78857d;font-size:11px}
+.notification-inbox-toolbar button{display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;color:#176b48;font-size:11px;font-weight:800;cursor:pointer}
+.notification-inbox-toolbar button:disabled{opacity:.4;cursor:not-allowed}
+.notification-inbox-list{display:grid}
+.notification-inbox-item{display:flex;align-items:center;gap:14px;padding:17px 20px;border-bottom:1px solid #edf1ed;background:#fff}
+.notification-inbox-item:last-child{border-bottom:0}
+.notification-inbox-item.is-unread{background:#f7faf7}
+.notification-inbox-dot{flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:transparent}
+.notification-inbox-item.is-unread .notification-inbox-dot{background:#e18c39;box-shadow:0 0 0 4px #fdf1e3}
+.notification-inbox-copy{flex:1;min-width:0}
+.notification-inbox-copy b{color:#172b4d;font-size:13px}
+.notification-inbox-copy p{margin:5px 0;color:#65746b;font-size:12px;line-height:1.6}
+.notification-inbox-copy time{color:#98a39b;font-size:10px}
+.notification-inbox-actions{display:flex;align-items:center;gap:8px}
+.notification-inbox-actions button{border:0;background:transparent;color:#718078;font-size:10px;cursor:pointer}
+.notification-inbox-actions button:disabled{opacity:.45;cursor:default}
+.notification-inbox-actions a{display:grid;place-items:center;width:30px;height:30px;border:1px solid #e6ece7;border-radius:8px;color:#526b5a}
+.notification-inbox-empty{display:grid;justify-items:center;text-align:center;padding:52px 24px}
+.notification-inbox-empty>span{display:grid;place-items:center;width:54px;height:54px;border-radius:16px;background:#edf4ee;color:#176b48}
+.notification-inbox-empty h2{margin:16px 0 0;color:#172b4d;font-size:20px}
+.notification-inbox-empty p{max-width:430px;margin:8px 0 18px;color:#748178;font-size:12px;line-height:1.7}
+.notification-inbox-help{display:flex;align-items:center;gap:9px;margin-top:15px;color:#78857d;font-size:11px}
+.notification-inbox-help>svg{color:#176b48;flex:0 0 auto}
+.notification-inbox-help a{display:inline-flex;align-items:center;gap:5px;margin-left:auto;color:#176b48;font-weight:800;white-space:nowrap}
+@media(max-width:650px){.notification-inbox-heading-actions{align-items:flex-start;flex-direction:column}.notification-inbox-item{gap:10px;padding:14px 12px}.notification-inbox-actions{flex-direction:column-reverse;gap:3px}.notification-inbox-actions button{font-size:9px}.notification-inbox-help{align-items:flex-start;flex-wrap:wrap}.notification-inbox-help a{margin-left:25px}}
