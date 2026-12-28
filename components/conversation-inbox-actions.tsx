@@ -30,7 +30,8 @@ async function removeConversationImages(supabase:NonNullable<ReturnType<typeof c
   if(error)throw new Error(error.message||"Could not remove conversation images.");
  }
 }
-\nexport default function ConversationInboxActions({conversationId}:{conversationId?:string}){
+
+export default function ConversationInboxActions({conversationId}:{conversationId?:string}){
  const router=useRouter();
  const [open,setOpen]=useState(false);
  const [confirmOpen,setConfirmOpen]=useState(false);
