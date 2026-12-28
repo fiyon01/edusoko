@@ -106,6 +106,13 @@ export async function POST(request: Request) {
     }
     attemptId = attempt.id;
 
+    if (feePaymentId) await admin.from("connection_fee_payments")
+      .update({ provider: "paystack", paystack_reference: reference, updated_at: new Date().toISOString() })
+      .eq("id", feePaymentId).eq("status", "pending");
+    if (deliveryRequestId) await admin.from("delivery_requests")
+      .update({ delivery_payment_status: "pending", delivery_payment_reference: reference })
+      .eq("id", deliveryRequestId).eq("status", "awaiting_payment");
+
     const secret = process.env.PAYSTACK_SECRET_KEY;
     if (!secret) throw new Error("Paystack is not configured yet. Add PAYSTACK_SECRET_KEY to the server environment.");
     const response = await fetch("https://api.paystack.co/charge", {
@@ -130,9 +137,8 @@ export async function POST(request: Request) {
       return json(message, 502);
     }
 
-    await admin.from("platform_payment_attempts").update({ status: "initiated", provider_message: String(result.data.display_text || "M-Pesa prompt sent."), updated_at: new Date().toISOString() }).eq("id", attempt.id);
-    if (feePaymentId) await admin.from("connection_fee_payments").update({ status: "initiated", provider: "paystack", paystack_reference: reference, updated_at: new Date().toISOString() }).eq("id", feePaymentId);
-    if (deliveryRequestId) await admin.from("delivery_requests").update({ delivery_payment_status: "pending", delivery_payment_reference: reference }).eq("id", deliveryRequestId);
+    await admin.from("platform_payment_attempts").update({ status: "initiated", provider_message: String(result.data.display_text || "M-Pesa prompt sent."), updated_at: new Date().toISOString() }).eq("id", attempt.id).eq("status", "pending");
+    if (feePaymentId) await admin.from("connection_fee_payments").update({ status: "initiated", updated_at: new Date().toISOString() }).eq("id", feePaymentId).eq("status", "pending");
 
     return NextResponse.json({
       success: true, waiting: true, reference,
