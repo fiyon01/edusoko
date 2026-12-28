@@ -994,3 +994,12 @@ a { color: inherit; text-decoration: none; }
  .seller-overview-heading-actions{align-items:flex-start;flex-direction:column}
  .seller-overview-heading-actions .seller-dashboard-primary{width:100%;justify-content:center}
 }
+
+.seller-product-filters{display:flex;align-items:center;gap:7px;margin:0 0 20px;overflow-x:auto;scrollbar-width:none}
+.seller-product-filters::-webkit-scrollbar{display:none}
+.seller-product-filters a{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border:1px solid #e3eae4;border-radius:7px;background:#fff;color:#6e7b72;font-size:10px;font-weight:700;white-space:nowrap}
+.seller-product-filters a.is-active{border-color:#c8d9cc;background:#edf5ee;color:var(--green)}
+@media(max-width:760px){
+ .seller-workspace-header{z-index:46}
+ .seller-header-tools .notification-center{z-index:47}
+}
