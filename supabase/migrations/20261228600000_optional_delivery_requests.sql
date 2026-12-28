@@ -143,7 +143,7 @@ declare d public.delivery_requests%rowtype; t public.marketplace_transactions%ro
 begin
   if auth.uid() is null or not public.is_app_admin() then raise exception 'Administrator access required.'; end if;
   if p_quote_kes is null or p_quote_kes < 1 or p_quote_kes > 100000 then raise exception 'Enter a valid delivery quote.'; end if;
-  if p_quote_payer not in ('buyer','seller') then raise exception 'Choose who will pay the delivery fee.'; end if;
+  if p_quote_payer is null or p_quote_payer not in ('buyer','seller') then raise exception 'Choose who will pay the delivery fee.'; end if;
   if char_length(coalesce(p_quote_note,'')) > 500 then raise exception 'Quote note must be 500 characters or fewer.'; end if;
   select * into d from public.delivery_requests where id=p_delivery_request_id for update;
   if not found or d.status not in ('awaiting_quote','quote_offered') then raise exception 'This delivery is not ready for a quote.'; end if;
