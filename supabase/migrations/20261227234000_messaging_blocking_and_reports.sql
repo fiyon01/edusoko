@@ -115,6 +115,12 @@ begin
     raise exception 'Additional details must be 1,000 characters or fewer.';
   end if;
 
+  perform pg_advisory_xact_lock(hashtextextended('conversation-report:' || actor::text,0));
+  if (select count(*) from public.conversation_reports
+      where reporter_id = actor and created_at > now() - interval '1 hour') >= 5 then
+    raise exception 'You have submitted several reports recently. Please try again later.';
+  end if;
+
   select case when buyer_id = actor then seller_id else buyer_id end
     into target
   from public.conversations
