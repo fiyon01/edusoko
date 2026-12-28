@@ -1,9 +1,10 @@
 import Link from "next/link";
-import {LayoutDashboard,AlertCircle,MessageSquareWarning,Truck,ShieldCheck} from "lucide-react";
+import {LayoutDashboard,AlertCircle,MessageSquareWarning,Truck,ShieldCheck,Users} from "lucide-react";
 import SignOutButton from "@/components/sign-out-button";
 const items=[
  {href:"/admin",label:"Overview",key:"overview",icon:LayoutDashboard},
  {href:"/admin/issues",label:"Issues & disputes",key:"issues",icon:AlertCircle},
+ {href:"/admin/sellers",label:"Sellers",key:"sellers",icon:Users},
  {href:"/admin/message-reports",label:"Message reports",key:"reports",icon:MessageSquareWarning},
  {href:"/admin/deliveries",label:"Deliveries",key:"deliveries",icon:Truck},
  {href:"/admin/verifications",label:"Seller verification",key:"verification",icon:ShieldCheck}
