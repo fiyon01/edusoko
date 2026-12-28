@@ -15,8 +15,9 @@ export default async function AdminIssuesPage(){
  const errors=[sales.error,exchanges.error,deliveries.error].filter(Boolean);
  if(errors.length)return <main className="admin-review-page"><AdminWorkspaceNav active="issues"/><div className="admin-review-wrap"><h1>Issue monitor unavailable</h1><p>Could not load one or more issue queues. Apply the admin issue monitoring migration and confirm the delivery tracking migration is installed, then refresh.</p><small>{errors.map(e=>e?.message).join(" · ")}</small></div></main>;
  const deliveryIds=(deliveries.data||[]).map(x=>x.id);
- const {data:issueEvents}=deliveryIds.length?await db.from("delivery_tracking_events").select("delivery_request_id,created_by,note,created_at").eq("status","issue").in("delivery_request_id",deliveryIds).order("created_at",{ascending:false}):{data:[] as {delivery_request_id:string;created_by:string;note:string;created_at:string}[]};
- const latestEvent=new Map<string,typeof issueEvents[number]>();
+ type IssueEvent={delivery_request_id:string;created_by:string;note:string;created_at:string};
+ const {data:issueEvents}=deliveryIds.length?await db.from("delivery_tracking_events").select("delivery_request_id,created_by,note,created_at").eq("status","issue").in("delivery_request_id",deliveryIds).order("created_at",{ascending:false}):{data:[] as IssueEvent[]};
+ const latestEvent=new Map<string,IssueEvent>();
  for(const event of issueEvents||[])if(!latestEvent.has(event.delivery_request_id))latestEvent.set(event.delivery_request_id,event);
  const userIds=[...new Set([
   ...(sales.data||[]).flatMap(x=>[x.buyer_id,x.seller_id,x.dispute_raised_by].filter(Boolean)),
