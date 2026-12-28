@@ -1,4 +1,4 @@
-const CACHE_NAME = "edusoko-public-v1";
+const CACHE_NAME = "edusoko-public-v2";
 const APP_SHELL = ["/", "/manifest.webmanifest", "/edusoko-mark.svg"];
 
 self.addEventListener("install", (event) => {
