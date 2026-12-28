@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import BrandLogo from "@/components/brand-logo";
 import FeaturedProductsCarousel from "@/components/featured-products-carousel";
