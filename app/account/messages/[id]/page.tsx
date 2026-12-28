@@ -15,5 +15,5 @@ export default async function ConversationPage({params}:{params:Promise<{id:stri
   supabase.from("messages").select("id,conversation_id,sender_id,client_message_id,body,created_at").eq("conversation_id",id).order("created_at",{ascending:false}).limit(200),
   supabase.from("user_blocks").select("id").eq("blocker_id",user.id).eq("blocked_user_id",otherId).maybeSingle()
  ]);
- return <main className="seller-dashboard"><SellerWorkspaceNav userId={user.id} active="messages"/><div className="seller-dashboard-main conversation-page-main"><ConversationThread conversationId={id} userId={user.id} otherName={profile?.full_name||"EduSoko member"} productTitle={listing?.title||"Product no longer available"} productHref={"/listings/"+conversation.listing_id} initialMessages={(messages||[]).reverse()} initiallyBlocked={Boolean(block)}/></div></main>;
+ return <main className="seller-dashboard"><SellerWorkspaceNav userId={user.id} active="messages"/><div className="seller-dashboard-main conversation-page-main"><ConversationThread conversationId={id} userId={user.id} otherName={profile?.full_name||"EduSoko member"} productTitle={listing?.title||"Product no longer available"} productHref={"/listings/"+conversation.listing_id} initialMessages={(messages||[]).reverse()} initiallyBlocked={Boolean(block)} otherUserId={otherId}/></div></main>;
 }
