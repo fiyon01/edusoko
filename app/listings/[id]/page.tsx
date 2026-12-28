@@ -14,8 +14,10 @@ export default async function ListingDetailPage({params}:{params:Promise<{id:str
  const {data:{user}}=await supabase.auth.getUser();
  const {data:item,error}=await supabase.from("listings").select("id,seller_id,title,description,category,condition,listing_type,price_kes,negotiable,curriculum,grade_level,subject,brand,item_variant,item_location,image_urls,status,created_at").eq("id",id).maybeSingle();
  if(error||!item)notFound();
+ let participantConversation:{id:string;buyer_id:string;seller_id:string}|null=null;
  if(item.status!=="active"&&item.seller_id!==user?.id){
-  const {data:participantConversation}=user?await supabase.from("conversations").select("id,buyer_id,seller_id").eq("listing_id",item.id).or("buyer_id.eq."+user.id+",seller_id.eq."+user.id).limit(1).maybeSingle():{data:null};
+  const {data}=user?await supabase.from("conversations").select("id,buyer_id,seller_id").eq("listing_id",item.id).or("buyer_id.eq."+user.id+",seller_id.eq."+user.id).limit(1).maybeSingle():{data:null};
+  participantConversation=data;
   if(!participantConversation)notFound();
  }
  const {data:seller}=await supabase.from("seller_profiles").select("display_name,public_location,bio,public_slug,store_enabled,store_name").eq("user_id",item.seller_id).maybeSingle();
