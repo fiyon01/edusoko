@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Clock3, LoaderCircle, MapPin, Navigation, Radio, ShieldCheck, StopCircle, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -33,6 +33,7 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
   const [duration, setDuration] = useState("15");
   const [busy, setBusy] = useState(false);
   const [tracking, setTracking] = useState(false);
+  const expiryTimer = useRef<number | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const watchId = useRef<number | null>(null);
@@ -62,7 +63,11 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
     return () => {
       window.clearInterval(refresh);
       void db.removeChannel(channel);
-      if (watchId.current !== null && navigator.geolocation) navigator.geolocation.clearWatch(watchId.current);
+      if (watchId.current !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(watchId.current);
+        void db.rpc("stop_conversation_live_location", { p_conversation_id: conversationId });
+      }
+      if (expiryTimer.current !== null) window.clearTimeout(expiryTimer.current);
     };
   }, [conversationId, loadLocations]);
 
@@ -78,7 +83,7 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
     finally { setBusy(false); }
   }
 
-  async function sharePin(event: React.FormEvent<HTMLFormElement>) {
+  async function sharePin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const lat = Number(latitude), lng = Number(longitude);
     if (label.trim().length < 3 || !Number.isFinite(lat) || !Number.isFinite(lng) || lat < -5.5 || lat > 5.5 || lng < 33 || lng > 42.5) {
@@ -107,6 +112,14 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
       });
       if (rpcError) throw new Error(rpcError.message);
       setTracking(true); lastUpdate.current = Date.now();
+      if (expiryTimer.current !== null) window.clearTimeout(expiryTimer.current);
+      expiryTimer.current = window.setTimeout(() => {
+        if (watchId.current !== null && navigator.geolocation) navigator.geolocation.clearWatch(watchId.current);
+        watchId.current = null;
+        setTracking(false);
+        setNotice("Your live location sharing period has ended.");
+        void loadLocations();
+      }, Number(duration) * 60 * 1000);
       watchId.current = navigator.geolocation.watchPosition(async next => {
         if (Date.now() - lastUpdate.current < 8000) return;
         lastUpdate.current = Date.now();
@@ -126,6 +139,8 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
     setBusy(true); setError("");
     if (watchId.current !== null && navigator.geolocation) navigator.geolocation.clearWatch(watchId.current);
     watchId.current = null;
+    if (expiryTimer.current !== null) window.clearTimeout(expiryTimer.current);
+    expiryTimer.current = null;
     const { error: rpcError } = await db.rpc("stop_conversation_live_location", { p_conversation_id: conversationId });
     setBusy(false);
     if (rpcError) { setError(rpcError.message); return; }
