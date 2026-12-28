@@ -1,6 +1,7 @@
-"import Link from 'next/link';
-import { Search, SlidersHorizontal, ArrowUpRight, ArrowLeft, ArrowRight, Package, MapPin } from 'lucide-react';
+import Link from 'next/link';
+import { SlidersHorizontal, ArrowLeft, ArrowRight, Package, MapPin } from 'lucide-react';
 import BrandLogo from '@/components/brand-logo';
+import MarketplaceSearch from '@/components/marketplace-search';
 import { createClient } from '@/lib/supabase/server';
 
 type SearchParams = { q?: string; category?: string; type?: string; sort?: string; page?: string };
@@ -54,7 +55,7 @@ export default async function SearchPage({searchParams}:{searchParams:Promise<Se
   return <main className='market-search-page'>
     <header className='market-search-header'><Link href='/' aria-label='EduSoko home'><BrandLogo/></Link><nav><Link href='/'>Home</Link><Link href='#browse-categories'>Categories</Link><Link href='/sell'>Sell an item</Link><Link className='market-search-login' href='/login'>Log in</Link></nav></header>
     <section className='market-search-hero'><div className='market-search-wrap'><span className='market-search-kicker'>THE EDU SOKO MARKETPLACE</span><h1>Find what your learner needs.</h1><p>Search across school essentials listed by families, learners and education suppliers.</p>
-      <form action='/search' className='market-search-form'><Search size={20}/><input name='q' type='search' defaultValue={q} placeholder='Try “KCSE revision”, “calculator” or “uniform”…' aria-label='Search all products'/><button type='submit'>Search <ArrowUpRight size={16}/></button></form>
+      <MarketplaceSearch className="market-search-form" defaultValue={q} placeholder="Try “KCSE revision”, “calculator” or “uniform”…" buttonLabel="Search"/>
       <div className='market-search-suggestions'><span>Popular searches</span>{suggestions.map(item=><Link href={'/search?q='+encodeURIComponent(item)} key={item}>{item}</Link>)}</div>
     </div></section>
     <div className='market-search-wrap market-search-content'>
