@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { ArrowRight, Bell, LockKeyhole, Mail, ShieldCheck, Store, UserRound } from "lucide-react";
 import SellerWorkspaceNav from "@/components/seller-workspace-nav";
 import NotificationPreferences from "@/components/notification-preferences";
+import ProfileAvatarPicker from "@/components/profile-avatar-picker";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata={title:"Settings | EduSoko"};
@@ -12,7 +13,7 @@ export default async function AccountSettingsPage(){
  const {data:{user}}=await supabase.auth.getUser();
  if(!user)redirect("/login?next=/account/settings");
  const [{data:profile},{data:seller}]=await Promise.all([
-  supabase.from("profiles").select("full_name,account_type").eq("id",user.id).maybeSingle(),
+  supabase.from("profiles").select("full_name,account_type,avatar_url").eq("id",user.id).maybeSingle(),
   supabase.from("seller_profiles").select("display_name,seller_type,public_location,status,public_slug,store_enabled,store_name").eq("user_id",user.id).maybeSingle()
  ]);
  const fullName=profile?.full_name||user.user_metadata?.full_name||"Not added";
@@ -24,6 +25,7 @@ export default async function AccountSettingsPage(){
    <div className="seller-dashboard-top"><div><span className="seller-dashboard-eyebrow">YOUR ACCOUNT</span><h1>Settings</h1><p>Manage your identity, seller details, notifications and account security.</p></div></div>
    <div className="account-settings-layout">
     <div className="account-settings-primary">
+     <section className="seller-dashboard-card account-settings-card"><ProfileAvatarPicker userId={user.id} initialAvatarUrl={profile?.avatar_url||null}/></section>
      <section className="seller-dashboard-card account-settings-card">
       <div className="account-settings-section-heading"><span><UserRound size={18}/></span><div><h2>Personal information</h2><p>Details connected to your EduSoko account.</p></div></div>
       <div className="account-settings-rows">
