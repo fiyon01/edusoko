@@ -108,7 +108,7 @@ export async function POST(request: Request) {
         if (activeAttempt) return NextResponse.json({ waiting: true, message: "A delivery payment prompt is already active. Complete it on your phone." });
         await admin.from("delivery_requests").update({ delivery_payment_status: "failed" }).eq("id", deliveryRequestId).eq("delivery_payment_status", "pending");
       }
-      if (feePaymentId) await admin.from("connection_fee_payments").update({ status: "failed" }).eq("id", feePaymentId);
+      if (feePaymentId) await admin.from("connection_fee_payments").update({ status: "failed" }).eq("id", feePaymentId).in("status", ["pending", "initiated"]);
       return json("Could not prepare your M-Pesa payment. Please try again.", 500);
     }
     attemptId = attempt.id;
@@ -138,9 +138,9 @@ export async function POST(request: Request) {
     const result = await response.json();
     if (!response.ok || !result.status || String(result.data?.reference || "") !== reference) {
       const message = String(result.message || result.data?.message || "Paystack could not start the M-Pesa payment.");
-      await admin.from("platform_payment_attempts").update({ status: "failed", provider_message: message, updated_at: new Date().toISOString() }).eq("id", attempt.id);
+      await admin.from("platform_payment_attempts").update({ status: "failed", provider_message: message, updated_at: new Date().toISOString() }).eq("id", attempt.id).in("status", ["pending", "initiated"]);
       if (feePaymentId) await admin.from("connection_fee_payments").update({ status: "failed", result_description: message }).eq("id", feePaymentId);
-      if (deliveryRequestId) await admin.from("delivery_requests").update({ delivery_payment_status: "failed" }).eq("id", deliveryRequestId);
+      if (deliveryRequestId) await admin.from("delivery_requests").update({ delivery_payment_status: "failed" }).eq("id", deliveryRequestId).eq("delivery_payment_status", "pending");
       return json(message, 502);
     }
 
@@ -153,7 +153,7 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     if (attemptId) {
-      try { const admin = adminClient(); await admin.from("platform_payment_attempts").update({ status: "failed", provider_message: error instanceof Error ? error.message : "Payment initialisation failed.", updated_at: new Date().toISOString() }).eq("id", attemptId); } catch {}
+      try { const admin = adminClient(); await admin.from("platform_payment_attempts").update({ status: "failed", provider_message: error instanceof Error ? error.message : "Payment initialisation failed.", updated_at: new Date().toISOString() }).eq("id", attemptId).in("status", ["pending", "initiated"]); } catch {}
     }
     if (feePaymentId) {
       try { await adminClient().from("connection_fee_payments").update({ status: "failed" }).eq("id", feePaymentId).in("status", ["pending", "initiated"]); } catch {}
