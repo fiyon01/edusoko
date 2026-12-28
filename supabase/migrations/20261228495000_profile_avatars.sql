@@ -25,3 +25,17 @@ on storage.objects for select to anon,authenticated
 using (bucket_id='profile-avatars');
 
 comment on column public.profiles.avatar_url is 'Public profile avatar URL; may be a curated EduSoko avatar or a user-uploaded image.';
+
+
+-- Let conversation participants see only the public identity fields needed for messaging.
+drop policy if exists "Conversation participants can view profile identity" on public.profiles;
+create policy "Conversation participants can view profile identity"
+on public.profiles for select to authenticated
+using (
+  id=(select auth.uid())
+  or exists (
+    select 1 from public.conversations c
+    where (c.buyer_id=(select auth.uid()) and c.seller_id=profiles.id)
+       or (c.seller_id=(select auth.uid()) and c.buyer_id=profiles.id)
+  )
+);
