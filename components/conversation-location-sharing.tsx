@@ -167,6 +167,7 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
       <span className="conversation-location-private"><ShieldCheck size={13}/> Private</span>
     </div>
     {!unlocked ? <div className="conversation-location-locked"><div><b>Unlock private location sharing</b><span>The KSh 50 conversation unlock gives you access to private map and contact sharing.</span></div><button type="button" onClick={onUnlock}>Unlock for KSh 50</button></div> : <>
+      {isBuyer && <button type="button" className="conversation-location-ask" disabled={busy} onClick={() => void askForPickupLocation()}>{busy ? <LoaderCircle size={14}/> : <MapPin size={14}/>} Ask seller to share pickup location</button>}
       <form className="conversation-location-pin-form" onSubmit={sharePin}>
         <div className="conversation-location-form-title"><MapPin size={15}/><b>Share a pinned location</b></div>
         <label>Location name, estate or building<input value={label} onChange={e => setLabel(e.target.value)} maxLength={120} placeholder="e.g. South B, near Hazina Estate" required/></label>
