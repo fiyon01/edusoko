@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Bell, Bookmark, Gift, LayoutDashboard, ListChecks, Menu, MessageCircle, ReceiptText,
+  Bell, Bookmark, Gift, LayoutDashboard, ListChecks, Menu, MessageCircle, ReceiptText, Truck,
   PackagePlus, Settings2, Store, UserRound, X
 } from "lucide-react";
 import NotificationCenter from "@/components/notification-center";
@@ -12,7 +12,7 @@ import SignOutButton from "@/components/sign-out-button";
 import BrandLogo from "@/components/brand-logo";
 import { createClient } from "@/lib/supabase/client";
 
-type Props={userId:string;isSeller?:boolean;active:"overview"|"products"|"giveaways"|"messages"|"notifications"|"transactions";};
+type Props={userId:string;isSeller?:boolean;active:"overview"|"products"|"giveaways"|"messages"|"notifications"|"transactions"|"deliveries";};
 export default function SellerWorkspaceNav({userId,isSeller=true,active}:Props){
  const pathname=usePathname();
  const [moreOpen,setMoreOpen]=useState(false);
@@ -24,10 +24,12 @@ export default function SellerWorkspaceNav({userId,isSeller=true,active}:Props){
   ...(isSeller?[{key:"giveaways" as const,label:"Giveaways",href:"/sell/giveaways",icon:Gift}]:[]),
   {key:"messages",label:"Messages",href:"/account/messages",icon:MessageCircle},
   {key:"transactions",label:"Transactions",href:"/account/transactions",icon:ReceiptText},
+  {key:"deliveries",label:"My deliveries",href:"/account/deliveries",icon:Truck},
  ];
  const moreLinks=[
   ...(!isSeller?[{label:"Explore marketplace",href:"/search",icon:PackagePlus},{label:"Saved items",href:"/account/saved",icon:Bookmark}]:[]),
   {label:"Transactions",href:"/account/transactions",icon:ReceiptText},
+  {label:"My deliveries",href:"/account/deliveries",icon:Truck},
   {label:"Notifications",href:"/account/notifications",icon:Bell},
   {label:"My giveaway requests",href:"/account/giveaways",icon:Gift},
   {label:"Seller profile",href:"/sell/onboarding",icon:Store},
@@ -38,7 +40,7 @@ export default function SellerWorkspaceNav({userId,isSeller=true,active}:Props){
   <header className="seller-workspace-header">
    <BrandLogo className="seller-brand-lockup"/>
    <nav className="seller-desktop-nav" aria-label="Seller workspace">
-    {links.filter(link=>isSeller||link.key==="overview"||link.key==="messages"||link.key==="transactions").map(link=>{const Icon=link.icon;return <Link key={link.key} href={link.href} className={active===link.key?"is-active":""}><Icon size={16}/>{link.label}{link.key==="messages"&&unreadMessages>0&&<span className="seller-nav-unread">{unreadMessages>99?"99+":unreadMessages}</span>}</Link>;})}
+    {links.filter(link=>isSeller||link.key==="overview"||link.key==="messages"||link.key==="transactions"||link.key==="deliveries").map(link=>{const Icon=link.icon;return <Link key={link.key} href={link.href} className={active===link.key?"is-active":""}><Icon size={16}/>{link.label}{link.key==="messages"&&unreadMessages>0&&<span className="seller-nav-unread">{unreadMessages>99?"99+":unreadMessages}</span>}</Link>;})}
    </nav>
    <div className="seller-header-tools">
     <NotificationCenter userId={userId}/>
