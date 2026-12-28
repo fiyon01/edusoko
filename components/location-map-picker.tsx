@@ -77,8 +77,7 @@ export default function LocationMapPicker({
     }
   }
 
-  async function searchPlaces(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function searchPlaces() {
     if (query.trim().length < 3) { setSearchError("Enter at least three characters to search."); return; }
     setSearching(true); setSearchError(""); setResults([]);
     try {
@@ -128,12 +127,12 @@ export default function LocationMapPicker({
   }
 
   return <div className="location-map-picker">
-    <form className="location-map-search" onSubmit={searchPlaces}>
+    <div className="location-map-search" role="search">
       <Search size={16}/>
-      <input aria-label="Search for an estate, road or landmark" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search estate, road, building or landmark"/>
+      <input aria-label="Search for an estate, road or landmark" value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); void searchPlaces(); } }} placeholder="Search estate, road, building or landmark"/>
       {query && <button type="button" aria-label="Clear search" onClick={() => { setQuery(""); setResults([]); setSearchError(""); }}><X size={15}/></button>}
-      <button type="submit" disabled={searching || query.trim().length < 3}>{searching ? <LoaderCircle size={16} className="location-map-spin"/> : <Search size={15}/>} Search</button>
-    </form>
+      <button type="button" onClick={() => void searchPlaces()} disabled={searching || query.trim().length < 3}>{searching ? <LoaderCircle size={16} className="location-map-spin"/> : <Search size={15}/>} Search</button>
+    </div>
     {results.length > 0 && <div className="location-map-results">{results.map((place, index) => <button type="button" key={place.label + index} onClick={() => choosePlace(place)}><MapPin size={15}/><span>{place.label}</span></button>)}</div>}
     {searchError && <p className="location-map-search-error" role="status">{searchError}</p>}
     <div className="location-map-canvas" role="application" aria-label="Interactive map. Drag the map to position the pin, or use the zoom controls." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onWheel={event => { if (event.deltaY < 0) changeZoom(1); else changeZoom(-1); }}>

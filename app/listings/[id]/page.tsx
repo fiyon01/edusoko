@@ -84,7 +84,7 @@ export default async function ListingDetailPage({params,searchParams}:Props){
  return <main className="listing-detail-page">
   <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productStructuredData).replace(/</g, "\\u003c") }} />
   <ListingInteractionTracker listingId={item.id}/>
-  {isOwner?<SellerWorkspaceNav userId={user!.id} active="products"/>:<header className="listing-editor-header listing-detail-topbar"><Link href={backHref} className="listing-detail-back"><ArrowLeft size={17}/><span>{backLabel}</span></Link><Link href="/" aria-label="EduSoko home"><BrandLogo/></Link><div className="listing-detail-header-actions">{user&&<NotificationCenter userId={user.id}/>}<Link href="/account/saved" className="listing-detail-top-save">Saved items</Link></div></header>}
+  {isOwner?<SellerWorkspaceNav userId={user!.id} active="products"/>:<header className="listing-editor-header listing-detail-topbar"><Link href={backHref} className="listing-detail-back"><ArrowLeft size={17}/><span>{backLabel}</span></Link><BrandLogo/><div className="listing-detail-header-actions">{user&&<NotificationCenter userId={user.id}/>}<Link href="/account/saved" className="listing-detail-top-save">Saved items</Link></div></header>}
   <div className="listing-detail-wrap">
    <div className="listing-detail-breadcrumb"><Link href={backHref}>{backLabel}</Link><span>/</span><span>{categoryLabel}</span></div>
    <div className="listing-detail-layout">
