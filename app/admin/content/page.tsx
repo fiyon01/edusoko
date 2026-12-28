@@ -14,7 +14,8 @@ export default async function AdminContentPage(){
  const adminIds=[...new Set([settings?.updated_by,...(offers||[]).map(offer=>offer.created_by)].filter(Boolean))] as string[];
  const {data:adminProfiles}=adminIds.length?await db.from("profiles").select("id,full_name").in("id",adminIds):{data:[] as {id:string;full_name:string|null}[]};
  const adminNames=new Map((adminProfiles||[]).map(profile=>[profile.id,profile.full_name||"EduSoko administrator"]));
- const settingsWithAudit={hero_image_url:settings?.hero_image_url||null,hero_headline:settings?.hero_headline||"Find what they need.",hero_description:settings?.hero_description||"Shop textbooks, uniforms, calculators and more from sellers across Kenya.",hero_cta_label:settings?.hero_cta_label||"Explore listings",hero_cta_url:settings?.hero_cta_url||"/search",updated_by_name:settings?.updated_by?adminNames.get(settings.updated_by)||"EduSoko administrator":null,updated_at:settings?.updated_at||null};
+ const settingsForEditor={hero_image_url:settings?.hero_image_url||null,hero_headline:settings?.hero_headline||"Find what they need.",hero_description:settings?.hero_description||"Shop textbooks, uniforms, calculators and more from sellers across Kenya.",hero_cta_label:settings?.hero_cta_label||"Explore listings",hero_cta_url:settings?.hero_cta_url||"/search",updated_at:settings?.updated_at||null};
+ const updatedByName=settings?.updated_by?adminNames.get(settings.updated_by)||"EduSoko administrator":null;
  const offersWithAudit=(offers||[]).map(offer=>({...offer,created_by_name:adminNames.get(offer.created_by)||"EduSoko administrator"}));
- return <main className="admin-review-page"><AdminWorkspaceNav active="content"/><div className="admin-content-wrap"><AdminContentWorkspace initialSettings={settingsWithAudit} initialOffers={offersWithAudit}/></div></main>;
+ return <main className="admin-review-page"><AdminWorkspaceNav active="content"/><div className="admin-content-wrap"><AdminContentWorkspace initialSettings={settingsForEditor} initialOffers={offersWithAudit} updatedByName={updatedByName}/></div></main>;
 }
