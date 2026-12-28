@@ -74,10 +74,13 @@ export default function FeaturedProductsCarousel({ products }: { products: Produ
     let previousTime = 0;
     let direction = 1;
     let paused = false;
-    const pixelsPerSecond = 24;
+    const pixelsPerSecond = 34;
+    let inView = true;
+    const visibility = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; });
+    visibility.observe(node);
 
     const animate = (time: number) => {
-      if (previousTime && !paused) {
+      if (previousTime && !paused && inView && document.visibilityState === "visible") {
         const elapsed = Math.min(time - previousTime, 40);
         const maxScroll = node.scrollWidth - node.clientWidth;
 
@@ -114,6 +117,7 @@ export default function FeaturedProductsCarousel({ products }: { products: Produ
 
     return () => {
       window.cancelAnimationFrame(frame);
+      visibility.disconnect();
       node.removeEventListener("mouseenter", pause);
       node.removeEventListener("mouseleave", resume);
       node.removeEventListener("focusin", pause);
@@ -139,8 +143,9 @@ export default function FeaturedProductsCarousel({ products }: { products: Produ
         <div
           className="featured-products-viewport"
           ref={track}
-          aria-label="Recently listed school items. Scroll horizontally to see more."
+          aria-label="Recently listed school items. The row moves slowly by itself. Hover, focus or touch to pause; you can also scroll horizontally."
           tabIndex={0}
+          onWheel={(event) => { if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) { event.currentTarget.scrollLeft += event.deltaY; } }}
         >
           {uniqueProducts.map((item) => <ProductCard key={item.id} item={item} />)}
         </div>
