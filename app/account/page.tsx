@@ -6,7 +6,7 @@ import SellerWorkspaceNav from "@/components/seller-workspace-nav";
 import ShareSellerPageButton from "@/components/share-seller-page-button";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Seller overview" };
+export const metadata: Metadata = { title: "My EduSoko account" };
 
 type Activity={id:string;title:string;body:string;href:string;read_at:string|null;created_at:string};
 export default async function AccountPage(){
@@ -35,9 +35,9 @@ export default async function AccountPage(){
  return <main className="seller-dashboard">
   <SellerWorkspaceNav userId={user.id} isSeller={isSeller} active="overview"/>
   <div className="seller-dashboard-main seller-overview-main">
-   <div className="seller-overview-heading"><div><span className="seller-dashboard-eyebrow">YOUR EDU SOKO WORKSPACE</span><h1>Good to see you, {name.split(" ")[0]}.</h1><p>Your activity, decisions and next steps — all in one place.</p></div><div className="seller-overview-heading-actions">{seller?.public_slug&&<ShareSellerPageButton slug={seller.public_slug} storeEnabled={Boolean(seller.store_enabled)}/>}<span className={sellerStatus==="suspended"?"seller-status-chip is-warning":"seller-status-chip"}><i/>{!isSeller?"Seller setup needed":sellerStatus==="suspended"?"Account restricted":sellerStatus==="approved"?"Ready to sell":"Profile in progress"}</span></div></div>
+   <div className="seller-overview-heading"><div><span className="seller-dashboard-eyebrow">YOUR EDU SOKO WORKSPACE</span><h1>Good to see you, {name.split(" ")[0]}.</h1><p>Your activity, decisions and next steps — all in one place.</p></div><div className="seller-overview-heading-actions">{isSeller&&seller?.public_slug&&<ShareSellerPageButton slug={seller.public_slug} storeEnabled={Boolean(seller.store_enabled)}/ >}{isSeller&&<span className={sellerStatus==="suspended"?"seller-status-chip is-warning":"seller-status-chip"}><i/>{sellerStatus==="suspended"?"Account restricted":sellerStatus==="approved"?"Ready to sell":"Profile in progress"}</span>}</div></div>
    {!isSeller?<>
-    <section className="buyer-welcome-panel"><div><span className="seller-dashboard-eyebrow">YOUR BUYER WORKSPACE</span><h2>Find what you need for learning.</h2><p>Keep track of your conversations, purchases and giveaway requests in one simple place.</p><div className="buyer-welcome-actions"><Link href="/search" className="seller-dashboard-primary">Explore school items <ArrowRight size={16}/></Link><Link href="/account/giveaways" className="buyer-secondary-action">My giveaway requests</Link></div></div><div className="buyer-welcome-art"><Store size={42}/><span>Buy thoughtfully.<br/>Learn confidently.</span></div></section>
+    <section className="buyer-welcome-panel"><div><span className="seller-dashboard-eyebrow">YOUR BUYER WORKSPACE</span><h2>Find what you need for learning.</h2><p>Keep track of your conversations, purchases and giveaway requests in one simple place.</p><div className="buyer-welcome-actions"><Link href="/search" className="seller-dashboard-primary">Explore school items <ArrowRight size={16}/></Link><Link href="/account/giveaways" className="buyer-secondary-action">My giveaway requests</Link><Link href="/sell/onboarding" className="buyer-secondary-action">Start selling</Link></div></div><div className="buyer-welcome-art"><Store size={42}/><span>Buy thoughtfully.<br/>Learn confidently.</span></div></section>
     <section className="buyer-metrics-grid" aria-label="Buyer activity">
      <Link href="/account/messages" className="buyer-metric-card"><span><Bell size={16}/> Conversations</span><b>{buyerConversationCount}</b><small>Chats with sellers</small></Link>
      <Link href="/account/transactions" className="buyer-metric-card"><span><WalletCards size={16}/> Purchases</span><b>{buyerPurchaseCount}</b><small>Sale records where you are the buyer</small></Link>
