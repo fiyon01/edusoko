@@ -21,7 +21,15 @@ const hash = (value: string) => {
 
 export function selectFeaturedProducts<T extends FeaturedCandidate>(candidates: T[], limit = 12): T[] {
   const week = Math.floor(Date.now() / (7 * 24 * 60 * 60 * 1000));
-  const eligible = candidates.filter((item) => item.image_urls?.some((url) => Boolean(url)) && item.title.trim().length >= 5 && item.item_location.trim().length >= 2);
+  const seenListings = new Set<string>();
+  const eligible = candidates.filter((item) => {
+    if (!item.image_urls?.some((url) => Boolean(url)) || item.title.trim().length < 5 || item.item_location.trim().length < 2) return false;
+    const title = item.title.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const identity = (item.seller_id || "seller") + ":" + item.category + ":" + title;
+    if (seenListings.has(identity)) return false;
+    seenListings.add(identity);
+    return true;
+  });
   const ranked = eligible.map((item) => {
     const ageHours = item.created_at ? Math.max(0, (Date.now() - new Date(item.created_at).getTime()) / 3_600_000) : 0;
     const freshness = Math.max(0, 18 - Math.log2(ageHours + 1) * 2);
