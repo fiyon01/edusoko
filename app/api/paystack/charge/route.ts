@@ -72,13 +72,13 @@ export async function POST(request: Request) {
       const deliveryId = String(body.deliveryRequestId || "");
       if (!/^[0-9a-f-]{36}$/i.test(deliveryId)) return json("Invalid delivery request.");
       const { data: delivery } = await supabase.from("delivery_requests")
-        .select("id,buyer_id,status,quote_kes,buyer_quote_accepted_at,seller_quote_accepted_at,delivery_payment_status,delivery_payment_reference")
+        .select("id,buyer_id,status,quote_kes,buyer_quote_accepted_at,seller_package_ready_at,delivery_payment_status,delivery_payment_reference")
         .eq("id", deliveryId).maybeSingle();
       if (!delivery || delivery.buyer_id !== user.id) return json("Only the buyer can pay the delivery fee.", 403);
       if (delivery.status !== "awaiting_payment" || !delivery.quote_kes ||
-          !delivery.buyer_quote_accepted_at || !delivery.seller_quote_accepted_at) {
-        if (delivery?.delivery_payment_status === "paid") return NextResponse.json({ paid: true });
-        return json("Both participants must accept the delivery quote before payment.");
+          !delivery.buyer_quote_accepted_at) {
+        if (delivery?.delivery_payment_status === "paid") return NextResponse.json({ paid: true, status: delivery.status });
+        return json("Accept the delivery quote before paying the delivery fee.");
       }
       if (delivery.delivery_payment_status === "pending" && delivery.delivery_payment_reference) {
         const { data: current } = await admin.from("platform_payment_attempts")
