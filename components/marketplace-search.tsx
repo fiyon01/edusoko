@@ -100,7 +100,7 @@ export default function MarketplaceSearch({ className = "hero-search", placehold
       <span className={"marketplace-search-field"+(floating?" is-floating":"")}>
         <input
           name="q"
-          type="search"
+          type="text"
           value={value}
           onChange={(event) => setValue(event.target.value)}
           onFocus={() => setFocused(true)}
