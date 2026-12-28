@@ -4,7 +4,7 @@ import { Check, Copy, ExternalLink, Share2 } from "lucide-react";
 
 export default function ShareSellerPageButton({slug,storeEnabled}:{slug:string;storeEnabled:boolean}){
  const [copied,setCopied]=useState(false);
- const path=`/seller/${slug}`;
+ const path=storeEnabled?`/store/${slug}`:`/seller/${slug}`;
  async function share(){
   const url=window.location.origin+path;
   const title=storeEnabled?"My EduSoko store":"My EduSoko seller page";
