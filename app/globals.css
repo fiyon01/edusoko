@@ -1170,3 +1170,15 @@ a { color: inherit; text-decoration: none; }
 .admin-message-reports-empty p,.admin-message-report-error{font-size:13px}
 .admin-message-report-error{color:#b91c1c}
 @media(max-width:600px){.admin-message-report-summary{gap:7px}.admin-message-report-summary>div{padding:12px}.admin-message-report-summary b{font-size:21px}.admin-message-report-card{padding:14px}.conversation-report-modal{padding:19px}.conversation-product-link{display:none}}
+
+
+.conversation-message-row{display:flex;align-items:flex-end;gap:6px;margin:8px 0}
+.conversation-message-row.is-mine{justify-content:flex-end}
+.conversation-message-row .conversation-bubble{margin:0}
+.conversation-report-message{width:27px;height:27px;display:grid;place-items:center;border:1px solid #e2e8f0;background:#fff;color:#64748b;opacity:.7;cursor:pointer}
+.conversation-report-message:hover{opacity:1;color:#b45309;border-color:#f59e0b}
+.admin-message-report-evidence{margin:14px 0;padding:12px;background:#f8fafc;border:1px solid #e2e8f0}
+.admin-message-report-evidence>b{display:block;margin-bottom:9px;font-size:12px;color:#172b4d}
+.admin-message-report-evidence>div{padding:9px 0;border-top:1px solid #e2e8f0}
+.admin-message-report-evidence small{font-size:10px;color:#64748b}
+.admin-message-report-evidence p{margin:4px 0 0;white-space:pre-wrap;font-size:12px;line-height:1.55;color:#334155}
