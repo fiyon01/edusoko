@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, Eye, EyeOff, LoaderCircle, ShieldCheck, ShoppingBag, Store } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff, LoaderCircle, ShieldCheck, ShoppingBag, Store } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import BrandLogo from "@/components/brand-logo";
 
 type Mode = "login" | "signup";
 type AccountType = "buyer" | "seller";
@@ -71,10 +72,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
   return (
     <main className="auth-page">
       <section className="auth-story">
-        <Link href="/" className="auth-brand" aria-label="EduSoko home">
-          <span className="auth-brand-mark"><BookOpen size={23}/></span>
-          <span>edu<strong>soko</strong><i>.</i></span>
-        </Link>
+        <BrandLogo className="auth-brand"/>
         <div className="auth-story-copy">
           <span className="auth-eyebrow">THE MARKETPLACE FOR LEARNING ESSENTIALS</span>
           <h1>{isSignup ? <>School essentials.<br/><em>One soko.</em></> : <>Welcome back.<br/><em>Let’s continue.</em></>}</h1>
