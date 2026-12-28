@@ -34,7 +34,10 @@ export function marketplaceCategoryFilter(category: string): string | null {
       "description.ilike.%calculator%",
       "item_variant.ilike.%calculator%",
       "title.ilike.%fx-%",
+      "title.ilike.%fx %",
       "title.ilike.%casio%",
+      "brand.ilike.%casio%",
+      "item_variant.ilike.%scientific%",
     ].join(",");
   }
   return null;
