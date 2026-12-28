@@ -1,10 +1,10 @@
 "use client";
 import {useCallback,useEffect,useState} from "react";
-import {CheckCircle2,LockKeyhole,LoaderCircle,MapPin,Phone,ShieldCheck,X} from "lucide-react";
+import {CheckCircle2,LockKeyhole,LoaderCircle,MapPin,Phone,X} from "lucide-react";
 type FeeState={is_unlocked:boolean;payment_status:string;paid_at:string|null};
-export default function ConnectionFeeUnlock({conversationId,isBuyer,initialState,open,onClose}:{conversationId:string;isBuyer:boolean;initialState:FeeState|null;open:boolean;onClose:()=>void}){
+export default function ConnectionFeeUnlock({conversationId,isBuyer,initialState,open,onClose,onUnlocked}:{conversationId:string;isBuyer:boolean;initialState:FeeState|null;open:boolean;onClose:()=>void;onUnlocked:()=>void}){
  const [state,setState]=useState<FeeState|null>(initialState),[phone,setPhone]=useState(""),[busy,setBusy]=useState(false),[waiting,setWaiting]=useState(false),[error,setError]=useState(""),[message,setMessage]=useState("");
- const refresh=useCallback(async()=>{const response=await fetch("/api/connection-fees/status?conversationId="+encodeURIComponent(conversationId),{cache:"no-store"});if(!response.ok)return;const data=await response.json();if(data.state){setState(data.state);if(data.state.is_unlocked){setWaiting(false);setMessage("Payment received. Contact sharing is ready.");}}},[conversationId]);
+ const refresh=useCallback(async()=>{const response=await fetch("/api/connection-fees/status?conversationId="+encodeURIComponent(conversationId),{cache:"no-store"});if(!response.ok)return;const data=await response.json();if(data.state){setState(data.state);if(data.state.is_unlocked){setWaiting(false);setMessage("Payment received. Contact sharing is ready.");onUnlocked();}}},[conversationId]);
  useEffect(()=>{if(!waiting)return;const timer=window.setInterval(()=>void refresh(),3000);return()=>window.clearInterval(timer);},[waiting,refresh]);
  async function pay(){setBusy(true);setError("");setMessage("");try{const response=await fetch("/api/connection-fees/stk-push",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({conversationId,phone})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Could not start payment.");if(data.unlocked){await refresh();return;}setWaiting(true);setMessage(data.message||"Check your phone for the M-Pesa prompt.");}catch(e){setError(e instanceof Error?e.message:"Payment could not be started.");}finally{setBusy(false);}}
  if(!open)return null;
