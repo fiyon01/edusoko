@@ -22,6 +22,12 @@ alter table public.delivery_requests drop constraint if exists delivery_requests
 alter table public.delivery_requests add constraint delivery_requests_status_check
   check (status in ('requested','awaiting_quote','quote_offered','quote_declined','awaiting_payment','ready_for_assignment','rider_assigned','picked_up','in_transit','delivered','cancelled','issue'));
 
+-- Existing fully accepted quotes must also pass through buyer payment before assignment.
+update public.delivery_requests
+set status='awaiting_payment'
+where status='ready_for_assignment' and delivery_payment_status='unpaid'
+  and buyer_quote_accepted_at is not null and seller_quote_accepted_at is not null;
+
 create table if not exists public.platform_payment_attempts (
   id uuid primary key default gen_random_uuid(),
   purpose text not null check (purpose in ('connection_fee','delivery_fee')),
@@ -228,6 +234,27 @@ drop trigger if exists delivery_requires_paid_fee on public.delivery_requests;
 create trigger delivery_requires_paid_fee
 before update of status on public.delivery_requests
 for each row execute function public.guard_delivery_progress_requires_payment();
+
+-- Do not allow cancellation while a live M-Pesa request may still settle.
+create or replace function public.cancel_delivery_request(p_delivery_request_id uuid)
+returns void language plpgsql security definer set search_path = '' as $
+declare d public.delivery_requests%rowtype; t public.marketplace_transactions%rowtype;
+begin
+  select * into d from public.delivery_requests where id=p_delivery_request_id for update;
+  if not found or auth.uid() not in (d.buyer_id,d.seller_id) then raise exception 'Delivery request not found.'; end if;
+  if d.status in ('ready_for_assignment','cancelled','issue')
+     or d.delivery_payment_status in ('pending','paid') then
+    raise exception 'This delivery has a payment in progress or has been paid. Contact EduSoko support before changing it.';
+  end if;
+  update public.delivery_requests set status='cancelled' where id=d.id;
+  select * into t from public.marketplace_transactions where id=d.transaction_id;
+  perform public.create_notification(case when auth.uid()=d.buyer_id then d.seller_id else d.buyer_id end,
+    'system','Delivery request cancelled','The optional delivery request was cancelled. Self-collection remains available.',
+    '/account/transactions/'||t.id::text,'delivery_request',d.id,auth.uid());
+end;
+$;
+revoke all on function public.cancel_delivery_request(uuid) from public,anon;
+grant execute on function public.cancel_delivery_request(uuid) to authenticated;
 
 comment on table public.platform_payment_attempts is
   'Paystack M-Pesa ledger for EduSoko platform fees only: KSh 50 connection unlocks and optional delivery fees. Never product purchase money.';
