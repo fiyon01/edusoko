@@ -11,9 +11,9 @@ export const metadata={title:"Admin overview | EduSoko"};
 
 export default async function AdminOverviewPage(){
   const db=await createClient();
-  if(!db)redirect("/login");
+  if(!db)redirect("/admin/login");
   const {data:{user}}=await db.auth.getUser();
-  if(!user)redirect("/login");
+  if(!user)redirect("/admin/login");
   const {data:isAdmin,error:adminError}=await db.rpc("is_app_admin");
   if(adminError||!isAdmin)redirect("/account");
 
