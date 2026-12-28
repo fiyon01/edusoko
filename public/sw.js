@@ -76,7 +76,12 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     event.respondWith((async () => {
       try {
-        return await fetch(request);
+        const response = await fetch(request);
+        if (url.pathname === "/" && response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put("/", response.clone());
+        }
+        return response;
       } catch {
         const cache = await caches.open(CACHE_NAME);
         if (url.pathname === "/") {
