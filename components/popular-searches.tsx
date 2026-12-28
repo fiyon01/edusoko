@@ -11,8 +11,8 @@ export default function PopularSearches({ query = "", className = "popular-searc
 
   useEffect(() => {
     let cancelled = false;
-    const supabase = createClient();
-    if (!supabase) return;
+    const client = createClient();
+    if (!client) return;
 
     async function load() {
       const normalised = query.trim().toLowerCase().replace(/\s+/g, " ").slice(0, 60);
@@ -26,7 +26,7 @@ export default function PopularSearches({ query = "", className = "popular-searc
           alreadyCounted = false;
         }
         if (!alreadyCounted) {
-          await supabase.rpc("record_marketplace_search", { p_term: normalised });
+          await client.rpc("record_marketplace_search", { p_term: normalised });
         }
       }
       const { data } = await supabase.rpc("get_popular_marketplace_searches");
