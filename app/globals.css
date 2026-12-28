@@ -2286,3 +2286,82 @@ a { color: inherit; text-decoration: none; }
  .buyer-market-hero-copy h1,.buyer-market-hero-copy>p,.buyer-market-hero-kicker{max-width:calc(100% - 66px)}
 }
 @media(prefers-reduced-motion:reduce){.buyer-market-poster-tile img{transition:none}}
+
+/* Keep the hero message readable: poster sits beside copy on desktop and below it on phones. */
+@media(max-width:760px){
+ .buyer-market-hero{
+   display:flex!important;
+   flex-direction:column!important;
+   align-items:stretch!important;
+   gap:14px!important;
+   min-height:0!important;
+   padding:20px 15px 15px!important;
+   overflow:hidden;
+ }
+ .buyer-market-hero-copy{
+   order:1;
+   position:relative;
+   z-index:2;
+   width:100%;
+   max-width:none!important;
+   padding:0!important;
+ }
+ .buyer-market-hero-copy h1,
+ .buyer-market-hero-copy>p,
+ .buyer-market-hero-kicker{
+   max-width:100%!important;
+ }
+ .buyer-market-hero-copy h1{
+   margin-top:13px;
+   font-size:clamp(27px,7.5vw,36px);
+   line-height:1.08;
+ }
+ .buyer-market-hero-copy>p{
+   max-width:560px!important;
+   font-size:12px;
+   line-height:1.55;
+ }
+ .buyer-market-hero-search{width:100%;max-width:none;margin-top:16px}
+ .buyer-market-hero .buyer-dashboard-search{width:100%;max-width:none}
+ .buyer-market-hero-poster{
+   order:2;
+   position:relative!important;
+   inset:auto!important;
+   justify-self:stretch;
+   align-self:center;
+   width:min(100%,390px)!important;
+   height:190px!important;
+   margin:3px auto 7px;
+   opacity:1!important;
+   transform:rotate(1deg)!important;
+   gap:7px;
+   padding:8px;
+   border-radius:14px;
+ }
+ .buyer-market-poster-tile{border-width:1px;border-radius:9px}
+ .buyer-market-poster-tile span{right:7px;bottom:7px;left:7px;font-size:9px}
+ .buyer-market-poster-caption{right:12px;bottom:-9px;padding:5px 9px;font-size:7px}
+ .buyer-market-poster-empty{gap:20px}
+ .buyer-market-hero-foot{
+   position:relative!important;
+   inset:auto!important;
+   order:3;
+   display:flex;
+   flex-wrap:wrap;
+   gap:8px 12px;
+   min-height:0;
+   margin-top:3px;
+   padding-top:12px;
+   border-top:1px solid rgba(255,255,255,.16);
+   overflow:visible;
+   white-space:normal;
+ }
+ .buyer-market-hero-foot span{font-size:9px}
+ .buyer-market-hero-foot i{display:none}
+}
+@media(max-width:380px){
+ .buyer-market-hero{padding:17px 12px 13px!important}
+ .buyer-market-hero-copy h1{font-size:26px}
+ .buyer-market-hero-poster{height:166px!important;width:100%!important}
+ .buyer-market-hero-foot span{font-size:8px}
+}
