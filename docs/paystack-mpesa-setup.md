@@ -65,3 +65,15 @@ The M-Pesa prompt response alone is not proof of payment. The app also checks th
 Paystack only sends payment-provider events to `/api/paystack/webhook`. EduSoko verifies the signature and independently verifies successful charges before changing payment state. A successful charge never marks an item as paid or a package as ready.
 
 Quote issued/declined, seller package readiness, rider assignment and tracking updates are EduSoko application events. Their database functions save the state change and in-app notifications together, with the transaction page as the notification destination. They are not fabricated Paystack webhook events.
+
+
+## Troubleshooting: “Payment method not configured”
+
+This response comes from Paystack when the M-PESA/mobile-money channel is not enabled for the merchant account (or the deployment is using a key for an account/environment where it is not enabled).
+
+1. Sign in to the Paystack Dashboard for the account that owns the API key used by EduSoko.
+2. Open **Preferences** and enable **Mobile Money**.
+3. Confirm the deployment's server-only `PAYSTACK_SECRET_KEY` belongs to that same account and environment (test key for test mode; live key for live mode).
+4. Redeploy/restart the application after changing environment variables, then retry the KSh 50 payment.
+
+Do not put the secret key in a `NEXT_PUBLIC_` variable or commit it. If Mobile Money is already enabled and the error persists, contact Paystack support with the failed charge reference and merchant account details. A failed charge does not unlock the conversation.

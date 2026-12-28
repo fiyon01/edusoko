@@ -137,7 +137,10 @@ export async function POST(request: Request) {
     });
     const result = await response.json();
     if (!response.ok || !result.status || String(result.data?.reference || "") !== reference) {
-      const message = String(result.message || result.data?.message || "Paystack could not start the M-Pesa payment.");
+      const providerMessage = String(result.message || result.data?.message || "Paystack could not start the M-Pesa payment.");
+      const message = /payment method not configured|mobile money.*not enabled|mpesa.*not enabled/i.test(providerMessage)
+        ? "M-Pesa is not enabled for this Paystack account. In Paystack Dashboard, open Preferences and enable Mobile Money, then retry. If it is already enabled, confirm this deployment is using the matching test or live secret key."
+        : providerMessage;
       await admin.from("platform_payment_attempts").update({ status: "failed", provider_message: message, updated_at: new Date().toISOString() }).eq("id", attempt.id).in("status", ["pending", "initiated"]);
       if (feePaymentId) await admin.from("connection_fee_payments").update({ status: "failed", result_description: message }).eq("id", feePaymentId);
       if (deliveryRequestId) await admin.from("delivery_requests").update({ delivery_payment_status: "failed" }).eq("id", deliveryRequestId).eq("delivery_payment_status", "pending");
