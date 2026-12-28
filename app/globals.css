@@ -1284,3 +1284,9 @@ a { color: inherit; text-decoration: none; }
  .conversation-transaction-entry>a{align-items:flex-start;flex-wrap:wrap}
  .conversation-transaction-entry>a span{flex-basis:100%;margin-left:23px}
 }
+
+
+.admin-sale-dispute-amount{display:block;margin:8px 0;color:#172b4d;font-size:17px}
+.admin-sale-dispute-state{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;color:#64748b;font-size:11px}
+.admin-sale-dispute-state span{padding:6px 8px;background:#f1f5f9}
+.admin-sale-dispute-reviewed{display:block;margin-top:9px;color:#64748b;font-size:10px}
