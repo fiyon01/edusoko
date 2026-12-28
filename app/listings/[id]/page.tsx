@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowLeft, BadgeCheck, BookOpen, CheckCircle2, MapPin, ShieldCheck, Tag } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -13,7 +14,7 @@ import SaveListingButton from "@/components/save-listing-button";
 
 type Props={params:Promise<{id:string}>;searchParams:Promise<{from?:string}>};
 
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
  const { id } = await params;
  const supabase = await createClient();
  if (!supabase) return { title: "School item | EduSoko", robots: { index: false, follow: true } };
