@@ -4,6 +4,33 @@ import { useRouter } from "next/navigation";
 import { AlertTriangle, Ellipsis, LoaderCircle, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
+type StorageEntry={name:string;id:string|null};
+async function removeConversationImages(supabase:NonNullable<ReturnType<typeof createClient>>,conversationId:string){
+ const bucket=supabase.storage.from("conversation-images");
+ const folders:StorageEntry[]=[];
+ for(let offset=0;;offset+=100){
+  const {data,error}=await bucket.list(conversationId,{limit:100,offset});
+  if(error)throw new Error(error.message||"Could not list conversation images.");
+  const page=(data||[]) as StorageEntry[];
+  folders.push(...page.filter(item=>!item.id));
+  if(page.length<100)break;
+ }
+ const paths:string[]=[];
+ for(const folder of folders){
+  for(let offset=0;;offset+=100){
+   const {data,error}=await bucket.list(conversationId+"/"+folder.name,{limit:100,offset});
+   if(error)throw new Error(error.message||"Could not list conversation images.");
+   const page=(data||[]) as StorageEntry[];
+   paths.push(...page.filter(item=>!!item.id).map(item=>conversationId+"/"+folder.name+"/"+item.name));
+   if(page.length<100)break;
+  }
+ }
+ for(let i=0;i<paths.length;i+=100){
+  const {error}=await bucket.remove(paths.slice(i,i+100));
+  if(error)throw new Error(error.message||"Could not remove conversation images.");
+ }
+}
+
 export default function ConversationInboxActions({conversationId}:{conversationId?:string}){
  const router=useRouter();
  const [open,setOpen]=useState(false);
@@ -15,9 +42,22 @@ export default function ConversationInboxActions({conversationId}:{conversationI
  async function remove(){
   const supabase=createClient();if(!supabase)return;
   setBusy(true);
-  const {error}=await supabase.rpc(all?"delete_all_conversations":"delete_conversation_permanently",all?{}:{p_conversation_id:conversationId});
+  try{
+   let conversationIds:string[]=[];
+   if(all){
+    const {data,error}=await supabase.from("conversations").select("id");
+    if(error)throw new Error(error.message||"Could not load your conversations.");
+    conversationIds=(data||[]).map(row=>row.id);
+   }else if(conversationId)conversationIds=[conversationId];
+   for(const id of conversationIds)await removeConversationImages(supabase,id);
+   const {error}=await supabase.rpc(all?"delete_all_conversations":"delete_conversation_permanently",all?{}:{p_conversation_id:conversationId});
+   if(error)throw new Error(error.message||"Could not update your inbox. Please try again.");
+  }catch(error){
+   setBusy(false);
+   window.dispatchEvent(new CustomEvent("edusoko:toast",{detail:{type:"error",message:error instanceof Error?error.message:"Could not update your inbox. Please try again."}}));
+   return;
+  }
   setBusy(false);
-  if(error){window.dispatchEvent(new CustomEvent("edusoko:toast",{detail:{type:"error",message:error.message||"Could not update your inbox. Please try again."}}));return;}
   setConfirmOpen(false);setOpen(false);
   window.dispatchEvent(new CustomEvent("edusoko:toast",{detail:{type:"success",message:all?"Your conversations have been permanently deleted.":"Conversation permanently deleted."}}));
   router.refresh();
