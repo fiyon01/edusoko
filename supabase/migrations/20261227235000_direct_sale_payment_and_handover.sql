@@ -104,6 +104,11 @@ begin
   if not found or item.seller_id <> actor or item.listing_type <> 'sale' or item.status not in ('active','reserved') then
     raise exception 'This product is no longer available for a sale arrangement.';
   end if;
+  if exists (select 1 from public.user_blocks b where
+    (b.blocker_id = conv.buyer_id and b.blocked_user_id = conv.seller_id)
+    or (b.blocker_id = conv.seller_id and b.blocked_user_id = conv.buyer_id)) then
+    raise exception 'This sale cannot be started because messaging is blocked between these accounts.';
+  end if;
   select * into conv from public.conversations where id = p_conversation_id for update;
   if exists (select 1 from public.marketplace_transactions t where t.listing_id = item.id and t.status <> 'cancelled') then
     select id into transaction_id from public.marketplace_transactions
@@ -198,11 +203,13 @@ begin
     raise exception 'Payment must be confirmed before handover can be completed.';
   end if;
   if auth.uid() = t.buyer_id then
+    if t.buyer_handover_confirmed_at is not null then return 'confirmation_recorded'; end if;
     update public.marketplace_transactions set
       buyer_handover_confirmed_at = coalesce(buyer_handover_confirmed_at,now()),
       handover_status = case when seller_handover_confirmed_at is not null then 'completed' else 'buyer_confirmed' end
     where id = t.id returning * into t;
   else
+    if t.seller_handover_confirmed_at is not null then return 'confirmation_recorded'; end if;
     update public.marketplace_transactions set
       seller_handover_confirmed_at = coalesce(seller_handover_confirmed_at,now()),
       handover_status = case when buyer_handover_confirmed_at is not null then 'completed' else 'seller_confirmed' end
