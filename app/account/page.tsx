@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, Bell, CheckCircle2, CircleAlert, Clock3, Gift, Handshake, Plus, ShieldCheck, Store, UserRound, WalletCards } from "lucide-react";
+import { ArrowRight, Bell, CheckCircle2, CircleAlert, Clock3, Gift, Handshake, MessageCircle, Plus, ReceiptText, ShieldCheck, Store, UserRound, WalletCards } from "lucide-react";
 import SellerWorkspaceNav from "@/components/seller-workspace-nav";
 import ShareSellerPageButton from "@/components/share-seller-page-button";
 import { createClient } from "@/lib/supabase/server";
@@ -23,7 +23,7 @@ export default async function AccountPage(){
   supabase.from("conversations").select("id",{count:"exact",head:true}).eq("buyer_id",user.id),
   supabase.from("marketplace_transactions").select("id",{count:"exact",head:true}).eq("buyer_id",user.id),
   supabase.from("giveaway_requests").select("id",{count:"exact",head:true}).eq("requester_id",user.id)
-;
+ ]);
  const salesSummary=(salesSummaryRows||[])[0] as {confirmed_sales_total:number;confirmed_sales_count:number;awaiting_payment_count:number;awaiting_handover_count:number;completed_sales_count:number}|undefined;
  const name=profile?.full_name||user.user_metadata?.full_name||user.email?.split("@")[0]||"there";
  const isSeller=Boolean(seller),sellerStatus=seller?.status||"not_started";
