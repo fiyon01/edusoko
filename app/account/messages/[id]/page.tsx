@@ -26,7 +26,7 @@ export default async function ConversationPage({params}:{params:Promise<{id:stri
   supabase.from("listings").select("title,listing_type,status").eq("id",conversation.listing_id).maybeSingle(),
   supabase.from("profiles").select("full_name,email_verified,avatar_url").eq("id",otherId).maybeSingle(),
   supabase.from("seller_profiles").select("display_name,store_name,store_enabled,status").eq("user_id",otherId).maybeSingle(),
-  supabase.from("messages").select("id,conversation_id,sender_id,client_message_id,body,created_at").eq("conversation_id",id).order("created_at",{ascending:false}).limit(200),
+  supabase.from("messages").select("id,conversation_id,sender_id,client_message_id,body,created_at,edited_at,deleted_at,attachment_path").eq("conversation_id",id).order("created_at",{ascending:false}).limit(200),
   supabase.from("user_blocks").select("id").eq("blocker_id",user.id).eq("blocked_user_id",otherId).maybeSingle(),
   supabase.from("marketplace_transactions").select("id").eq("conversation_id",id).order("created_at",{ascending:false}).limit(1).maybeSingle(),
   supabase.from("exchange_handoffs").select("id").eq("conversation_id",id).order("created_at",{ascending:false}).limit(1).maybeSingle(),
