@@ -148,6 +148,7 @@ Apply these messaging migrations after the notification and giveaway migrations 
 9. 20261227232000_message_inbox_performance.sql
 10. 20261227233000_sync_message_read_notifications.sql
 11. 20261227234000_messaging_blocking_and_reports.sql
+12. 20261227235000_direct_sale_payment_and_handover.sql
 
 Messaging code is committed to GitHub, but the migrations have not been applied to the Supabase project in this development session. Test participant isolation, realtime delivery, retry/idempotency, notification read state, block enforcement and report moderation after applying them.
 
