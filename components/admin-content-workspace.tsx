@@ -3,12 +3,12 @@ import {useEffect,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
 import {ImagePlus,LoaderCircle,Pause,Play,Trash2,UploadCloud,ArrowUp,ArrowDown} from "lucide-react";
 
-type Settings={hero_image_url:string|null;hero_headline:string;hero_description:string;hero_cta_label:string;hero_cta_url:string;updated_by_name?:string|null;updated_at?:string|null};
+type Settings={hero_image_url:string|null;hero_headline:string;hero_description:string;hero_cta_label:string;hero_cta_url:string;updated_at?:string|null};
 type Offer={id:string;title:string;description:string;image_url:string;target_url:string;is_active:boolean;starts_at:string|null;ends_at:string|null;sort_order:number;created_at:string;created_by_name?:string};
 const DEFAULT_SETTINGS:Settings={hero_image_url:null,hero_headline:"Find what they need.",hero_description:"Shop textbooks, uniforms, calculators and more from sellers across Kenya.",hero_cta_label:"Explore listings",hero_cta_url:"/search"};
 function formatKenyaDate(value:string){return new Intl.DateTimeFormat("en-KE",{timeZone:"Africa/Nairobi",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date(value));}
 function safeFileName(name:string){return name.toLowerCase().replace(/[^a-z0-9.-]+/g,"-").replace(/^-+|-+$/g,"").slice(-90)||"promotion.webp";}
-export default function AdminContentWorkspace({initialSettings,initialOffers}:{initialSettings:Settings;initialOffers:Offer[]}){
+export default function AdminContentWorkspace({initialSettings,initialOffers,updatedByName}:{initialSettings:Settings;initialOffers:Offer[];updatedByName:string|null}){
  const [settings,setSettings]=useState<Settings>(initialSettings),[offers,setOffers]=useState(initialOffers),[heroFile,setHeroFile]=useState<File|null>(null),[heroPreviewUrl,setHeroPreviewUrl]=useState<string|null>(null),[offerFile,setOfferFile]=useState<File|null>(null);
  useEffect(()=>{if(!heroFile){setHeroPreviewUrl(null);return;}const url=URL.createObjectURL(heroFile);setHeroPreviewUrl(url);return()=>URL.revokeObjectURL(url);},[heroFile]);
  const [title,setTitle]=useState(""),[description,setDescription]=useState(""),[targetUrl,setTargetUrl]=useState("/search"),[startsAt,setStartsAt]=useState(""),[endsAt,setEndsAt]=useState(""),[busy,setBusy]=useState(""),[error,setError]=useState(""),[notice,setNotice]=useState("");
@@ -28,7 +28,7 @@ export default function AdminContentWorkspace({initialSettings,initialOffers}:{i
    <div className="admin-hero-editor">
     <div className="admin-hero-preview">{heroPreviewUrl||settings.hero_image_url?<><img src={heroPreviewUrl||settings.hero_image_url||""} alt={heroFile?"Selected buyer homepage hero preview":"Current buyer homepage hero"}/><span className="admin-hero-preview-badge">{heroFile?"SELECTED IMAGE · PREVIEW":"CURRENT LIVE HERO"}</span></>:<div className="admin-hero-default-preview"><ImagePlus size={30}/><b>Default EduSoko hero</b><small>Product collage remains visible</small></div>}</div>
     <div className="admin-content-fields">
-     {settings.updated_at&&<small className="admin-content-audit">Last updated {formatKenyaDate(settings.updated_at)} by {settings.updated_by_name||"EduSoko administrator"}</small>}
+     {settings.updated_at&&<small className="admin-content-audit">Last updated {formatKenyaDate(settings.updated_at)} by {updatedByName||"EduSoko administrator"}</small>}
      <label>Hero image <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setHeroFile(e.target.files?.[0]||null)}/>{heroFile&&<small>Selected: {heroFile.name} · {(heroFile.size/1024/1024).toFixed(2)} MB</small>}<small>JPG, PNG or WebP · maximum 8 MB. Selecting an image shows its preview immediately.</small></label>
      <label>Headline<input value={settings.hero_headline} maxLength={90} onChange={e=>setSettings(v=>({...v,hero_headline:e.target.value}))}/></label>
      <label>Short description<textarea rows={2} maxLength={180} value={settings.hero_description} onChange={e=>setSettings(v=>({...v,hero_description:e.target.value}))}/></label>
