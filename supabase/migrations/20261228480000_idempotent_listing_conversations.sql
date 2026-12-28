@@ -56,8 +56,6 @@ begin
   listing_id,buyer_id,seller_id,buyer_last_read_at,last_message_at
  )
  values(p_listing_id,actor,item.seller_id,now(),null)
- on conflict(listing_id,buyer_id)
- do update set updated_at=public.conversations.updated_at
  returning id into conversation_id;
 
  return conversation_id;
