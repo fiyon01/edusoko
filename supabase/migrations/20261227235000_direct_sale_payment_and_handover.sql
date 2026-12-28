@@ -2,6 +2,9 @@
 create table if not exists public.marketplace_transactions (
   id uuid primary key default gen_random_uuid(),
   listing_id uuid not null references public.listings(id) on delete restrict,
+  listing_title text not null,
+  listing_image_url text,
+  item_location text not null,
   conversation_id uuid not null references public.conversations(id) on delete restrict,
   buyer_id uuid not null references auth.users(id) on delete restrict,
   seller_id uuid not null references auth.users(id) on delete restrict,
@@ -108,8 +111,8 @@ begin
     return transaction_id;
   end if;
   insert into public.marketplace_transactions(
-    listing_id,conversation_id,buyer_id,seller_id,amount_kes
-  ) values(item.id,conv.id,conv.buyer_id,conv.seller_id,item.price_kes)
+    listing_id,listing_title,listing_image_url,item_location,conversation_id,buyer_id,seller_id,amount_kes
+  ) values(item.id,item.title,item.image_urls[1],item.item_location,conv.id,conv.buyer_id,conv.seller_id,item.price_kes)
   returning id into transaction_id;
   perform public.create_notification(
     conv.buyer_id,'system','Sale handover started',
