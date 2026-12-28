@@ -4,7 +4,7 @@ import { createClient as createAdminClient } from "@supabase/supabase-js";
 
 export const runtime = "nodejs";
 const json=(message:string,status=400)=>NextResponse.json({error:message},{status});
-function normalizePhone(value:string){const digits=value.replace(/\\D/g,"");if(/^0[17][0-9]{8}$/.test(digits))return "254"+digits.slice(1);if(/^(254)[17][0-9]{8}$/.test(digits))return digits;if(/^[17][0-9]{8}$/.test(digits))return "254"+digits;return null;}
+function normalizePhone(value:string){const digits=value.replace(/\D/g,"");if(/^0[17][0-9]{8}$/.test(digits))return "254"+digits.slice(1);if(/^(254)[17][0-9]{8}$/.test(digits))return digits;if(/^[17][0-9]{8}$/.test(digits))return "254"+digits;return null;}
 async function darajaToken(){const key=process.env.MPESA_CONSUMER_KEY,secret=process.env.MPESA_CONSUMER_SECRET;if(!key||!secret)throw new Error("M-Pesa is not configured yet.");const host=process.env.MPESA_ENVIRONMENT==="production"?"https://api.safaricom.co.ke":"https://sandbox.safaricom.co.ke";const auth=Buffer.from(key+":"+secret).toString("base64");const response=await fetch(host+"/oauth/v1/generate?grant_type=client_credentials",{headers:{Authorization:"Basic "+auth},cache:"no-store"});const data=await response.json();if(!response.ok||!data.access_token)throw new Error("Could not authenticate with M-Pesa.");return {token:data.access_token,host};}
 export async function POST(request:Request){
  try{
