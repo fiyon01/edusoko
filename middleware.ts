@@ -27,7 +27,13 @@ export async function middleware(request: NextRequest) {
     destination.searchParams.set("next", request.nextUrl.pathname);
     return NextResponse.redirect(destination);
   }
-  if (user && ["/login", "/signup", "/register"].includes(request.nextUrl.pathname)) {
+  if (protectedPath && user && !user.email_confirmed_at) {
+    const destination = request.nextUrl.clone();
+    destination.pathname = "/login";
+    destination.search = "?message=confirm-email";
+    return NextResponse.redirect(destination);
+  }
+  if (user && user.email_confirmed_at && ["/login", "/signup", "/register"].includes(request.nextUrl.pathname)) {
     return NextResponse.redirect(new URL("/account", request.url));
   }
   return response;
