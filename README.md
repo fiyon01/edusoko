@@ -148,7 +148,7 @@ Apply these messaging migrations after the notification and giveaway migrations 
 9. 20261227232000_message_inbox_performance.sql
 10. 20261227233000_sync_message_read_notifications.sql
 11. 20261227234000_messaging_blocking_and_reports.sql
-12. 20261227235000_direct_sale_payment_and_handover.sql
+12. 20261227235000_direct_sale_payment_and_handover.sql\n13. 20261227236000_category_specific_listing_fields.sql
 
 Messaging code is committed to GitHub, but the migrations have not been applied to the Supabase project in this development session. Test participant isolation, realtime delivery, retry/idempotency, notification read state, block enforcement and report moderation after applying them.
 
@@ -171,3 +171,8 @@ The seller overview's **Confirmed sales value** is gross value of transactions w
 Do not ask users to upload payment screenshots or share M-Pesa PINs, OTPs, passwords or full payment credentials. If payment verification automation is later needed, integrate an authorised payment provider/Daraja flow with proper business onboarding and server-side callbacks; do not infer verification from a user-entered transaction code.
 
 Apply `20261227235000_direct_sale_payment_and_handover.sql` after the messaging and safety migrations. The migration `20261227225000_enforce_giveaway_handover_integrity.sql` also fixes the malformed dollar-quote delimiter in the requested-giveaway RLS helper. The migration files and UI are committed, but they have not been applied to the live Supabase project in this development session. Test with separate buyer and seller accounts before enabling real transactions.
+
+
+## Category-specific product details
+
+Product fields now adapt to the selected category. Curriculum, grade/form and subject are shown only for textbooks and revision materials. Maths & science items can be classified as calculators, geometry sets, laboratory equipment or science kits; other categories have relevant optional item types. Brand/model remains optional. Apply migration `20261227236000_category_specific_listing_fields.sql` after the existing marketplace migrations before publishing listings with item types.
