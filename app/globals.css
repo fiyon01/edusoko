@@ -3008,9 +3008,9 @@ a { color: inherit; text-decoration: none; }
   .conversation-page-main{
     width:100%;
     max-width:none;
-    height:calc(100svh - 60px);
+    height:calc(100svh - 125px - env(safe-area-inset-bottom));
     min-height:0;
-    padding:0 0 env(safe-area-inset-bottom);
+    padding:0;
   }
   .messages-split-workspace{
     width:100%;
