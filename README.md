@@ -185,3 +185,10 @@ For exchange listings, the seller starts an exchange handover from the private c
 The transaction history includes exchange handovers. A seller cannot mark an exchange complete alone, and a reserved exchange cannot be reopened while an active handover exists.
 
 Apply `20261227237000_two_party_exchange_handover.sql` after the category-specific listing migration. All migrations are committed, but they still need to be applied and tested in the Supabase project.
+
+### Listing RLS permission fix
+
+Apply `20261227238000_fix_listing_auth_rls.sql` after the listing migrations. It replaces the listing insert policy's direct `auth.users` lookup with a narrowly scoped `SECURITY DEFINER` helper that returns only the current user's email-confirmation state. This avoids granting the `authenticated` role direct SELECT access to `auth.users`.
+
+The migration is committed to GitHub but must still be applied to the Supabase project. After applying it, retry product creation while signed in as an email-confirmed seller whose `seller_profiles.status` is `approved`.
+
