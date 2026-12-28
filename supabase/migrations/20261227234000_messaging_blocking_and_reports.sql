@@ -327,7 +327,17 @@ begin
       select msg.id, msg.sender_id, msg.body, msg.created_at
       from public.messages msg
       where msg.conversation_id = r.conversation_id
-      order by msg.created_at desc
+        and (
+          r.message_id is null
+          or msg.id = r.message_id
+          or msg.created_at between
+            (select target.created_at - interval '10 minutes'
+             from public.messages target where target.id = r.message_id)
+            and
+            (select target.created_at + interval '10 minutes'
+             from public.messages target where target.id = r.message_id)
+        )
+      order by (msg.id = r.message_id) desc, msg.created_at desc
       limit 20
     ) m
     where r.id = any(coalesce(p_report_ids, array[]::uuid[]))
