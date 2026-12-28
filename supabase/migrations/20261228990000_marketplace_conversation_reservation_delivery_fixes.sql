@@ -195,6 +195,7 @@ begin
   and auth.uid() in(c.buyer_id,c.seller_id)) then raise exception 'Conversation not found.'; end if;
  delete from storage.objects where bucket_id='conversation-images'
   and (storage.foldername(name))[1]=p_conversation_id::text;
+ delete from public.notifications where entity_type='conversation' and entity_id=p_conversation_id;
  delete from public.conversations where id=p_conversation_id;
 end;
 $$;
@@ -208,6 +209,8 @@ begin
  if auth.uid() is null then raise exception 'Sign in is required.'; end if;
  delete from storage.objects where bucket_id='conversation-images'
   and (storage.foldername(name))[1] in(select c.id::text from public.conversations c where auth.uid() in(c.buyer_id,c.seller_id));
+ delete from public.notifications where entity_type='conversation' and entity_id in(
+  select c.id from public.conversations c where auth.uid() in(c.buyer_id,c.seller_id));
  delete from public.conversations c where auth.uid() in(c.buyer_id,c.seller_id);
  get diagnostics removed=row_count;
  return removed;
