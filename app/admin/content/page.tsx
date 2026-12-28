@@ -11,7 +11,7 @@ export default async function AdminContentPage(){
   db.from("marketplace_homepage_settings").select("hero_image_url,hero_headline,hero_description,hero_cta_label,hero_cta_url,updated_by,updated_at").eq("id",true).maybeSingle(),
   db.from("marketplace_offer_banners").select("id,title,description,image_url,target_url,is_active,starts_at,ends_at,sort_order,created_at,created_by").order("sort_order").order("created_at",{ascending:false})
  ]);
- const adminIds=[...new Set([settings?.updated_by,...(offers||[]).map((offer:any)=>offer.created_by)].filter(Boolean))] as string[];
+ const adminIds=[...new Set([settings?.updated_by,...(offers||[]).map(offer=>offer.created_by)].filter(Boolean))] as string[];
  const {data:adminProfiles}=adminIds.length?await db.from("profiles").select("id,full_name").in("id",adminIds):{data:[] as {id:string;full_name:string|null}[]};
  const adminNames=new Map((adminProfiles||[]).map(profile=>[profile.id,profile.full_name||"EduSoko administrator"]));
  const settingsWithAudit={...(settings||{}),updated_by_name:settings?.updated_by?adminNames.get(settings.updated_by)||"EduSoko administrator":null};
