@@ -1,7 +1,7 @@
 const fields = ["title", "description", "subject", "brand", "item_variant"] as const;
 
 const normalise = (value: string) =>
-  value.toLowerCase().replace(/[^\\w\\s-]/g, " ").replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+  value.toLowerCase().replace(/[^\w\s-]/g, " ").replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
 
 const calculatorTerms = [
   "calculator", "calculators", "calc", "scientific calculator", "scientific calculators",
@@ -26,19 +26,3 @@ export function marketplaceSearchFilter(input: string): string | null {
   return Array.from(clauses).join(",");
 }
 
-export function marketplaceCategoryFilter(category: string): string | null {
-  if (category === "calculators") {
-    return [
-      "category.eq.calculators",
-      "title.ilike.%calculator%",
-      "description.ilike.%calculator%",
-      "item_variant.ilike.%calculator%",
-      "title.ilike.%fx-%",
-      "title.ilike.%fx %",
-      "title.ilike.%casio%",
-      "brand.ilike.%casio%",
-      "item_variant.ilike.%scientific%",
-    ].join(",");
-  }
-  return null;
-}
