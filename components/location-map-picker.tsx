@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type FormEvent, type PointerEvent } from "react";
 import { LoaderCircle, MapPin, Minus, Plus, Search, X } from "lucide-react";
 
 type Place = { label: string; latitude: number; longitude: number };
@@ -77,7 +77,7 @@ export default function LocationMapPicker({
     }
   }
 
-  async function searchPlaces(event: React.FormEvent<HTMLFormElement>) {
+  async function searchPlaces(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (query.trim().length < 3) { setSearchError("Enter at least three characters to search."); return; }
     setSearching(true); setSearchError(""); setResults([]);
@@ -88,7 +88,7 @@ export default function LocationMapPicker({
       const places = (data.features ?? []).flatMap(feature => {
         const coordinates = feature.geometry?.coordinates;
         const properties = feature.properties ?? {};
-        if (!coordinates || coordinates.length < 2) return [];
+        if (!coordinates || coordinates.length < 2 || coordinates[0] < 33 || coordinates[0] > 42.5 || coordinates[1] < -5.5 || coordinates[1] > 5.5) return [];
         const label = placeLabel(properties);
         if (!label) return [];
         return [{ label, longitude: coordinates[0], latitude: coordinates[1] }];
@@ -110,17 +110,17 @@ export default function LocationMapPicker({
     setZoom(17);
   }
 
-  function onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
+  function onPointerDown(event: PointerEvent<HTMLDivElement>) {
     const current = toWorld(lat, lng, zoom);
     drag.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, worldX: current.x, worldY: current.y };
     event.currentTarget.setPointerCapture(event.pointerId);
   }
-  function onPointerMove(event: React.PointerEvent<HTMLDivElement>) {
+  function onPointerMove(event: PointerEvent<HTMLDivElement>) {
     if (!drag.current || drag.current.pointerId !== event.pointerId) return;
     const next = fromWorld(drag.current.worldX - (event.clientX - drag.current.x), drag.current.worldY - (event.clientY - drag.current.y), zoom);
     onChange(next.latitude, next.longitude);
   }
-  function onPointerUp(event: React.PointerEvent<HTMLDivElement>) {
+  function onPointerUp(event: PointerEvent<HTMLDivElement>) {
     if (drag.current?.pointerId === event.pointerId) drag.current = null;
   }
   function changeZoom(amount: number) {
@@ -146,6 +146,6 @@ export default function LocationMapPicker({
       <span className="location-map-attribution">© OpenStreetMap contributors</span>
     </div>
     <div className="location-map-coordinates"><span>Selected pin</span><strong>{lat.toFixed(5)}, {lng.toFixed(5)}</strong></div>
-    <p className="location-map-provider-note">Map data © OpenStreetMap contributors. Place search powered by Photon.</p>
+    <p className="location-map-provider-note">Map data © OpenStreetMap contributors. Search powered by Photon; your pin is shared only when you choose to send it.</p>
   </div>;
 }
