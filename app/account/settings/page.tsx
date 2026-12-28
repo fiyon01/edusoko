@@ -45,12 +45,11 @@ export default async function AccountSettingsPage(){
       <div className="account-settings-section-heading"><span><LockKeyhole size={18}/></span><div><h2>Security & privacy</h2><p>How your account information is protected.</p></div></div>
       <div className="account-settings-info"><ShieldCheck size={17}/><p>Your email confirmation helps protect account access. Stronger seller identity checks may be requested for additional trust privileges and higher-risk activity.</p></div>
       <div className="account-settings-info"><Mail size={17}/><p>Your private contact details and identity information are not displayed as public seller details.</p></div>
-      <Link className="account-settings-action" href="/safety">Read marketplace safety guidance <ArrowRight size={15}/></Link>
      </section>
      <section className="seller-dashboard-card account-settings-card">
-      <div className="account-settings-section-heading"><span><ShieldCheck size={18}/></span><div><h2>Account help</h2><p>Need help with a listing, giveaway or account issue?</p></div></div>
-      <Link className="account-settings-action" href="/help">Visit help centre <ArrowRight size={15}/></Link>
-      <Link className="account-settings-action" href="/safety">Marketplace safety <ArrowRight size={15}/></Link>
+      <div className="account-settings-section-heading"><span><ShieldCheck size={18}/></span><div><h2>Account safety</h2><p>Keep your sign-in and personal information secure.</p></div></div>
+      <div className="account-settings-info"><LockKeyhole size={17}/><p>EduSoko will never ask you to share your password or one-time sign-in code with another member. Be cautious of requests to pay a deposit for a free giveaway.</p></div>
+      <Link className="account-settings-action" href="/">Return to the marketplace <ArrowRight size={15}/></Link>
      </section>
     </aside>
    </div>
