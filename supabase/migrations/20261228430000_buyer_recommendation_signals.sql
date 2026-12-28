@@ -22,7 +22,7 @@ declare
  v_user uuid := auth.uid();
  v_listing public.listings%rowtype;
 begin
- if v_user is null or p_event_type not in ('view','click','message','save','purchase') then return; end if;
+ if v_user is null or p_event_type is null or p_event_type not in ('view','click','message','save','purchase') then return; end if;
  select * into v_listing from public.listings where id = p_listing_id and status = 'active';
  if not found or v_listing.seller_id = v_user then return; end if;
  if exists (select 1 from public.listing_interactions where user_id = v_user and listing_id = p_listing_id and event_type = p_event_type and created_at > now() - interval '30 minutes') then return; end if;
