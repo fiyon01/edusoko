@@ -331,3 +331,16 @@ end;
 $$;
 revoke all on function public.request_transaction_delivery(uuid,text,text,double precision,double precision) from public,anon;
 grant execute on function public.request_transaction_delivery(uuid,text,text,double precision,double precision) to authenticated;
+
+
+-- Retire the legacy manual-amount quote RPC so all new quotes use the tariff engine.
+create or replace function public.admin_quote_delivery(
+  p_delivery_request_id uuid, p_quote_kes integer, p_quote_payer text, p_quote_note text default ''
+) returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null or not public.is_app_admin() then raise exception 'Administrator access required.'; end if;
+  raise exception 'Manual quote amounts are retired. Use the calculated delivery quote workflow.';
+end;
+$$;
+revoke all on function public.admin_quote_delivery(uuid,integer,text,text) from public,anon;
+grant execute on function public.admin_quote_delivery(uuid,integer,text,text) to authenticated;
