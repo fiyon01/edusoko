@@ -139,7 +139,7 @@ The messaging module uses listing-specific private conversations:
 - Supabase Realtime streams new messages and conversation updates. Unread counts are tracked separately for buyer and seller.
 - New messages create in-app notifications. Opening the conversation marks its related message notifications as read.
 - Conversations remain accessible to their participants after a product is reserved or completed.
-- The first version supports text only. Attachments, typing indicators, presence, blocking and abuse reporting are not yet enabled. No phone numbers, email addresses or payment credentials are exposed through the chat.
+- The first version supports text only. Attachments, typing indicators and presence are not yet enabled. Members can block another participant or submit a private safety report; administrators review reports at `/admin/message-reports`. No phone numbers, email addresses or payment credentials are exposed through the chat.
 
 Apply these messaging migrations after the notification and giveaway migrations above:
 
@@ -147,5 +147,6 @@ Apply these messaging migrations after the notification and giveaway migrations 
 8. 20261227231000_messaging_safety_and_inactive_product_access.sql
 9. 20261227232000_message_inbox_performance.sql
 10. 20261227233000_sync_message_read_notifications.sql
+11. 20261227234000_messaging_blocking_and_reports.sql
 
-Messaging code is committed to GitHub, but the migrations have not been applied to the Supabase project in this development session. Test participant isolation, realtime delivery, retry/idempotency and notification read state after applying them.
+Messaging code is committed to GitHub, but the migrations have not been applied to the Supabase project in this development session. Test participant isolation, realtime delivery, retry/idempotency, notification read state, block enforcement and report moderation after applying them.
