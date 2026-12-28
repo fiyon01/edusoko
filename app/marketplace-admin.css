@@ -93,3 +93,11 @@
 @media(max-width:900px){.buyer-offer-banner-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-finance-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-hero-editor{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.buyer-offer-banner-grid{grid-template-columns:1fr}.buyer-offer-banner{min-height:112px}.buyer-offer-banner-heading{align-items:flex-start;flex-direction:column;gap:4px}.admin-content-wrap{width:min(100% - 24px,1180px);padding-top:22px}.admin-content-panel{padding:16px}.admin-content-panel-heading{flex-direction:column;gap:9px}.admin-hero-editor,.admin-offer-create{grid-template-columns:1fr}.admin-hero-preview,.admin-hero-default-preview{min-height:190px;height:190px}.admin-content-field-row{grid-template-columns:1fr}.admin-offer-row{grid-template-columns:88px minmax(0,1fr);gap:10px}.admin-offer-row>img{width:88px;height:72px}.admin-offer-controls{grid-column:1/-1;justify-content:flex-end}.admin-finance-filter{align-items:stretch}.admin-finance-filter>div{width:100%}.admin-finance-filter label{flex:1;min-width:120px}.admin-finance-filter button{flex:1}.admin-finance-metrics{grid-template-columns:1fr 1fr}.admin-finance-metrics article{padding:12px}.admin-finance-metrics article>b{font-size:18px}.admin-finance-ledger{padding:14px}.admin-finance-ledger-heading{align-items:flex-start;flex-direction:column}.admin-finance-ledger-heading button{width:100%}}
 @media(prefers-reduced-motion:reduce){.buyer-offer-banner>img,.buyer-market-hero-cta{transition:none}}
+
+.admin-v2-finance-snapshot .admin-v2-section-heading{align-items:center}
+.admin-v2-finance-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.admin-v2-finance-grid article{display:flex;flex-direction:column;gap:8px;padding:18px;border:1px solid #e2e8f0;border-radius:12px;background:white}
+.admin-v2-finance-grid article>span{display:flex;align-items:center;gap:7px;color:#64748b;font-size:11px;font-weight:750}
+.admin-v2-finance-grid article>b{color:#172b4d;font-size:24px;letter-spacing:-.035em}
+.admin-v2-finance-grid article>small{color:#728078;font-size:10px}
+@media(max-width:640px){.admin-v2-finance-grid{grid-template-columns:1fr}.admin-v2-finance-snapshot .admin-v2-section-heading{align-items:flex-start}}
