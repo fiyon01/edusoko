@@ -3541,13 +3541,13 @@ a { color: inherit; text-decoration: none; }
 @media(max-width:520px){.conversation-unlock-reminder{align-items:center;flex-wrap:nowrap;gap:8px;margin:10px 8px 8px;padding:9px 10px;border-radius:10px}.conversation-unlock-reminder-icon{flex:0 0 28px;width:28px;height:28px;border-radius:8px}.conversation-unlock-reminder-icon svg{width:14px;height:14px}.conversation-unlock-reminder>div:nth-child(2){flex:1 1 auto;min-width:0}.conversation-unlock-reminder b{font-size:10px;line-height:1.25}.conversation-unlock-reminder p{margin-top:2px;font-size:9px;line-height:1.3}.conversation-unlock-reminder>button{width:auto;min-height:32px;padding:7px 9px;border-radius:7px;font-size:9px;white-space:nowrap}}
 
 /* One in-flow unlock strip: it never floats over the composer. */
-.conversation-mobile-unlock-cta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto;margin:0;padding:9px 14px;border-top:1px solid #f0e3c9;background:#fffaf0;color:#25382e}
+.conversation-mobile-unlock-cta{display:none;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto;margin:0;padding:9px 14px;border-top:1px solid #f0e3c9;background:#fffaf0;color:#25382e}
 .conversation-mobile-unlock-cta>div{display:flex;align-items:center;gap:7px;min-width:0}
 .conversation-mobile-unlock-cta>div svg{flex:0 0 auto;color:#94611e}
 .conversation-mobile-unlock-cta b{font-size:11px;line-height:1.25}
 .conversation-mobile-unlock-cta span{font-size:9px;color:#68756d;white-space:nowrap}
 .conversation-mobile-unlock-cta button{flex:0 0 auto;border:0;border-radius:7px;background:#174b3a;color:#fff;padding:8px 13px;font-size:10px;font-weight:800;white-space:nowrap}
-.conversation-message-row{position:relative}
+.conversation-message-row{position:relative;transition:background .15s ease;border-radius:12px}.conversation-message-row.is-action-selected .conversation-bubble{outline:2px solid #76a889;outline-offset:3px;background:#e7f3e9}
 .conversation-message-actions{opacity:0;pointer-events:none}
 .conversation-message-row:focus-within .conversation-message-actions{opacity:1;pointer-events:auto}
 .conversation-message-menu{position:absolute;z-index:20;right:8px;top:calc(100% - 4px);display:flex;gap:4px;padding:5px;border:1px solid #e5ebe6;border-radius:10px;background:#fff;box-shadow:0 8px 24px rgba(18,43,29,.16)}
@@ -3561,7 +3561,7 @@ a { color: inherit; text-decoration: none; }
 .conversation-message-delete-dialog>div{display:flex;justify-content:flex-end;gap:8px}
 .conversation-message-delete-dialog button{padding:9px 12px;border:1px solid #e3eae4;border-radius:8px;background:#fff;font-size:11px;font-weight:700}
 @media(max-width:700px){
- .conversation-mobile-unlock-cta{padding:8px 11px;gap:8px}
+ .conversation-mobile-unlock-cta{display:flex;padding:8px 11px;gap:8px}
  .conversation-mobile-unlock-cta b{font-size:10px}
  .conversation-mobile-unlock-cta button{min-height:34px;padding:7px 11px}
  .messages-split-chat .conversation-messages{padding-bottom:24px!important}
