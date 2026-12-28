@@ -64,7 +64,8 @@ begin
   select case when buyer_id = actor then seller_id else buyer_id end
     into target
   from public.conversations
-  where id = p_conversation_id and actor in (buyer_id, seller_id);
+  where id = p_conversation_id and actor in (buyer_id, seller_id)
+  for update;
   if target is null then raise exception 'Conversation not found.'; end if;
   insert into public.user_blocks(blocker_id, blocked_user_id)
   values (actor, target)
