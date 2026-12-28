@@ -1,11 +1,12 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowLeft, MapPin, ShieldCheck, Store } from "lucide-react";
 import PublicSellerCatalogue from "@/components/public-seller-catalogue";
 import { createClient } from "@/lib/supabase/server";
 import MemberBadges, { type MemberBadge } from "@/components/member-badges";
 
-export async function generateMetadata({params}:{params:Promise<{slug:string}>}){
+export async function generateMetadata({params}:{params:Promise<{slug:string}>}): Promise<Metadata> {
  const {slug}=await params;const supabase=await createClient();if(!supabase)return {title:"Seller | EduSoko"};
  const {data:seller}=await supabase.from("seller_profiles").select("display_name,store_name,store_enabled,store_description").eq("public_slug",slug).eq("status","approved").maybeSingle();
  const name=seller?.store_enabled&&seller.store_name?seller.store_name:seller?.display_name;
