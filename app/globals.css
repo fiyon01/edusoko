@@ -3584,3 +3584,9 @@ a { color: inherit; text-decoration: none; }
  .conversation-message-row.is-action-selected .conversation-bubble{outline:2px solid #76a889;outline-offset:2px}
  .conversation-message-menu{position:fixed;left:50%;right:auto;top:auto;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90}
 }
+
+.conversation-edit-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px;color:#31483a}
+.conversation-edit-heading b{font-size:11px;font-weight:800}
+.conversation-edit-heading span{color:#8a968d;font-size:9px;font-variant-numeric:tabular-nums}
+.conversation-edit-box textarea:focus{outline:2px solid rgba(23,107,72,.16);border-color:#83aa8d}
+@media(max-width:700px){.conversation-edit-box{width:min(100%,calc(100vw - 52px));padding:10px}.conversation-edit-box textarea{min-height:84px;font-size:14px}}
