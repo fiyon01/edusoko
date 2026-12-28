@@ -59,7 +59,7 @@ export default function MarketplaceSearch({ className = "hero-search", placehold
         .from("listings")
         .select("id,title,category,listing_type,price_kes,image_urls,item_location,brand,item_variant")
         .eq("status", "active")
-        .or("title.ilike.%" + pattern + "%,description.ilike.%" + pattern + "%,brand.ilike.%" + pattern + "%,item_variant.ilike.%" + pattern + "%")
+        .or("title.ilike.%" + pattern + "%,description.ilike.%" + pattern + "%,subject.ilike.%" + pattern + "%,brand.ilike.%" + pattern + "%,item_variant.ilike.%" + pattern + "%")
         .order("created_at", { ascending: false })
         .limit(6);
       if (cancelled) return;
@@ -107,6 +107,7 @@ export default function MarketplaceSearch({ className = "hero-search", placehold
         aria-autocomplete="list"
         aria-expanded={showPanel}
         aria-controls="marketplace-search-suggestions"
+        aria-activedescendant={activeIndex >= 0 ? "marketplace-search-option-" + activeIndex : undefined}
         autoComplete="off"
       />
       <button type="submit">{buttonLabel} <ArrowRight size={16} /></button>
@@ -120,6 +121,7 @@ export default function MarketplaceSearch({ className = "hero-search", placehold
                   key={item.id}
                   href={"/listings/" + item.id}
                   role="option"
+                  id={"marketplace-search-option-" + index}
                   aria-selected={activeIndex === index}
                   className={"marketplace-search-suggestion" + (activeIndex === index ? " is-active" : "")}
                   onMouseEnter={() => setActiveIndex(index)}
