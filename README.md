@@ -197,4 +197,4 @@ The migration is committed to GitHub but must still be applied to the Supabase p
 
 Apply `20261227239000_seller_public_pages_and_business_stores.sql` after the existing seller-profile and listing migrations. It adds a unique shareable public slug to every seller profile and optional storefront fields for bookshops, school suppliers and registered businesses. Individual sellers receive a public product page automatically; eligible business sellers can enable a branded store from Seller profile settings. Public pages expose only approved seller display information and active listings, never private contact details or identity data.
 
-The migration is committed but must still be applied to Supabase before the public seller page and store links can work. Seller URLs use `/seller/<public-slug>`.
+The migration is committed but must still be applied to Supabase before the public seller page and store links can work. Individual seller URLs use `/seller/<public-slug>`; business storefronts use `/store/<public-slug>`.
