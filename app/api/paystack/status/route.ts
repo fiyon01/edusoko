@@ -53,12 +53,12 @@ export async function GET(request: Request) {
         });
       } else if (Date.now() - new Date(attempt.created_at).getTime() > 180000 &&
           result.data?.status && result.data.status !== "success") {
-        await admin.from("platform_payment_attempts").update({ status: "failed", provider_message: String(result.data.gateway_response || result.data.message || "Payment not completed."), updated_at: new Date().toISOString() }).eq("id", attempt.id);
+        await admin.from("platform_payment_attempts").update({ status: "failed", provider_message: String(result.data.gateway_response || result.data.message || "Payment not completed."), updated_at: new Date().toISOString() }).eq("id", attempt.id).in("status", ["pending", "initiated"]);
         if (purpose === "connection_fee" && attempt.connection_fee_payment_id) {
-          await admin.from("connection_fee_payments").update({ status: "failed", result_description: "Paystack payment was not completed." }).eq("id", attempt.connection_fee_payment_id);
+          await admin.from("connection_fee_payments").update({ status: "failed", result_description: "Paystack payment was not completed." }).eq("id", attempt.connection_fee_payment_id).in("status", ["pending", "initiated"]);
         }
         if (purpose === "delivery_fee" && attempt.delivery_request_id) {
-          await admin.from("delivery_requests").update({ delivery_payment_status: "failed" }).eq("id", attempt.delivery_request_id);
+          await admin.from("delivery_requests").update({ delivery_payment_status: "failed" }).eq("id", attempt.delivery_request_id).eq("delivery_payment_status", "pending");
         }
       } else {
         await admin.from("platform_payment_attempts").update({ updated_at: new Date().toISOString() }).eq("id", attempt.id);
