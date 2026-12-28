@@ -14,7 +14,7 @@ export default async function SaleTransactionPage({params}:{params:Promise<{id:s
  if(!t||![t.buyer_id,t.seller_id].includes(user.id))notFound();
  const [{data:otherProfile},{data:delivery},{data:feeRows},{data:sharedPins}]=await Promise.all([
   supabase.from("profiles").select("full_name").eq("id",t.buyer_id===user.id?t.seller_id:t.buyer_id).maybeSingle(),
-  supabase.from("delivery_requests").select("id,status,quote_kes,quote_payer,quote_note,buyer_quote_accepted_at,seller_quote_accepted_at,delivery_payment_status,delivery_payment_reference").eq("transaction_id",id).maybeSingle(),
+  supabase.from("delivery_requests").select("id,status,quote_kes,quote_payer,quote_note,buyer_quote_accepted_at,seller_quote_accepted_at,seller_package_ready_at,seller_package_ready_note,delivery_payment_status,delivery_payment_reference").eq("transaction_id",id).maybeSingle(),
   supabase.rpc("connection_fee_status",{p_conversation_id:t.conversation_id}),
   supabase.from("conversation_location_pins").select("id,label,landmark,latitude,longitude,created_by,created_at").eq("conversation_id",t.conversation_id).order("created_at",{ascending:false}).limit(20)
  ]);
