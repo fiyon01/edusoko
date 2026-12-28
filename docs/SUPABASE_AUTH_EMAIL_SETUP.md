@@ -7,11 +7,11 @@ This checklist separates email delivery from confirmation-link routing. A correc
 In Supabase Dashboard → Authentication → URL Configuration:
 
 - Set Site URL to the deployed EduSoko origin (no trailing slash).
-- Add the deployed callback URL: `https://your-production-domain/auth/callback`.
+- Add the deployed callback URL: `https://edusoko.vercel.app/auth/callback`.
 - Add `http://localhost:3000/auth/callback` only for local development.
 - Do not use localhost as the production Site URL.
 
-Set `NEXT_PUBLIC_SITE_URL` in the deployment environment to the exact public origin. The signup page uses it for confirmation redirects and falls back to the browser origin when unset. Redeploy after changing environment variables.
+Set `NEXT_PUBLIC_SITE_URL=https://edusoko.vercel.app` in the Vercel Production environment (and Preview only if you want preview deployments to send confirmation links to their own origin). The signup page pins the production callback to `https://edusoko.vercel.app` and uses the browser origin for local/preview development. Redeploy after changing environment variables. Redeploy after changing environment variables.
 
 ## 2. Configure actual email delivery
 
