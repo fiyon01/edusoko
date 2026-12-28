@@ -51,6 +51,9 @@ create table if not exists public.platform_payment_attempts (
 );
 create index if not exists platform_payment_attempt_lookup_idx
   on public.platform_payment_attempts(payer_id,purpose,status,created_at desc);
+create unique index if not exists platform_payment_one_open_delivery_attempt_uidx
+  on public.platform_payment_attempts(delivery_request_id)
+  where purpose='delivery_fee' and status in ('pending','initiated');
 alter table public.platform_payment_attempts enable row level security;
 revoke all on public.platform_payment_attempts from anon,authenticated;
 
