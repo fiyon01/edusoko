@@ -80,7 +80,7 @@ export default async function AccountPage(){
       <Link href="/sell/onboarding" className="seller-profile-edit-link">Complete your profile <ArrowRight size={14}/></Link>{!checks.every(Boolean)&&<p className="seller-profile-next-step"><CircleAlert size={13}/> Next: {nextStep}</p>}
      </section></aside>
     </div>
-   <div className="seller-overview-footer-note"><ShieldCheck size={16}/><span>EduSoko never receives or holds buyer money. Sales value counts only when the seller confirms receipt; a sale completes only after both people confirm handover. Giveaways remain free.</span></div>
+   {isSeller&&<div className="seller-overview-footer-note"><ShieldCheck size={16}/><span>EduSoko never receives or holds buyer money. Sales value counts only when the seller confirms receipt; a sale completes only after both people confirm handover. Giveaways remain free.</span></div>}
    </>}
   </div>
  </main>;
