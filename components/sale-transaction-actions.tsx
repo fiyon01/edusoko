@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, Check, CheckCircle2, Clock3, LoaderCircle, ShieldAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-type Transaction={id:string;amount_kes:number;status:string;payment_status:string;handover_status:string;buyer_payment_reported_at:string|null;seller_payment_confirmed_at:string|null;buyer_handover_confirmed_at:string|null;seller_handover_confirmed_at:string|null;created_at:string};
+type Transaction={id:string;buyer_id:string;seller_id:string;amount_kes:number;dispute_reason:string|null;dispute_details:string;status:string;payment_status:string;handover_status:string;buyer_payment_reported_at:string|null;seller_payment_confirmed_at:string|null;buyer_handover_confirmed_at:string|null;seller_handover_confirmed_at:string|null;created_at:string};
 export default function SaleTransactionActions({transaction,userId}:{transaction:Transaction;userId:string}){
  const router=useRouter();
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[issueOpen,setIssueOpen]=useState(false),[reason,setReason]=useState("payment_not_received"),[details,setDetails]=useState("");
