@@ -3659,3 +3659,38 @@ a { color: inherit; text-decoration: none; }
   .seller-messages-main .messages-inbox-row-link{width:100%;min-width:0}
   .seller-messages-main .messages-inbox-copy p{overflow-wrap:anywhere}
 }
+
+/* Mobile inbox cards should use the viewport, not a narrow inner content column. */
+@media(max-width:760px){
+  .seller-dashboard-main.seller-messages-main{
+    width:100%;
+    max-width:none;
+    padding-left:10px;
+    padding-right:10px;
+  }
+  .seller-messages-main .messages-inbox-list{
+    position:relative;
+    left:50%;
+    width:calc(100vw - 20px);
+    max-width:none;
+    margin-left:0;
+    transform:translateX(-50%);
+  }
+  .seller-messages-main .messages-inbox-row{
+    display:flex;
+    box-sizing:border-box;
+    width:100%;
+    max-width:none;
+    min-width:0;
+    padding:14px 13px;
+  }
+  .seller-messages-main .messages-inbox-row-link{
+    flex:1 1 auto;
+    width:100%;
+    min-width:0;
+  }
+}
+@media(max-width:390px){
+  .seller-dashboard-main.seller-messages-main{padding-left:10px;padding-right:10px}
+  .seller-messages-main .messages-inbox-list{width:calc(100vw - 20px)}
+}
