@@ -176,3 +176,12 @@ Apply `20261227235000_direct_sale_payment_and_handover.sql` after the messaging 
 ## Category-specific product details
 
 Product fields now adapt to the selected category. Curriculum, grade/form and subject are shown only for textbooks and revision materials. Calculators are a separate top-level category with optional types (scientific, basic, graphing or financial). Maths & science covers geometry sets, laboratory equipment and science kits; other categories have relevant optional item types. Brand/model remains optional. Apply migration `20261227236000_category_specific_listing_fields.sql` after the existing marketplace migrations before publishing listings with item types.
+
+
+## Two-party exchange handover
+
+For exchange listings, the seller starts an exchange handover from the private conversation after both members agree what is being swapped. The listing is reserved for that conversation. The two participants independently confirm only after the physical exchange happens; the listing closes only after both confirmations. Either party may cancel before either person confirms. If something goes wrong, either participant can raise an issue, which pauses further confirmations and notifies administrators. No payment is collected or verified for an exchange.
+
+The transaction history includes exchange handovers. A seller cannot mark an exchange complete alone, and a reserved exchange cannot be reopened while an active handover exists.
+
+Apply `20261227237000_two_party_exchange_handover.sql` after the category-specific listing migration. All migrations are committed, but they still need to be applied and tested in the Supabase project.
