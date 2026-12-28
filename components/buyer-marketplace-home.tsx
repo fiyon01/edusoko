@@ -85,6 +85,7 @@ export default function BuyerMarketplaceHome({ products, recommendations, person
             <span><Package size={14} /> Buy from local sellers</span><i />
             <span><ArrowRight size={13} /> Buy, swap or find free items</span>
           </div>
+          <Link href={heroSettings?.hero_cta_url||"/search"} className="buyer-market-hero-cta">{heroSettings?.hero_cta_label||"Explore listings"} <ArrowRight size={14}/></Link>
         </div>
         <div className={"buyer-market-hero-poster"+(heroSettings?.hero_image_url?" has-managed-hero":"")} aria-label="EduSoko marketplace hero">
           {heroSettings?.hero_image_url ? <img className="buyer-market-managed-hero-image" src={heroSettings.hero_image_url} alt="EduSoko marketplace promotion"/> : heroProducts.length ? heroProducts.map((item, index) => (
@@ -97,8 +98,6 @@ export default function BuyerMarketplaceHome({ products, recommendations, person
           )}
           <span className="buyer-market-poster-caption">{heroSettings?.hero_image_url?"EDUSOKO MARKETPLACE":"REAL FINDS ON EDUSOKO"}</span>
         </div>
-        </div>
-        <Link href={heroSettings?.hero_cta_url||"/search"} className="buyer-market-hero-cta">{heroSettings?.hero_cta_label||"Explore listings"} <ArrowRight size={14}/></Link>
       </section>
 
       <nav className="buyer-market-category-strip" aria-label="Shop by category">
