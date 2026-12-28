@@ -2527,3 +2527,22 @@ a { color: inherit; text-decoration: none; }
 .buyer-market-card-image{position:relative}
 .listing-detail-save{display:flex;justify-content:flex-end;margin:0 0 10px}
 @media(max-width:600px){.save-listing-button:not(.is-compact){min-height:36px}.save-listing-button.is-compact{top:7px;right:7px}}
+
+.saved-items-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:8px 0 24px}
+.saved-items-heading h1{margin:5px 0;font-size:clamp(25px,3vw,34px);color:#172b4d}
+.saved-items-heading p{margin:0;color:#64748b;font-size:13px}
+.saved-items-heading>a{display:inline-flex;align-items:center;gap:7px;color:#176b48;font-size:12px;font-weight:750;text-decoration:none}
+.saved-items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:15px}
+.saved-item-card{overflow:hidden;border:1px solid #e2e8f0;border-radius:13px;background:#fff}
+.saved-item-image{display:grid;place-items:center;aspect-ratio:1.35;background:#f1f5f1;color:#829486}
+.saved-item-image img{width:100%;height:100%;object-fit:cover}
+.saved-item-card>div{display:flex;flex-direction:column;gap:7px;padding:12px}
+.saved-item-card small,.saved-item-card>div>span{color:#64748b;font-size:10px}
+.saved-item-card>div>a{color:#172b4d;text-decoration:none;font-size:13px}
+.saved-item-card strong{color:#176b48;font-size:14px}
+.saved-items-empty{display:grid;justify-items:center;gap:9px;padding:55px 18px;border:1px dashed #cbd5d1;border-radius:16px;background:#fff;text-align:center}
+.saved-items-empty>span{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#edf5ef;color:#176b48}
+.saved-items-empty h2{margin:4px 0 0;color:#172b4d;font-size:19px}
+.saved-items-empty p{margin:0;color:#64748b;font-size:13px}
+.saved-items-empty>a{margin-top:8px;padding:10px 15px;border-radius:9px;background:#176b48;color:#fff;text-decoration:none;font-size:12px;font-weight:750}
+@media(max-width:600px){.saved-items-heading{align-items:flex-start;flex-direction:column}.saved-items-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}
