@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { SlidersHorizontal, ArrowLeft, ArrowRight, Package, MapPin } from 'lucide-react';
 import BrandLogo from '@/components/brand-logo';
 import MarketplaceSearch from '@/components/marketplace-search';
@@ -16,7 +17,7 @@ const types = [['all','All listing types'],['sale','For sale'],['exchange','Exch
 const label = (value:string) => value.replaceAll('_',' ').replace(/\b\w/g, c => c.toUpperCase());
 const cleanTerm = (value:string) => value.replace(/[,%()*\\]/g,' ').replace(/[\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0,80);
 
-export async function generateMetadata({ searchParams }: { searchParams: Promise<SearchParams> }) {
+export async function generateMetadata({ searchParams }: { searchParams: Promise<SearchParams> }): Promise<Metadata> {
   const params = await searchParams;
   const hasFilters = Boolean(params.q || params.category || params.type || params.sort || params.page);
   const title = params.q ? "Search results for " + params.q.slice(0, 60) : "Browse school essentials";
