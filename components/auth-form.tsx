@@ -75,11 +75,12 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           return;
         }
         if (data.session) {
-          router.replace(accountType === "seller" ? "/sell/onboarding" : "/account");
+          router.replace((accountType === "seller" ? "/sell/onboarding" : "/account")+"?toast=account-created");
           router.refresh();
         } else {
           setConfirmationPending(true);
           setNotice("Your account request was accepted. Check your inbox and spam folder for a confirmation link from EduSoko. If nothing arrives, use Resend confirmation email. You can sign in after confirming your address.");
+          window.dispatchEvent(new CustomEvent("edusoko:toast",{detail:{type:"success",message:"Account created. Check your email to confirm your address."}}));
         }
       } else {
         const { data: signInData, error: authError } = await supabase.auth.signInWithPassword({
@@ -97,7 +98,8 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           profile?.account_type === "seller" && seller?.status !== "approved"
             ? "/sell/onboarding"
             : "/account";
-        router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : defaultDestination);
+        const destination=next && next.startsWith("/") && !next.startsWith("//") ? next : defaultDestination;
+        router.replace(destination+(destination.includes("?")?"&":"?")+"toast=welcome-back");
         router.refresh();
       }
     } catch (cause) {

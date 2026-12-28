@@ -3240,3 +3240,27 @@ a { color: inherit; text-decoration: none; }
  .messages-split-chat .conversation-composer{position:sticky;bottom:0;flex:0 0 auto;padding:9px 10px max(10px,env(safe-area-inset-bottom));box-shadow:0 -5px 18px rgba(20,43,30,.06);}
  .conversation-compose-box textarea{min-height:36px;max-height:96px;resize:none;}
 }
+
+
+/* Intentional, accessible conversation deletion confirmation dialog. */
+.conversation-confirm-backdrop{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:rgba(15,27,23,.48);backdrop-filter:blur(5px);animation:confirm-fade-in .16s ease-out;}
+.conversation-confirm-modal{position:relative;width:min(440px,100%);padding:30px;border:1px solid rgba(226,234,227,.95);border-radius:22px;background:#fff;box-shadow:0 28px 90px rgba(10,25,17,.25);animation:confirm-rise-in .2s ease-out;}
+.conversation-confirm-close{position:absolute;top:15px;right:15px;display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;background:#f4f6f4;color:#64716a;cursor:pointer;}
+.conversation-confirm-icon{display:grid;place-items:center;width:52px;height:52px;margin-bottom:17px;border:1px solid #f4d9d4;border-radius:16px;background:#fff3f0;color:#b54736;}
+.conversation-confirm-eyebrow{color:#8a968e;font-size:9px;font-weight:850;letter-spacing:.15em;}
+.conversation-confirm-modal h2{margin:8px 0 9px;color:#172b4d;font-size:22px;line-height:1.2;letter-spacing:-.04em;}
+.conversation-confirm-modal>p{margin:0;color:#64716a;font-size:13px;line-height:1.65;}
+.conversation-confirm-note{display:flex;align-items:flex-start;gap:9px;margin-top:19px;padding:11px 12px;border:1px solid #e1ebe3;border-radius:11px;background:#f6faf6;color:#42634e;font-size:11px;line-height:1.45;}
+.conversation-confirm-note svg{flex:0 0 16px;margin-top:1px;}
+.conversation-confirm-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:23px;}
+.conversation-confirm-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 14px;border-radius:10px;font-size:12px;font-weight:750;cursor:pointer;}
+.conversation-confirm-cancel{border:1px solid #e1e7e2;background:#fff;color:#536158;}
+.conversation-confirm-delete{border:1px solid #b42318;background:#b42318;color:#fff;}
+.conversation-confirm-actions button:disabled,.conversation-confirm-close:disabled{opacity:.6;cursor:wait;}
+@keyframes confirm-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes confirm-rise-in{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:520px){.conversation-confirm-backdrop{align-items:end;padding:12px}.conversation-confirm-modal{padding:25px 21px max(22px,env(safe-area-inset-bottom));border-radius:20px 20px 16px 16px}.conversation-confirm-modal h2{font-size:20px}.conversation-confirm-actions{display:grid;grid-template-columns:1fr 1fr}.conversation-confirm-actions button{padding:0 8px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.conversation-confirm-backdrop,.conversation-confirm-modal{animation:none}}
+
+.edusoko-global-toast{position:fixed;top:max(18px,env(safe-area-inset-top));right:20px;z-index:11000;display:flex;align-items:center;gap:11px;width:min(390px,calc(100vw - 28px));padding:14px 14px;border:1px solid #dce9df;border-radius:13px;background:#fff;color:#244d35;box-shadow:0 14px 40px rgba(23,43,77,.16);font-size:12px;font-weight:650;line-height:1.45;animation:toast-enter .2s ease-out;}
+.edusoko-global-toast>svg{flex:0 0 19px;color:#17834b}.edusoko-global-toast span{flex:1;min-width:0}.edusoko-global-toast button{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:50%;background:#f3f6f3;color:#64716a;cursor:pointer}.edusoko-global-toast.is-error{border-color:#f0d5d2;color:#9f2f27}.edusoko-global-toast.is-error>svg{color:#b42318}@keyframes toast-enter{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}@media(max-width:520px){.edusoko-global-toast{top:max(10px,env(safe-area-inset-top));right:10px;width:calc(100vw - 20px)}}@media(prefers-reduced-motion:reduce){.edusoko-global-toast{animation:none}}

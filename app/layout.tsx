@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import PwaRegister from "@/components/pwa-register";
+import GlobalToast from "@/components/global-toast";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -38,6 +39,7 @@ export default function RootLayout({
     <html lang="en-KE">
       <body>
         <PwaRegister />
+        <GlobalToast />
         {children}
       </body>
     </html>
