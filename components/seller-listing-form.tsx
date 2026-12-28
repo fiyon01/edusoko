@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import BrandLogo from "@/components/brand-logo";
 
 type ListingType="sale"|"exchange"|"giveaway";
-const categories=[["textbooks","Textbooks & revision"],["uniforms","Uniforms & shoes"],["bags","Bags & accessories"],["maths_science","Maths & science"],["calculators","Calculators"],["stationery","Stationery"],["technology","Learning technology"],["school_equipment","School equipment"],["other","Other school essentials"]] as const;
+const categories=[["textbooks","Textbooks & revision"],["uniforms","Uniforms & shoes"],["bags","Bags & accessories"],["maths_science","Maths & science"],["calculators","Calculators"],["stationery","Stationery"],["technology","Learning technology"],["school_equipment","School equipment"],["school_storage","Metallic boxes & storage"],["other","Other school essentials"]] as const;
 const conditions=[["new","New"],["like_new","Like new"],["good","Good"],["fair","Fair"]] as const;
 const categoryVariants:Record<string,[string,string][]>={
  maths_science:[["geometry_set","Geometry set"],["lab_equipment","Laboratory equipment"],["science_kit","Science kit"],["other","Other maths & science"]],
@@ -17,6 +17,7 @@ const categoryVariants:Record<string,[string,string][]>={
  stationery:[["writing","Pens & writing"],["books_paper","Exercise books & paper"],["art_craft","Art & craft supplies"],["other","Other stationery"]],
  technology:[["laptop","Laptop"],["tablet","Tablet"],["printer","Printer"],["accessory","Device accessory"],["other","Other learning technology"]],
  school_equipment:[["desk_furniture","Desk & furniture"],["sports_equipment","Sports equipment"],["teaching_aid","Teaching aid"],["other","Other school equipment"]],
+ school_storage:[["metal_box","Metallic school box"],["school_trunk","School trunk"],["locker","Locker"],["storage_box","Storage box"],["shelf","Storage shelf"],["other","Other storage item"]],
 };
 type Photo={file:File;preview:string};
 function createUploadId(){const bytes=new Uint8Array(16);if(globalThis.crypto?.getRandomValues){globalThis.crypto.getRandomValues(bytes);}else{for(let i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);}bytes[6]=(bytes[6]&0x0f)|0x40;bytes[8]=(bytes[8]&0x3f)|0x80;const hex=Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;}

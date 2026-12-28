@@ -10,7 +10,7 @@ type SearchParams = { q?: string; category?: string; type?: string; sort?: strin
 const categories = [
   ['all','All categories'],['textbooks','Textbooks & revision'],['calculators','Calculators'],['uniforms','Uniforms & shoes'],
   ['bags','Bags & accessories'],['maths_science','Maths & science'],['stationery','Stationery'],
-  ['technology','Learning technology'],['school_equipment','School equipment'],['other','Other'],
+  ['technology','Learning technology'],['school_equipment','School equipment'],['school_storage','Metallic boxes & storage'],['other','Other'],
 ] as const;
 const types = [['all','All listing types'],['sale','For sale'],['exchange','Exchange'],['giveaway','Giveaways']] as const;
 const label = (value:string) => value.replaceAll('_',' ').replace(/\b\w/g, c => c.toUpperCase());
