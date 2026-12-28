@@ -101,8 +101,14 @@ export async function POST(request: Request) {
       payer_id: user.id, amount_kes: amountKes, phone_number: phone, reference, status: "pending"
     }).select("id").single();
     if (attemptError || !attempt) {
+      if (deliveryRequestId) {
+        const { data: activeAttempt } = await admin.from("platform_payment_attempts")
+          .select("reference,status").eq("delivery_request_id", deliveryRequestId)
+          .in("status", ["pending", "initiated"]).maybeSingle();
+        if (activeAttempt) return NextResponse.json({ waiting: true, message: "A delivery payment prompt is already active. Complete it on your phone." });
+        await admin.from("delivery_requests").update({ delivery_payment_status: "failed" }).eq("id", deliveryRequestId).eq("delivery_payment_status", "pending");
+      }
       if (feePaymentId) await admin.from("connection_fee_payments").update({ status: "failed" }).eq("id", feePaymentId);
-      if (deliveryRequestId) await admin.from("delivery_requests").update({ delivery_payment_status: "failed" }).eq("id", deliveryRequestId);
       return json("Could not prepare your M-Pesa payment. Please try again.", 500);
     }
     attemptId = attempt.id;
