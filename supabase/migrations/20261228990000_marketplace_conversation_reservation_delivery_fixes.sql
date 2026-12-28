@@ -215,3 +215,37 @@ end;
 $$;
 revoke all on function public.delete_all_conversations() from public,anon;
 grant execute on function public.delete_all_conversations() to authenticated;
+
+
+-- Admin quotes are always buyer-paid; only the buyer is asked to decide.
+create or replace function public.admin_quote_delivery(
+ p_delivery_request_id uuid,p_quote_kes integer,p_quote_payer text,p_quote_note text default ''
+)
+returns void language plpgsql security definer set search_path='' as $$
+declare d public.delivery_requests%rowtype; t public.marketplace_transactions%rowtype;
+begin
+ if auth.uid() is null or not public.is_app_admin() then raise exception 'Administrator access required.'; end if;
+ if p_quote_kes is null or p_quote_kes<1 or p_quote_kes>100000 then raise exception 'Enter a valid delivery quote.'; end if;
+ if p_quote_payer<>'buyer' then raise exception 'The buyer is responsible for paying the delivery fee.'; end if;
+ if char_length(coalesce(p_quote_note,''))>500 then raise exception 'Quote note must be 500 characters or fewer.'; end if;
+ select * into d from public.delivery_requests where id=p_delivery_request_id for update;
+ if not found or d.status not in('awaiting_quote','quote_offered') then raise exception 'This delivery is not ready for a quote.'; end if;
+ if not exists(select 1 from public.delivery_locations where delivery_request_id=d.id and location_type='pickup')
+ or not exists(select 1 from public.delivery_locations where delivery_request_id=d.id and location_type='dropoff') then
+  raise exception 'Both pickup and delivery locations are required before quoting.';
+ end if;
+ update public.delivery_requests set status='quote_offered',quote_kes=p_quote_kes,quote_payer='buyer',
+  quote_note=trim(coalesce(p_quote_note,'')),quoted_by=auth.uid(),quoted_at=now(),
+  buyer_quote_accepted_at=null,seller_quote_accepted_at=null,delivery_payment_status='unpaid',
+  delivery_payment_reference=null,delivery_payment_paid_at=null where id=d.id;
+ select * into t from public.marketplace_transactions where id=d.transaction_id;
+ perform public.create_notification(d.buyer_id,'system','Delivery quote ready',
+  'EduSoko quoted KSh '||p_quote_kes::text||'. You can accept or decline; you alone pay the delivery fee.',
+  '/account/transactions/'||t.id::text,'delivery_request',d.id,auth.uid());
+ perform public.create_notification(d.seller_id,'system','Delivery quote ready',
+  'EduSoko sent the delivery quote to the buyer. The buyer decides whether to accept and pays the delivery fee.',
+  '/account/transactions/'||t.id::text,'delivery_request',d.id,auth.uid());
+end;
+$$;
+revoke all on function public.admin_quote_delivery(uuid,integer,text,text) from public,anon;
+grant execute on function public.admin_quote_delivery(uuid,integer,text,text) to authenticated;
