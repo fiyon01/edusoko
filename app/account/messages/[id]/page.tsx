@@ -17,7 +17,7 @@ export default async function ConversationPage({params}:{params:Promise<{id:stri
   supabase.from("profiles").select("full_name").eq("id",otherId).maybeSingle(),
   supabase.from("messages").select("id,conversation_id,sender_id,client_message_id,body,created_at").eq("conversation_id",id).order("created_at",{ascending:false}).limit(200),
   supabase.from("user_blocks").select("id").eq("blocker_id",user.id).eq("blocked_user_id",otherId).maybeSingle(),
-  supabase.from("marketplace_transactions").select("id").eq("conversation_id",id).maybeSingle()
+  supabase.from("marketplace_transactions").select("id").eq("conversation_id",id).order("created_at",{ascending:false}).limit(1).maybeSingle()
  ]);
  return <main className="seller-dashboard"><SellerWorkspaceNav userId={user.id} active="messages"/><div className="seller-dashboard-main conversation-page-main">{listing?.listing_type==="sale"&&listing.status==="reserved"&&(conversation.seller_id===user.id||transaction)&&<div className="conversation-transaction-entry">{transaction?<Link href={"/account/transactions/"+transaction.id}><ReceiptText size={16}/> Open sale payment & handover <span>Track payment and both handover confirmations</span></Link>:<><b>Buyer and seller have agreed to proceed?</b><small>Start a formal payment and handover record for this reserved item.</small><StartSaleTransactionButton conversationId={id} transactionId={null}/></>}</div>}<ConversationThread conversationId={id} userId={user.id} otherName={profile?.full_name||"EduSoko member"} productTitle={listing?.title||"Product no longer available"} productHref={"/listings/"+conversation.listing_id} initialMessages={(messages||[]).reverse()} initiallyBlocked={Boolean(block)} otherUserId={otherId}/></div></main>;
 }
