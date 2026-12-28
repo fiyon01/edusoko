@@ -3,6 +3,10 @@ alter table public.marketplace_transactions alter column conversation_id drop no
 alter table public.marketplace_transactions drop constraint if exists marketplace_transactions_conversation_id_fkey;
 alter table public.marketplace_transactions add constraint marketplace_transactions_conversation_id_fkey
  foreign key(conversation_id) references public.conversations(id) on delete set null;
+alter table public.exchange_handoffs alter column conversation_id drop not null;
+alter table public.exchange_handoffs drop constraint if exists exchange_handoffs_conversation_id_fkey;
+alter table public.exchange_handoffs add constraint exchange_handoffs_conversation_id_fkey
+ foreign key(conversation_id) references public.conversations(id) on delete set null;
 alter table public.connection_fee_payments alter column conversation_id drop not null;
 alter table public.connection_fee_payments drop constraint if exists connection_fee_payments_conversation_id_fkey;
 alter table public.connection_fee_payments add constraint connection_fee_payments_conversation_id_fkey
