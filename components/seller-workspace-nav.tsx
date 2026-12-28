@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Gift, LayoutDashboard, ListChecks, Menu, MessageCircle,
+  Gift, LayoutDashboard, ListChecks, Menu, MessageCircle, ReceiptText,
   PackagePlus, Settings2, Store, UserRound, X
 } from "lucide-react";
 import NotificationCenter from "@/components/notification-center";
@@ -12,7 +12,7 @@ import SignOutButton from "@/components/sign-out-button";
 import BrandLogo from "@/components/brand-logo";
 import { createClient } from "@/lib/supabase/client";
 
-type Props={userId:string;isSeller?:boolean;active:"overview"|"products"|"giveaways"|"messages"|"notifications";};
+type Props={userId:string;isSeller?:boolean;active:"overview"|"products"|"giveaways"|"messages"|"notifications"|"transactions";};
 export default function SellerWorkspaceNav({userId,isSeller=true,active}:Props){
  const pathname=usePathname();
  const [moreOpen,setMoreOpen]=useState(false);
@@ -25,6 +25,7 @@ export default function SellerWorkspaceNav({userId,isSeller=true,active}:Props){
   {key:"messages",label:"Messages",href:"/account/messages",icon:MessageCircle},
  ];
  const moreLinks=[
+  {label:"Transactions",href:"/account/transactions",icon:ReceiptText},
   {label:"My giveaway requests",href:"/account/giveaways",icon:Gift},
   {label:"Seller profile",href:"/sell/onboarding",icon:Store},
   {label:"Settings",href:"/account/settings",icon:Settings2},
