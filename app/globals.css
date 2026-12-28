@@ -3325,3 +3325,12 @@ a { color: inherit; text-decoration: none; }
 @media(max-width:980px){.listing-detail-layout{grid-template-columns:minmax(0,1fr) 310px;gap:15px}.listing-detail-gallery{grid-template-rows:160px 160px}.listing-detail-gallery-main img{min-height:330px}.listing-detail-specs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.listing-detail-topbar{height:60px;grid-template-columns:1fr auto;padding:0 14px}.listing-detail-topbar>a:nth-child(2){display:none}.listing-detail-header-actions{gap:8px}.listing-detail-top-save{font-size:11px}.listing-detail-wrap{width:calc(100% - 24px);padding:14px 0 42px}.listing-detail-breadcrumb{margin-bottom:12px}.listing-detail-layout{grid-template-columns:1fr;gap:13px}.listing-detail-gallery{grid-template-columns:1fr 1fr;grid-template-rows:230px 105px;gap:7px;margin-bottom:12px;border-radius:13px}.listing-detail-gallery-main{grid-column:1/-1;grid-row:auto}.listing-detail-gallery-main img{min-height:230px}.listing-detail-gallery-thumb{border-radius:9px}.listing-detail-gallery-thumb:nth-of-type(n+4){display:none}.listing-detail-no-image{min-height:220px}.listing-detail-main{padding:18px}.listing-detail-main h1{font-size:25px}.listing-detail-price-row>strong{font-size:24px}.listing-detail-specs{gap:7px;margin:16px 0 21px}.listing-detail-specs>span{padding:9px}.listing-detail-right{position:static;grid-row:2}.listing-seller-card{padding:18px}.listing-detail-help{padding:12px}}
 @media(max-width:390px){.listing-detail-gallery{grid-template-rows:200px 85px}.listing-detail-gallery-main img{min-height:200px}.listing-detail-specs{grid-template-columns:repeat(2,minmax(0,1fr))}.listing-detail-back{font-size:11px}}
+
+
+/* PWA install affordance */
+.pwa-install-widget{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:80;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:min(340px,calc(100vw - 36px))}
+.pwa-install-button{border:0;border-radius:999px;background:#174b3a;color:#fff;padding:12px 18px;font:inherit;font-size:13px;font-weight:750;box-shadow:0 8px 26px #172b4d30;cursor:pointer}
+.pwa-install-button:hover{background:#123d2f}
+.pwa-install-button:focus-visible{outline:3px solid #f2a447;outline-offset:3px}
+.pwa-install-help{margin:0;padding:12px 14px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;color:#182333;font-size:13px;box-shadow:0 8px 26px #172b4d18}
+@media(max-width:600px){.pwa-install-widget{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px)}}
