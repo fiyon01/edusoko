@@ -8,6 +8,7 @@ import MarketplaceSearch from "@/components/marketplace-search";
 import BuyerMarketplaceHome from "@/components/buyer-marketplace-home";
 import { rankRecommendedProducts } from "@/lib/recommendations";
 import { createClient } from "@/lib/supabase/server";
+import MemberBadges, { type MemberBadge } from "@/components/member-badges";
 
 export const metadata: Metadata = { title: "My EduSoko account" };
 
@@ -27,6 +28,8 @@ export default async function AccountPage(){
   supabase.from("marketplace_transactions").select("id",{count:"exact",head:true}).eq("buyer_id",user.id),
   supabase.from("giveaway_requests").select("id",{count:"exact",head:true}).eq("requester_id",user.id)
  ]);
+ const {data:badgeRows}=await supabase.rpc("get_member_activity_badges",{p_user_id:user.id});
+ const memberBadges=(badgeRows||[]) as MemberBadge[];
  const salesSummary=(salesSummaryRows||[])[0] as {confirmed_sales_total:number;confirmed_sales_count:number;awaiting_payment_count:number;awaiting_handover_count:number;completed_sales_count:number}|undefined;
  const buyerUnreadMessages=(buyerConversationRows||[]).filter(c=>c.last_message_at&&c.last_message_sender_id!==user.id&&(!c.buyer_last_read_at||new Date(c.last_message_at)>new Date(c.buyer_last_read_at))).length;
  let recommendedProducts: ReturnType<typeof rankRecommendedProducts> = [];
@@ -52,8 +55,8 @@ export default async function AccountPage(){
   <SellerWorkspaceNav userId={user.id} isSeller={isSeller} active="overview"/>
   <div className="seller-dashboard-main seller-overview-main">
    {isSeller&&<div className="seller-overview-heading"><div><span className="seller-dashboard-eyebrow">YOUR SELLER WORKSPACE</span><h1>Good to see you, {name.split(" ")[0]}.</h1></div><div className="seller-overview-heading-actions">{seller?.public_slug&&<ShareSellerPageButton slug={seller.public_slug} storeEnabled={Boolean(seller.store_enabled)} />}<span className={sellerStatus==="suspended"?"seller-status-chip is-warning":"seller-status-chip"}><i/>{sellerStatus==="suspended"?"Account restricted":sellerStatus==="approved"?"Ready to sell":"Profile in progress"}</span></div></div>}
-   {!isSeller?<BuyerMarketplaceHome products={buyerProducts} recommendations={recommendedProducts} personalised={hasPersonalSignals}/>:<>
-    <section className="seller-metrics-grid seller-overview-metrics" aria-label="Seller sales and activity">
+   {!isSeller?<><BuyerMarketplaceHome products={buyerProducts} recommendations={recommendedProducts} personalised={hasPersonalSignals}/><MemberBadges badges={memberBadges}/></>:<>
+    <MemberBadges badges={memberBadges}/><section className="seller-metrics-grid seller-overview-metrics" aria-label="Seller sales and activity">
      <article className="seller-metric seller-metric-earnings"><span><WalletCards size={15}/> Confirmed sales value</span><b>{salesSummary?"KSh "+Number(salesSummary.confirmed_sales_total).toLocaleString("en-KE"):"—"}</b><small>{salesSummary?.confirmed_sales_count??"—"} sales · payment receipt confirmed by seller</small><Link href="/account/transactions">View transactions <ArrowRight size={13}/></Link></article>
      <article className="seller-metric seller-metric-attention"><span><Clock3 size={15}/> Payment to confirm</span><b>{salesSummary?.awaiting_payment_count??"—"}</b><small>Awaiting buyer payment report or seller receipt confirmation</small><Link href="/account/transactions">Review payments <ArrowRight size={13}/></Link></article>
      <article className="seller-metric seller-metric-attention"><span><Handshake size={15}/> Handover to confirm</span><b>{salesSummary?.awaiting_handover_count??"—"}</b><small>Payment confirmed; both parties must confirm handover</small><Link href="/account/transactions">Complete handovers <ArrowRight size={13}/></Link></article>

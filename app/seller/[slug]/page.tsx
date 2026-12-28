@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, MapPin, ShieldCheck, Store } from "lucide-react";
 import PublicSellerCatalogue from "@/components/public-seller-catalogue";
 import { createClient } from "@/lib/supabase/server";
+import MemberBadges, { type MemberBadge } from "@/components/member-badges";
 
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;const supabase=await createClient();if(!supabase)return {title:"Seller | EduSoko"};
@@ -15,6 +16,7 @@ export default async function PublicSellerPage({params}:{params:Promise<{slug:st
  const {data:seller}=await supabase.from("seller_profiles").select("user_id,display_name,seller_type,public_location,bio,store_enabled,store_name,store_description").eq("public_slug",slug).eq("status","approved").maybeSingle();
  if(!seller)notFound();
  const {data:items,count:total}=await supabase.from("listings").select("id,title,description,category,condition,listing_type,price_kes,item_variant,brand,image_urls,created_at",{count:"exact"}).eq("seller_id",seller.user_id).eq("status","active").order("created_at",{ascending:false}).range(0,11);
+ const {data:badgeRows}=await supabase.rpc("get_member_activity_badges",{p_user_id:seller.user_id});
  const isStore=Boolean(seller.store_enabled);
  const name=isStore&&seller.store_name?seller.store_name:seller.display_name;
  return <main className="public-seller-page">
@@ -25,6 +27,7 @@ export default async function PublicSellerPage({params}:{params:Promise<{slug:st
     <div className="public-seller-intro"><span className="seller-step-label">{isStore?"EDUSOKO BUSINESS STORE":"EDUSOKO SELLER PAGE"}</span><h1>{name}</h1><p className="public-seller-location"><MapPin size={15}/>{seller.public_location}</p><p>{isStore?seller.store_description||seller.bio||"Browse available products from this business.":seller.bio||"Browse this seller’s available school and learning essentials."}</p><span className="public-seller-confirmed"><ShieldCheck size={14}/> Email confirmed</span></div>
     <div className="public-seller-hero-meta"><b>{(total||0).toLocaleString("en-KE")}</b><span>available items</span></div>
    </section>
+   <MemberBadges badges={(badgeRows||[]) as MemberBadge[]} title="Seller achievements"/>
    <PublicSellerCatalogue sellerId={seller.user_id} initialItems={items||[]} initialCount={total||0} isStore={isStore}/>
    <footer className="public-seller-footer">Listings and arrangements are handled directly between buyers and sellers. EduSoko does not hold buyer payments.</footer>
   </div>
