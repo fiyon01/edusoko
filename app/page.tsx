@@ -1,6 +1,7 @@
 import Link from "next/link";
 import BrandLogo from "@/components/brand-logo";
 import FeaturedProductsCarousel from "@/components/featured-products-carousel";
+import MarketplaceSearch from "@/components/marketplace-search";
 import { createClient } from "@/lib/supabase/server";
 import {
   ArrowRight, ArrowUpRight, Backpack, BookOpen, Calculator, GraduationCap, HeartHandshake, Laptop, Menu, Search,
@@ -44,7 +45,7 @@ function Hero() {
     <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-dot"/> THE MARKETPLACE FOR LEARNING ESSENTIALS</div>
       <h1>Everything for school.<br/><em>One smarter soko.</em></h1>
       <p className="hero-description">EduSoko is a marketplace where Kenyan families, learners and educators can find, sell, exchange or give away school essentials — from textbooks and uniforms to bags, stationery and learning devices.</p>
-      <form action="/search" className="hero-search"><Search size={20} aria-hidden="true"/><input name="q" type="search" placeholder="What does your learner need?" aria-label="Search school essentials"/><button type="submit">Find items <ArrowRight size={16}/></button></form>
+      <MarketplaceSearch className="hero-search" placeholder="What does your learner need?" buttonLabel="Find items"/>
       <div className="popular-searches"><span>Try:</span><a href="/search?q=KCSE+revision">KCSE revision</a><a href="/search?q=uniforms">Uniforms</a><a href="/search?q=calculators">Calculators</a></div>
       <div className="hero-actions"><Link href="/search" className="button button-primary">Explore the marketplace <ArrowRight size={17}/></Link><Link href="/sell" className="button button-outline">I have items to sell</Link></div>
     </div>
