@@ -36,29 +36,29 @@ function Header() {
 
 function Hero() {
   const actions = [
-    { title: "Find what you need", detail: "Search books, calculators, uniforms and more.", step: "01", action: "Browse items", href: "/search", icon: Search, tone: "find" },
-    { title: "Sell what you no longer use", detail: "Create a listing and connect with a new owner.", step: "02", action: "List an item", href: "/sell", icon: Tag, tone: "sell" },
-    { title: "Exchange with someone", detail: "Offer an item and agree on a useful swap.", step: "03", action: "Explore swaps", href: "/search?type=exchange", icon: HeartHandshake, tone: "swap" },
-    { title: "Give it a second life", detail: "Offer good items free to another learner.", step: "04", action: "Find giveaways", href: "/search?type=giveaway", icon: Users, tone: "give" },
+    { title: "Buy school items", detail: "Find books, uniforms, bags and supplies listed by other people.", step: "01", action: "Find items", href: "/search", icon: Search, tone: "find" },
+    { title: "Sell an item", detail: "List something your family no longer needs.", step: "02", action: "Start selling", href: "/sell", icon: Tag, tone: "sell" },
+    { title: "Exchange items", detail: "Swap an item with another person by agreement.", step: "03", action: "Find exchanges", href: "/search?type=exchange", icon: HeartHandshake, tone: "swap" },
+    { title: "Give items away", detail: "Pass on useful school things for free.", step: "04", action: "Find free items", href: "/search?type=giveaway", icon: Users, tone: "give" },
   ];
   return <section className="hero-section"><div className="hero-grid page-wrap">
     <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-dot"/> KENYA&apos;S MARKETPLACE FOR SCHOOL ITEMS</div>
-      <h1>School things,<br/><em>found. sold. shared.</em></h1>
-      <p className="hero-description">EduSoko is a place to find school essentials, sell items you no longer need, exchange with other families, or give things away. Search textbooks, calculators, uniforms, bags, stationery and more — all in one marketplace.</p>
+      <h1>Find school items.<br/><em>Buy, sell or pass them on.</em></h1>
+      <p className="hero-description">Find textbooks, uniforms, calculators, bags and other school essentials listed by people in Kenya. You can also sell, exchange or give away items your family no longer needs.</p>
       <MarketplaceSearch className="hero-search" placeholder="Search for a textbook, calculator, uniform…" buttonLabel="Search"/>
       <PopularSearches />
       <div className="hero-actions"><Link href="/search" className="button button-primary">Browse school items <ArrowRight size={17}/></Link><Link href="/sell" className="button button-outline">Sell or give away</Link></div>
       <p className="hero-trust-line"><ShieldCheck size={15}/> Browse freely. Create an account only when you are ready to list or contact a seller.</p>
     </div>
     <div className="hero-action-board" aria-label="Four ways to use EduSoko">
-      <div className="hero-board-heading"><span>ONE MARKETPLACE</span><b>Four simple ways to use it</b></div>
+      <div className="hero-board-heading"><span>ONE MARKETPLACE</span><b>Four simple ways to use EduSoko</b></div>
       <div className="hero-action-grid">{actions.map(({title,detail,step,action,href,icon:Icon,tone})=><Link href={href} className={"hero-action-card hero-action-"+tone} key={step}>
         <div className="hero-action-card-top"><span className="hero-action-icon"><Icon size={22}/></span><small>{step}</small></div>
         <b>{title}</b><p>{detail}</p><span className="hero-action-link">{action} <ArrowRight size={13}/></span>
       </Link>)}</div>
-      <div className="hero-board-foot"><span className="hero-board-pulse"/><span>Find it. Pass it on. Keep learning.</span></div>
+      <div className="hero-board-foot"><span className="hero-board-pulse"/><span>Search, compare and contact the person listing the item.</span></div>
     </div>
-  </div><div className="hero-bottom page-wrap"><span>MADE FOR KENYA&apos;S LEARNING COMMUNITY</span><span className="hero-bottom-line"/><span>BUY <i>·</i> SELL <i>·</i> EXCHANGE <i>·</i> GIVE</span></div></section>;
+  </div><div className="hero-bottom page-wrap"><span>SCHOOL ITEMS FOR FAMILIES AND LEARNERS IN KENYA</span><span className="hero-bottom-line"/><span>BUY <i>·</i> SELL <i>·</i> EXCHANGE <i>·</i> GIVE</span></div></section>;
 }
 function MarketplaceSection() {
   return <section id="marketplace" className="marketplace-section section-pad"><div className="page-wrap">
