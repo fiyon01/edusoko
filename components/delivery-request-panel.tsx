@@ -11,7 +11,7 @@ type SharedPin={id:string;label:string;landmark:string;latitude:number;longitude
 type Props={transactionId:string;conversationId:string;buyerId:string;sellerId:string;userId:string;connectionUnlocked:boolean;paymentConfirmed:boolean;initialDelivery:Delivery|null;initialLocations:Location[];sharedPins:SharedPin[]};
 
 function LocationForm({title,address,setAddress,landmark,setLandmark,lat,setLat,lng,setLng}:{title:string;address:string;setAddress:(v:string)=>void;landmark:string;setLandmark:(v:string)=>void;lat:string;setLat:(v:string)=>void;lng:string;setLng:(v:string)=>void}){
- const [busy,setBusy]=useState(false),[error,setError]=useState(""),[deliveryPhone,setDeliveryPhone]=useState(""),[paymentWaiting,setPaymentWaiting]=useState(false),[paymentMessage,setPaymentMessage]=useState("");
+ const [busy,setBusy]=useState(false),[error,setError]=useState("");
  function locate(){if(!navigator.geolocation){setError("Location is not supported by this browser.");return;}setBusy(true);setError("");navigator.geolocation.getCurrentPosition(p=>{setLat(p.coords.latitude.toFixed(6));setLng(p.coords.longitude.toFixed(6));setBusy(false);},()=>{setError("Could not access your location. Enter the coordinates manually.");setBusy(false);},{enableHighAccuracy:true,timeout:12000});}
  const latitude=Number(lat),longitude=Number(lng),valid=lat.trim()!==""&&lng.trim()!==""&&Number.isFinite(latitude)&&Number.isFinite(longitude)&&latitude>=-4&&latitude<=5&&longitude>=33&&longitude<=42.5;
  const map=valid?"https://www.openstreetmap.org/export/embed.html?bbox="+[longitude-.006,latitude-.006,longitude+.006,latitude+.006].join("%2C")+"&layer=mapnik&marker="+latitude+"%2C"+longitude:"";
@@ -31,7 +31,7 @@ export default function DeliveryRequestPanel(p:Props){
  const [delivery,setDelivery]=useState(p.initialDelivery),[locations,setLocations]=useState(p.initialLocations);
  const [address,setAddress]=useState(""),[landmark,setLandmark]=useState(""),[lat,setLat]=useState(""),[lng,setLng]=useState("");
  const [pickup,setPickup]=useState(""),[pickupLandmark,setPickupLandmark]=useState(""),[pickupLat,setPickupLat]=useState(""),[pickupLng,setPickupLng]=useState("");
- const [busy,setBusy]=useState(false),[error,setError]=useState("");
+ const [busy,setBusy]=useState(false),[error,setError]=useState(""),[deliveryPhone,setDeliveryPhone]=useState(""),[paymentWaiting,setPaymentWaiting]=useState(false),[paymentMessage,setPaymentMessage]=useState("");
  const drop=locations.find(x=>x.location_type==="dropoff"),collect=locations.find(x=>x.location_type==="pickup");
  const sellerPins=p.sharedPins.filter(pin=>pin.created_by===p.sellerId),buyerPins=p.sharedPins.filter(pin=>pin.created_by===p.buyerId);
  function selectPin(pin:SharedPin,kind:"pickup"|"dropoff"){if(kind==="pickup"){setPickup(pin.label);setPickupLandmark(pin.landmark);setPickupLat(String(pin.latitude));setPickupLng(String(pin.longitude));}else{setAddress(pin.label);setLandmark(pin.landmark);setLat(String(pin.latitude));setLng(String(pin.longitude));}}
