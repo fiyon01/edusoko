@@ -12,15 +12,13 @@ export default async function AccountPage(){
  const supabase=await createClient();
  if(!supabase)return <main className="account-page"><div className="account-card"><h1>Account setup pending</h1><p>Connect the Supabase project to activate account sessions.</p><Link href="/">Back to EduSoko</Link></div></main>;
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login?next=/account");
- const [{data:profile},{data:seller},{data:identityRows},{data:listings},{count:activeCount},{count:reservedCount},{count:completedCount},{count:pausedCount},{count:giveawayRequestCount}]=await Promise.all([
+ const [{data:profile},{data:seller},{data:listings},{count:activeCount},{count:reservedCount},{count:completedCount},{count:giveawayRequestCount}]=await Promise.all([
   supabase.from("profiles").select("full_name,account_type").eq("id",user.id).maybeSingle(),
   supabase.from("seller_profiles").select("display_name,seller_type,public_location,status,bio,pickup_available,delivery_available").eq("user_id",user.id).maybeSingle(),
-  supabase.rpc("get_my_seller_identity_status"),
   supabase.from("listings").select("id,title,listing_type,price_kes,status,image_urls,description,created_at").eq("seller_id",user.id).order("created_at",{ascending:false}).limit(5),
   supabase.from("listings").select("id",{count:"exact",head:true}).eq("seller_id",user.id).eq("status","active"),
   supabase.from("listings").select("id",{count:"exact",head:true}).eq("seller_id",user.id).eq("status","reserved"),
   supabase.from("listings").select("id",{count:"exact",head:true}).eq("seller_id",user.id).in("status",["sold","given_away"]),
-  supabase.from("listings").select("id",{count:"exact",head:true}).eq("seller_id",user.id).eq("status","unavailable"),
   supabase.from("giveaway_requests").select("id,listings!inner(seller_id)",{count:"exact",head:true}).eq("status","pending").eq("listings.seller_id",user.id)
  ]);
  const name=profile?.full_name||user.user_metadata?.full_name||user.email?.split("@")[0]||"there";
@@ -44,7 +42,7 @@ export default async function AccountPage(){
     <section className="seller-quick-actions"><div className="seller-section-heading"><div><span className="seller-dashboard-eyebrow">GET THINGS DONE</span><h2>Quick actions</h2></div><span>Common seller tasks, one tap away</span></div>
      <div className="seller-quick-action-grid">
       <Link href="/sell/new" className="seller-quick-action seller-quick-action-featured"><span><Plus size={21}/></span><b>Add a product</b><small>Create a sale or exchange listing</small><ArrowRight className="seller-action-arrow" size={17}/></Link>
-      <Link href="/sell/new" className="seller-quick-action"><span><Gift size={20}/></span><b>Give something away</b><small>Pass useful items on for free</small><ArrowRight className="seller-action-arrow" size={17}/></Link>
+      <Link href="/sell/new?type=giveaway" className="seller-quick-action"><span><Gift size={20}/></span><b>Give something away</b><small>Pass useful items on for free</small><ArrowRight className="seller-action-arrow" size={17}/></Link>
       <Link href="/sell/listings" className="seller-quick-action"><span><ListChecks size={20}/></span><b>Manage listings</b><small>Update, pause or mark items complete</small><ArrowRight className="seller-action-arrow" size={17}/></Link>
       <Link href="/sell/onboarding" className="seller-quick-action"><span><UserRound size={20}/></span><b>Edit seller profile</b><small>Keep your details and pickup options current</small><ArrowRight className="seller-action-arrow" size={17}/></Link>
      </div>
