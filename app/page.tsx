@@ -2,6 +2,7 @@ import Link from "next/link";
 import BrandLogo from "@/components/brand-logo";
 import FeaturedProductsCarousel from "@/components/featured-products-carousel";
 import MarketplaceSearch from "@/components/marketplace-search";
+import PopularSearches from "@/components/popular-searches";
 import { createClient } from "@/lib/supabase/server";
 import { selectFeaturedProducts } from "@/lib/featured-products";
 import {
@@ -53,7 +54,7 @@ function Hero() {
       <h1>School things,<br/><em>found. sold. shared.</em></h1>
       <p className="hero-description">EduSoko is a place to find school essentials, sell items you no longer need, exchange with other families, or give things away. Search textbooks, calculators, uniforms, bags, stationery and more — all in one marketplace.</p>
       <MarketplaceSearch className="hero-search" placeholder="Search for a textbook, calculator, uniform…" buttonLabel="Search"/>
-      <div className="popular-searches"><span>Popular:</span><a href="/search?q=KCSE+revision">KCSE revision</a><a href="/search?q=uniforms">Uniforms</a><a href="/search?q=calculators">Calculators</a></div>
+      <PopularSearches />
       <div className="hero-actions"><Link href="/search" className="button button-primary">Browse school items <ArrowRight size={17}/></Link><Link href="/sell" className="button button-outline">Sell or give away</Link></div>
       <p className="hero-trust-line"><ShieldCheck size={15}/> Browse freely. Create an account only when you are ready to list or contact a seller.</p>
     </div>
