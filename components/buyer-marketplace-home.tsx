@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Backpack, BookOpen, Calculator, FlaskConical, Laptop, MapPin, Package, Pencil, Shirt, Tag } from "lucide-react";
+import { ArrowRight, Backpack, BookOpen, Calculator, FlaskConical, Laptop, MapPin, Package, Pencil, Search, Shirt, Tag } from "lucide-react";
 import MarketplaceSearch from "@/components/marketplace-search";
 import type { RecommendationCandidate } from "@/lib/recommendations";
 
@@ -65,9 +65,30 @@ export default function BuyerMarketplaceHome({ products, recommendations, person
 
   return (
     <div className="buyer-market-home">
-      <div className="buyer-market-search-row">
-        <MarketplaceSearch className="buyer-dashboard-search" placeholder="Search books, calculators, uniforms…" buttonLabel="Search" />
-      </div>
+      <section className="buyer-market-hero">
+        <div className="buyer-market-hero-copy">
+          <span className="buyer-market-hero-kicker"><span /> SCHOOL ESSENTIALS, ALL IN ONE PLACE</span>
+          <h1>Find what they need.<br /><em>Make every school day easier.</em></h1>
+          <p>Shop textbooks, uniforms, calculators and more from sellers across Kenya.</p>
+          <div className="buyer-market-hero-search">
+            <MarketplaceSearch className="buyer-dashboard-search" placeholder="Search books, calculators, uniforms…" buttonLabel="Search" />
+          </div>
+          <div className="buyer-market-hero-foot">
+            <span><Package size={14} /> Buy from local sellers</span><i />
+            <span><ArrowRight size={13} /> Buy, swap or find free items</span>
+          </div>
+        </div>
+        <div className="buyer-market-hero-art" aria-label="Recently listed school essentials">
+          {products.slice(0, 3).map((item, index) => (
+            <Link href={"/listings/" + item.id} key={item.id} className={"buyer-market-hero-product buyer-market-hero-product-" + index}>
+              {item.image_urls?.[0] ? <img src={item.image_urls[0]} alt={item.title} /> : <span><Package size={26} /></span>}
+              <small>{item.title}</small>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+
 
 
 
