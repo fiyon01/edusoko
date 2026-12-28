@@ -18,6 +18,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
   const [email, setEmail] = useState("");
   const [rememberedEmails, setRememberedEmails] = useState<string[]>([]);
   const [password, setPassword] = useState("");
+  const [keepLoggedIn, setKeepLoggedIn] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -51,7 +52,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
     event.preventDefault();
     setError("");
     setNotice("");
-    const supabase = createClient();
+    const supabase = createClient(keepLoggedIn);
     if (!supabase) {
       setError("Authentication is not configured yet. Add the Supabase project URL and anon key to the environment, then try again.");
       return;
@@ -149,14 +150,16 @@ export default function AuthForm({ mode }: { mode: Mode }) {
             {isSignup && <><label>Full name<input autoComplete="name" value={name} onChange={event=>setName(event.target.value)} placeholder="Your name" required minLength={2} maxLength={80}/></label><fieldset className="account-type-field"><legend>I want to join as</legend><div className="account-type-options"><button type="button" className={accountType === "buyer" ? "account-type-option selected" : "account-type-option"} onClick={() => setAccountType("buyer")} aria-pressed={accountType === "buyer"}><ShoppingBag size={19}/><span><b>Buyer</b><small>Find and buy school essentials</small></span><i/></button><button type="button" className={accountType === "seller" ? "account-type-option selected" : "account-type-option"} onClick={() => setAccountType("seller")} aria-pressed={accountType === "seller"}><Store size={19}/><span><b>Seller</b><small>Sell one item or many — your choice</small></span><i/></button></div><p className="account-type-help">{accountType === "seller" ? "Anyone can sell — even just one item. No shop or business registration is needed. We use email confirmation and a seller identity check to help keep the marketplace safe." : "Browse school essentials, contact sellers and track your purchases. You can start selling later without creating another account."}</p></fieldset></>}
             <label>Email address<input type="email" autoComplete="email" value={email} onChange={event=>setEmail(event.target.value)} placeholder="you@example.com" required maxLength={254}/></label>
             <label>Password<span className="password-field"><input type={showPassword ? "text" : "password"} autoComplete={isSignup ? "new-password" : "current-password"} value={password} onChange={event=>setPassword(event.target.value)} placeholder={isSignup ? "At least 8 characters" : "Your password"} required minLength={8} maxLength={72}/><button type="button" className="password-toggle" onClick={()=>setShowPassword(value=>!value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></span></label>
-            {error && <p className="auth-message auth-error" role="alert">{error}</p>}
+            {!isSignup && <div className="auth-login-options"><label className="auth-remember"><input type="checkbox" checked={keepLoggedIn} onChange={event=>setKeepLoggedIn(event.target.checked)}/><span>Keep me logged in</span></label><Link href="/forgot-password">Forgot password?</Link></div>}
+            {error && <p className="auth-message auth-error" role="alert">{error}</p>
             {notice && <p className="auth-message auth-success" role="status">{notice}</p>}
             {!confirmationPending && <button className="auth-submit" type="submit" disabled={busy}>{busy ? <><LoaderCircle size={17} className="auth-spinner"/> Please wait</> : <>{isSignup ? "Create account" : "Log in"} <ArrowRight size={17}/></>}</button>}
             {confirmationPending && <button className="auth-submit" type="button" onClick={resendConfirmation} disabled={resendBusy}>{resendBusy ? <><LoaderCircle size={17} className="auth-spinner"/> Sending</> : "Resend confirmation email"}</button>}
             {confirmationPending && <button className="auth-secondary" type="button" onClick={() => { setConfirmationPending(false); setNotice(""); }}>Use a different email</button>}
           </form>
-          <p className="auth-terms">By continuing, you agree to use EduSoko responsibly and follow our community safety guidelines. Seller identity information is used only for account verification and safety.</p>
+          <p className="auth-terms">By continuing, you agree to EduSoko’s <Link href="/privacy">Privacy Policy</Link> and to use the marketplace responsibly. Seller identity information is used only for account verification and safety.</p>
           <div className="auth-divider"><span/> <small>BUILT FOR KENYA’S LEARNING COMMUNITY</small> <span/></div>
+          <p className="auth-privacy-shortcut"><Link href="/privacy">Privacy & data protection</Link><span>·</span><Link href="/safety">Marketplace safety</Link></p>
         </div>
       </section>
     </main>
