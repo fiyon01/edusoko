@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { Check, ImagePlus, LoaderCircle, Upload, UserRound } from "lucide-react";
+import { Check, LoaderCircle, Upload, UserRound } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 const avatars = [
