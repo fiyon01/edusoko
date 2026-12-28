@@ -2659,3 +2659,213 @@ a { color: inherit; text-decoration: none; }
 .privacy-footer-note{margin-top:22px;padding-top:18px;border-top:1px solid #edf0ed;color:#7b897f;font-size:11px;line-height:1.7}
 .privacy-footer-note a{color:#176b48;font-weight:750}
 @media(max-width:760px){.privacy-header{height:64px;padding:0 16px}.privacy-header .brand-word{font-size:20px}.privacy-back{font-size:10px}.privacy-hero{padding:43px 19px 35px}.privacy-hero p{font-size:12px}.privacy-layout{display:block;width:calc(100% - 28px);padding:24px 0 60px}.privacy-layout aside{position:static;margin-bottom:14px;padding:13px}.privacy-layout aside nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:3px}.privacy-layout aside a{flex:0 0 auto;white-space:nowrap;padding:7px 9px;background:#f6f8f6}.privacy-layout article{padding:23px 19px}.privacy-layout article h2{font-size:16px}.privacy-layout article p,.privacy-layout article li{font-size:11px}.auth-login-options>a{font-size:10px}}
+
+
+/* Inbox layout refresh — spacious, readable and consistent across buyer/seller accounts */
+.seller-dashboard-main.seller-messages-main{
+  display:block;
+  width:min(1280px,calc(100% - 64px));
+  max-width:1280px;
+  min-height:calc(100svh - 140px);
+  margin:0 auto;
+  padding:34px 0 76px;
+}
+.seller-messages-main .seller-dashboard-top{
+  align-items:center;
+  margin-bottom:24px;
+}
+.seller-messages-main .seller-dashboard-top h1{
+  margin:8px 0 6px;
+  color:#172b4d;
+  font-size:clamp(30px,3vw,38px);
+  letter-spacing:-.045em;
+}
+.seller-messages-main .seller-dashboard-top p{
+  max-width:620px;
+  color:#718096;
+  font-size:14px;
+  line-height:1.6;
+}
+.seller-messages-main .messages-inbox-count{
+  min-width:84px;
+  padding:12px 14px;
+  border:1px solid #e2eae4;
+  border-radius:13px;
+  background:#fff;
+  text-align:center;
+  box-shadow:0 5px 18px rgba(23,43,77,.035);
+}
+.seller-messages-main .messages-inbox-count b{display:block;color:#172b4d;font-size:22px;line-height:1.1}
+.seller-messages-main .messages-inbox-count small{display:block;margin-top:5px;color:#87938a;font-size:10px}
+.seller-messages-main .messages-inbox-toolbar{
+  max-width:760px;
+  margin:0 0 14px;
+  padding:8px;
+  border-radius:13px;
+}
+.seller-messages-main .messages-inbox-summary{
+  justify-content:flex-start;
+  gap:18px;
+  margin:0 0 12px;
+  color:#718096;
+  font-size:12px;
+}
+.seller-messages-main .messages-inbox-summary span+span{
+  padding-left:18px;
+  border-left:1px solid #dce5de;
+}
+.seller-messages-main .messages-inbox-list{
+  display:grid;
+  gap:9px;
+  overflow:visible;
+  border:0;
+  background:transparent;
+}
+.seller-messages-main .messages-inbox-row{
+  display:grid;
+  grid-template-columns:54px 58px minmax(0,1fr) 8px;
+  align-items:center;
+  gap:16px;
+  width:100%;
+  min-width:0;
+  min-height:104px;
+  padding:17px 20px;
+  border:1px solid #e6ece7;
+  border-radius:15px;
+  background:#fff;
+  box-shadow:0 3px 14px rgba(23,43,77,.025);
+  text-decoration:none;
+  transition:border-color .16s ease,background .16s ease,box-shadow .16s ease,transform .16s ease;
+}
+.seller-messages-main .messages-inbox-row:hover{
+  transform:translateY(-1px);
+  border-color:#cbdccf;
+  background:#fff;
+  box-shadow:0 9px 24px rgba(23,43,77,.065);
+}
+.seller-messages-main .messages-inbox-row.is-unread{
+  border-color:#cfe0d3;
+  background:linear-gradient(100deg,#f7fbf7,#fff 72%);
+}
+.seller-messages-main .messages-person-avatar{
+  width:52px;
+  height:52px;
+  border-radius:17px;
+  overflow:hidden;
+}
+.seller-messages-main .messages-person-avatar img{width:100%;height:100%;object-fit:cover}
+.seller-messages-main .messages-product-thumb{
+  display:grid;
+  width:58px;
+  height:58px;
+  border-radius:12px;
+  overflow:hidden;
+}
+.seller-messages-main .messages-inbox-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
+.seller-messages-main .messages-inbox-title{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:7px;
+  min-width:0;
+}
+.seller-messages-main .messages-inbox-title b{
+  max-width:min(100%,360px);
+  color:#172b4d;
+  font-size:14px;
+  font-weight:800;
+  letter-spacing:-.015em;
+}
+.seller-messages-main .messages-inbox-title time{
+  margin-left:auto;
+  color:#87938a;
+  font-size:11px;
+  white-space:nowrap;
+}
+.seller-messages-main .messages-product-title{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  overflow:hidden;
+  color:#176b48;
+  font-size:11px;
+  font-weight:700;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.seller-messages-main .messages-inbox-copy p{
+  display:block;
+  max-width:100%;
+  overflow:hidden;
+  margin:0;
+  color:#64748b;
+  font-size:12px;
+  line-height:1.5;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.seller-messages-main .messages-unread-indicator{
+  width:9px;height:9px;
+  border-radius:50%;
+  background:#17834e;
+  box-shadow:0 0 0 4px #e7f3ea;
+}
+.seller-messages-main .messages-safety-note{
+  max-width:760px;
+  margin-top:20px;
+  border-radius:11px;
+  font-size:11px;
+}
+.seller-messages-main .messages-inbox-pagination{max-width:760px}
+@media(max-width:760px){
+  .seller-dashboard-main.seller-messages-main{
+    width:100%;
+    max-width:none;
+    min-height:calc(100svh - 60px);
+    padding:22px 16px calc(100px + env(safe-area-inset-bottom));
+  }
+  .seller-messages-main .seller-dashboard-top{align-items:flex-start;margin-bottom:19px}
+  .seller-messages-main .seller-dashboard-top h1{font-size:29px}
+  .seller-messages-main .seller-dashboard-top p{max-width:100%;font-size:12px}
+  .seller-messages-main .messages-inbox-count{min-width:66px;padding:9px 8px}
+  .seller-messages-main .messages-inbox-count b{font-size:19px}
+  .seller-messages-main .messages-inbox-count small{font-size:9px}
+  .seller-messages-main .messages-inbox-toolbar{max-width:none;margin-bottom:14px}
+  .seller-messages-main .messages-inbox-toolbar button{padding:0 12px}
+  .seller-messages-main .messages-inbox-row{
+    grid-template-columns:42px 46px minmax(0,1fr) 7px;
+    gap:10px;
+    min-height:88px;
+    padding:12px 11px;
+    border-radius:13px;
+  }
+  .seller-messages-main .messages-person-avatar{width:40px;height:40px;border-radius:13px;font-size:15px}
+  .seller-messages-main .messages-product-thumb{width:44px;height:44px;border-radius:10px}
+  .seller-messages-main .messages-inbox-title{gap:5px}
+  .seller-messages-main .messages-inbox-title b{max-width:100%;font-size:12px}
+  .seller-messages-main .messages-inbox-title time{margin-left:auto;font-size:10px}
+  .seller-messages-main .messages-member-role,
+  .seller-messages-main .messages-email-verified{font-size:9px;padding:3px 5px}
+  .seller-messages-main .messages-product-title{font-size:10px}
+  .seller-messages-main .messages-product-title svg{display:none}
+  .seller-messages-main .messages-inbox-copy p{
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:2;
+    white-space:normal;
+    font-size:11px;
+    line-height:1.4;
+  }
+  .seller-messages-main .messages-safety-note{font-size:10px;padding:11px 12px}
+}
+@media(max-width:390px){
+  .seller-dashboard-main.seller-messages-main{padding-right:11px;padding-left:11px}
+  .seller-messages-main .messages-inbox-row{grid-template-columns:36px 40px minmax(0,1fr) 6px;gap:8px;padding:10px 8px}
+  .seller-messages-main .messages-person-avatar{width:35px;height:35px}
+  .seller-messages-main .messages-product-thumb{width:39px;height:39px}
+  .seller-messages-main .messages-email-verified{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .seller-messages-main .messages-inbox-row{transition:none}
+  .seller-messages-main .messages-inbox-row:hover{transform:none}
+}
