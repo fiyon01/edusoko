@@ -24,7 +24,7 @@ export default async function SearchPage({searchParams}:{searchParams:Promise<Se
   const page = Math.max(1,Math.min(100,Number.parseInt(params.page || '1',10) || 1));
   const pageSize = 24;
   const supabase = await createClient();
-  let items:any[] = [];
+  let items: Array<{id:string;title:string;description:string|null;category:string;condition:string;listing_type:string;price_kes:number|null;brand:string|null;item_variant:string|null;item_location:string;image_urls:string[]|null;created_at:string}> = [];
   let total = 0;
   let loadError = false;
   if (supabase) {
