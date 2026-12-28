@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  CircleHelp, Gift, LayoutDashboard, ListChecks, Menu, MessageCircle,
+  Gift, LayoutDashboard, ListChecks, Menu, MessageCircle,
   PackagePlus, Settings2, Store, UserRound, X
 } from "lucide-react";
 import NotificationCenter from "@/components/notification-center";
@@ -26,7 +26,6 @@ export default function SellerWorkspaceNav({userId,isSeller=true,active}:Props){
   {label:"Seller profile",href:"/sell/onboarding",icon:Store},
   {label:"Settings",href:"/account/settings",icon:Settings2},
   {label:"Marketplace",href:"/search",icon:PackagePlus},
-  {label:"Help & safety",href:"/help",icon:CircleHelp},
  ];
  return <>
   <header className="seller-workspace-header">
