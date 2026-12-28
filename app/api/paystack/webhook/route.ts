@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     const verified = await verifyResponse.json();
     const data = verified.data;
     if (!verifyResponse.ok || !verified.status || data?.status !== "success" ||
-        data?.currency !== "KES" || !Number.isInteger(Number(data?.amount))) {
+        data?.currency !== "KES" || data?.channel !== "mobile_money" || !Number.isInteger(Number(data?.amount))) {
       return NextResponse.json({ error: "Transaction verification did not confirm payment." }, { status: 400 });
     }
 
