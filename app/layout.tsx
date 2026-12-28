@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import PwaRegister from "@/components/pwa-register";
 import GlobalToast from "@/components/global-toast";
 import "./globals.css";
+import "./delivery.css";
 
 const siteUrl = "https://edusoko.vercel.app";
 const siteDescription =

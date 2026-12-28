@@ -3,6 +3,7 @@ import { notFound,redirect } from "next/navigation";
 import { ArrowLeft, MapPin, ReceiptText, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import SaleTransactionActions from "@/components/sale-transaction-actions";
+import DeliveryRequestPanel from "@/components/delivery-request-panel";
 import SellerWorkspaceNav from "@/components/seller-workspace-nav";
 export const metadata={title:"Sale handover | EduSoko"};
 export default async function SaleTransactionPage({params}:{params:Promise<{id:string}>}){
@@ -11,12 +12,20 @@ export default async function SaleTransactionPage({params}:{params:Promise<{id:s
  const {data:sellerProfile}=await supabase.from("seller_profiles").select("user_id").eq("user_id",user.id).maybeSingle();
  const {data:t}=await supabase.from("marketplace_transactions").select("*").eq("id",id).maybeSingle();
  if(!t||![t.buyer_id,t.seller_id].includes(user.id))notFound();
- const {data:otherProfile}=await supabase.from("profiles").select("full_name").eq("id",t.buyer_id===user.id?t.seller_id:t.buyer_id).maybeSingle();
- const isSeller=t.seller_id===user.id;
- return <main className="seller-dashboard"><SellerWorkspaceNav userId={user.id} isSeller={Boolean(sellerProfile)} active="transactions"/><div className="seller-dashboard-main seller-workspace-page-main sale-transaction-page"><Link href="/account/transactions" className="sale-back-link"><ArrowLeft size={15}/> All transactions</Link><div className="sale-transaction-heading"><div><span className="seller-dashboard-eyebrow">SALE HANDOVER</span><h1>{t.listing_title||"School essential"}</h1><p>{isSeller?"You are selling to":"You are buying from"} {otherProfile?.full_name||"EduSoko member"}</p></div><strong>KSh {Number(t.amount_kes).toLocaleString("en-KE")}</strong></div>
+ const [{data:otherProfile},{data:delivery},{data:feeRows}]=await Promise.all([
+  supabase.from("profiles").select("full_name").eq("id",t.buyer_id===user.id?t.seller_id:t.buyer_id).maybeSingle(),
+  supabase.from("delivery_requests").select("id,status,quote_kes,quote_payer,quote_note,buyer_quote_accepted_at,seller_quote_accepted_at").eq("transaction_id",id).maybeSingle(),
+  supabase.rpc("connection_fee_status",{p_conversation_id:t.conversation_id})
+ ]);
+ const {data:deliveryLocations}=delivery
+  ? await supabase.from("delivery_locations").select("location_type,address_label,landmark,latitude,longitude").eq("delivery_request_id",delivery.id)
+  : {data:[] as {location_type:"pickup"|"dropoff";address_label:string;landmark:string;latitude:number|null;longitude:number|null}[]};
+ const feeStatus=Array.isArray(feeRows)?feeRows[0]:feeRows;
+ return <main className="seller-dashboard"><SellerWorkspaceNav userId={user.id} isSeller={Boolean(sellerProfile)} active="transactions"/><div className="seller-dashboard-main seller-workspace-page-main sale-transaction-page"><Link href="/account/transactions" className="sale-back-link"><ArrowLeft size={15}/> All transactions</Link><div className="sale-transaction-heading"><div><span className="seller-dashboard-eyebrow">SALE HANDOVER</span><h1>{t.listing_title||"School essential"}</h1><p>{t.seller_id===user.id?"You are selling to":"You are buying from"} {otherProfile?.full_name||"EduSoko member"}</p></div><strong>KSh {Number(t.amount_kes).toLocaleString("en-KE")}</strong></div>
  <div className="sale-transaction-summary"><div><span>Payment status</span><b>{t.payment_status.replaceAll("_"," ")}</b></div><div><span>Handover status</span><b>{t.handover_status.replaceAll("_"," ")}</b></div><div><span>Transaction started</span><b>{new Date(t.created_at).toLocaleDateString("en-KE",{day:"numeric",month:"short",year:"numeric"})}</b></div></div>
  <section className="seller-dashboard-card sale-transaction-instructions"><h2>How this sale works</h2><ol><li><b>Agree directly</b><span>Use your conversation to agree the final price, payment method and collection or delivery arrangement.</span></li><li><b>Buyer sends payment</b><span>The buyer pays the seller directly using the agreed method, then reports that payment was sent.</span></li><li><b>Seller confirms receipt</b><span>The seller checks their own M-Pesa or bank account and confirms only when the money has arrived.</span></li><li><b>Both confirm handover</b><span>After the item physically changes hands, the buyer and seller each confirm. The listing is then marked sold.</span></li></ol></section>
  <section className="seller-dashboard-card sale-transaction-controls"><div className="seller-section-heading"><div><span className="seller-dashboard-eyebrow">NEXT STEP</span><h2>Payment & handover</h2></div><ReceiptText size={19}/></div><SaleTransactionActions transaction={t} userId={user.id}/></section>
- <p className="sale-location-note"><MapPin size={15}/> Agree on a safe public collection point where possible. Do not share M-Pesa PINs, OTPs or banking passwords. <ShieldCheck size={15}/></p>
+ <DeliveryRequestPanel transactionId={t.id} conversationId={t.conversation_id} buyerId={t.buyer_id} sellerId={t.seller_id} userId={user.id} connectionUnlocked={Boolean(feeStatus?.is_unlocked)} initialDelivery={delivery} initialLocations={deliveryLocations||[]}/>
+ <p className="sale-location-note"><MapPin size={15}/> For self-collection, agree on a safe public collection point. Do not share M-Pesa PINs, OTPs or banking passwords. <ShieldCheck size={15}/></p>
  </div></main>;
 }
