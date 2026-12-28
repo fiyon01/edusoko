@@ -4,6 +4,7 @@ import PwaRegister from "@/components/pwa-register";
 import GlobalToast from "@/components/global-toast";
 import "./globals.css";
 import "./delivery.css";
+import "./marketplace-admin.css";
 
 const siteUrl = "https://edusoko.vercel.app";
 const siteDescription =
