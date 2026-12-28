@@ -10,7 +10,8 @@ type ListingType="sale"|"exchange"|"giveaway";
 const categories=[["textbooks","Textbooks & revision"],["uniforms","Uniforms & shoes"],["bags","Bags & accessories"],["maths_science","Maths & science"],["calculators","Calculators"],["stationery","Stationery"],["technology","Learning technology"],["school_equipment","School equipment"],["other","Other school essentials"]] as const;
 const conditions=[["new","New"],["like_new","Like new"],["good","Good"],["fair","Fair"]] as const;
 const categoryVariants:Record<string,[string,string][]>={
- maths_science:[["geometry_set","Geometry set"],["lab_equipment","Laboratory equipment"],["science_kit","Science kit"],["other","Other maths & science"]],\n calculators:[["scientific","Scientific calculator"],["basic","Basic calculator"],["graphing","Graphing calculator"],["financial","Financial calculator"],["other","Other calculator"]],
+ maths_science:[["geometry_set","Geometry set"],["lab_equipment","Laboratory equipment"],["science_kit","Science kit"],["other","Other maths & science"]],
+ calculators:[["scientific","Scientific calculator"],["basic","Basic calculator"],["graphing","Graphing calculator"],["financial","Financial calculator"],["other","Other calculator"]],
  uniforms:[["school_uniform","School uniform"],["sportswear","Sportswear"],["school_shoes","School shoes"],["other","Other uniform item"]],
  bags:[["school_bag","School bag"],["backpack","Backpack"],["lunch_bag","Lunch bag"],["other","Other bag or accessory"]],
  stationery:[["writing","Pens & writing"],["books_paper","Exercise books & paper"],["art_craft","Art & craft supplies"],["other","Other stationery"]],
