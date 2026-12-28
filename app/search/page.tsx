@@ -16,7 +16,18 @@ const types = [['all','All listing types'],['sale','For sale'],['exchange','Exch
 const label = (value:string) => value.replaceAll('_',' ').replace(/\b\w/g, c => c.toUpperCase());
 const cleanTerm = (value:string) => value.replace(/[,%()*\\]/g,' ').replace(/[\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0,80);
 
-export const metadata = { title: 'Browse school essentials | EduSoko', description: 'Search textbooks, calculators, uniforms, bags, stationery and other learning essentials on EduSoko.' };
+export async function generateMetadata({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const params = await searchParams;
+  const hasFilters = Boolean(params.q || params.category || params.type || params.sort || params.page);
+  const title = params.q ? "Search results for " + params.q.slice(0, 60) : "Browse school essentials";
+  return {
+    title,
+    description: "Search textbooks, calculators, uniforms, bags, stationery and other learning essentials on EduSoko, Kenya's school marketplace.",
+    alternates: { canonical: "/search" },
+    robots: hasFilters ? { index: false, follow: true } : { index: true, follow: true },
+    openGraph: { title: title + " | EduSoko", description: "Find school essentials listed by families, learners and education suppliers across Kenya.", url: "/search" },
+  };
+}
 
 export default async function SearchPage({searchParams}:{searchParams:Promise<SearchParams>}) {
   const params = await searchParams;
