@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Search, SlidersHorizontal, X, Package, ArrowUpDown, LoaderCircle, ChevronDown } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -22,10 +22,10 @@ export default function PublicSellerCatalogue({sellerId,initialItems,initialCoun
  const [loading,setLoading]=useState(false);const [loadingMore,setLoadingMore]=useState(false);const [error,setError]=useState("");
  const first=useRef(true);const pageSize=12;
  useEffect(()=>{const timer=window.setTimeout(()=>setDebouncedSearch(search.trim()),280);return()=>window.clearTimeout(timer);},[search]);
- async function load(reset:boolean){
+ const load=useCallback(async(reset:boolean,fromOverride=0)=>{
   const supabase=createClient();if(!supabase){setError("Catalogue search is temporarily unavailable.");return;}
   if(reset)setLoading(true);else setLoadingMore(true);setError("");
-  const from=reset?0:items.length;const to=from+pageSize-1;
+  const from=reset?0:fromOverride;const to=from+pageSize-1;
   let query=supabase.from("listings").select("id,title,description,category,condition,listing_type,price_kes,item_variant,brand,image_urls,created_at",{count:"exact"}).eq("seller_id",sellerId).eq("status","active");
   if(category!=="all")query=query.eq("category",category);
   if(type!=="all")query=query.eq("listing_type",type);
@@ -41,8 +41,8 @@ export default function PublicSellerCatalogue({sellerId,initialItems,initialCoun
   if(queryError){setError("We couldn't load these products. Please try again.");}
   else{setItems(old=>reset?(data as PublicListing[]||[]):[...old,...(data as PublicListing[]||[])]);setCount(total||0);}
   setLoading(false);setLoadingMore(false);
- }
- useEffect(()=>{if(first.current){first.current=false;return;}void load(true);},[debouncedSearch,category,type,condition,sort]);
+ },[sellerId,category,type,condition,debouncedSearch,sort]);
+ useEffect(()=>{if(first.current){first.current=false;return;}void load(true,0);},[load]);
  const activeFilters=category!=="all"||type!=="all"||condition!=="all"||sort!=="newest"||Boolean(search);
  function clearFilters(){setSearch("");setCategory("all");setType("all");setCondition("all");setSort("newest");}
  return <section className="seller-catalogue" aria-label="Seller product catalogue">
@@ -57,7 +57,7 @@ export default function PublicSellerCatalogue({sellerId,initialItems,initialCoun
   {error&&<p className="seller-catalogue-error" role="alert">{error}</p>}
   {loading?<div className="seller-catalogue-loading"><LoaderCircle size={22}/> Updating products…</div>:!items.length?<div className="public-seller-empty"><Package size={26}/><h3>{activeFilters?"No products match those filters":"No available products right now"}</h3><p>{activeFilters?"Try another search or clear some filters.":"Check back later for new listings."}{activeFilters&&<button type="button" onClick={clearFilters}>Clear all filters</button>}</p></div>:<>
    <div className="public-seller-products">{items.map(item=><Link href={"/listings/"+item.id} className="public-seller-product" key={item.id}><div className="public-seller-product-image">{item.image_urls?.[0]?<img src={item.image_urls[0]} alt={item.title} loading="lazy"/>:<Package size={24}/>}<span className={"seller-product-type type-"+item.listing_type}>{item.listing_type==="sale"?"For sale":item.listing_type==="exchange"?"Exchange":"Giveaway"}</span></div><div className="public-seller-product-copy"><small>{label(item.category)}{item.item_variant?" · "+label(item.item_variant):""}</small><b>{item.title}</b><span className="seller-product-condition">{label(item.condition)}{item.brand?" · "+item.brand:""}</span><strong>{item.listing_type==="sale"?"KSh "+Number(item.price_kes).toLocaleString("en-KE"):item.listing_type==="exchange"?"Open to exchange":"Free"}</strong></div></Link>)}</div>
-   {items.length<count&&<div className="seller-catalogue-loadmore"><button type="button" onClick={()=>void load(false)} disabled={loadingMore}>{loadingMore?<><LoaderCircle size={16}/> Loading…</>:"Load more products"}</button><small>{count-items.length} more {count-items.length===1?"item":"items"}</small></div>}
+   {items.length<count&&<div className="seller-catalogue-loadmore"><button type="button" onClick={()=>void load(false,items.length)} disabled={loadingMore}>{loadingMore?<><LoaderCircle size={16}/> Loading…</>:"Load more products"}</button><small>{count-items.length} more {count-items.length===1?"item":"items"}</small></div>}
   </>}
  </section>;
 }
