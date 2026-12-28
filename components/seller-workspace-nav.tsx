@@ -4,8 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Bell, ChevronDown, CircleHelp, Gift, LayoutDashboard, ListChecks,
-  Mail, Menu, MessageCircle, PackagePlus, Settings2, Store, UserRound, X
+  CircleHelp, Gift, LayoutDashboard, ListChecks,
+  Menu, MessageCircle, PackagePlus, Settings2, Store, UserRound, X
 } from "lucide-react";
 import NotificationCenter from "@/components/notification-center";
 
@@ -20,7 +20,6 @@ export default function SellerWorkspaceNav({userId,isSeller=true,active}:Props){
   {key:"messages",label:"Messages",href:"/account/messages",icon:MessageCircle},
  ];
  const moreLinks=[
-  {label:"Notifications",href:"/account/notifications",icon:Bell},
   {label:"Giveaway requests",href:"/sell/giveaways",icon:Gift},
   {label:"Seller profile",href:"/sell/onboarding",icon:Store},
   {label:"Notification settings",href:"/account/notifications",icon:Settings2},
