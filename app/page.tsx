@@ -2,19 +2,21 @@
 
 import Link from "next/link";
 import BrandLogo from "@/components/brand-logo";
+import FeaturedProductsCarousel from "@/components/featured-products-carousel";
+import { createClient } from "@/lib/supabase/server";
 import {
   ArrowRight, ArrowUpRight, Backpack, BookOpen, Calculator, GraduationCap, HeartHandshake, Laptop, Menu, Search,
   ShieldCheck, Shirt, Sparkles, Tag, Users, PencilRuler,
 } from "lucide-react";
 
 const categories = [
-  { name: "Textbooks & revision", detail: "Course books, set texts and past papers", icon: BookOpen, tone: "sage", visual: "books", label: "LEARN" },
-  { name: "Uniforms & shoes", detail: "Uniform pieces, sportswear and shoes", icon: Shirt, tone: "peach", visual: "uniform", label: "SCHOOL WEAR" },
-  { name: "Bags & accessories", detail: "Backpacks, lunch bags and more", icon: Backpack, tone: "blue", visual: "bag", label: "EVERYDAY" },
-  { name: "Calculators", detail: "Scientific, basic and graphing calculators", icon: Calculator, tone: "yellow", visual: "maths", label: "CALCULATE" },
-  { name: "Maths & science", detail: "Geometry sets, lab tools and science kits", icon: PencilRuler, tone: "lavender", visual: "maths", label: "GET EQUIPPED" },
-  { name: "Stationery", detail: "Pens, notebooks and art supplies", icon: PencilRuler, tone: "lavender", visual: "stationery", label: "CREATE" },
-  { name: "Learning technology", detail: "Laptops, tablets and digital tools", icon: Laptop, tone: "mint", visual: "tech", label: "GO DIGITAL" },
+  { name: "Textbooks & revision", value: "textbooks", detail: "Course books, set texts and past papers", icon: BookOpen, tone: "sage", visual: "books", label: "LEARN" },
+  { name: "Uniforms & shoes", value: "uniforms", detail: "Uniform pieces, sportswear and shoes", icon: Shirt, tone: "peach", visual: "uniform", label: "SCHOOL WEAR" },
+  { name: "Bags & accessories", value: "bags", detail: "Backpacks, lunch bags and more", icon: Backpack, tone: "blue", visual: "bag", label: "EVERYDAY" },
+  { name: "Calculators", value: "calculators", detail: "Scientific, basic and graphing calculators", icon: Calculator, tone: "yellow", visual: "maths", label: "CALCULATE" },
+  { name: "Maths & science", value: "maths_science", detail: "Geometry sets, lab tools and science kits", icon: PencilRuler, tone: "lavender", visual: "maths", label: "GET EQUIPPED" },
+  { name: "Stationery", value: "stationery", detail: "Pens, notebooks and art supplies", icon: PencilRuler, tone: "lavender", visual: "stationery", label: "CREATE" },
+  { name: "Learning technology", value: "technology", detail: "Laptops, tablets and digital tools", icon: Laptop, tone: "mint", visual: "tech", label: "GO DIGITAL" },
 ];
 
 function Brand() { return <BrandLogo/>; }
@@ -57,8 +59,8 @@ function Hero() {
 
 function MarketplaceSection() {
   return <section id="marketplace" className="marketplace-section section-pad"><div className="page-wrap">
-    <div className="marketplace-intro"><div><span className="section-kicker">A MARKETPLACE BUILT AROUND SCHOOL LIFE</span><h2>What are you looking for?</h2><p>Explore the essentials learners use every day. Find something new, discover a pre-loved option, or pass an item on when it is no longer needed.</p></div><Link className="text-link" href="/categories">View all categories <ArrowRight size={16}/></Link></div>
-    <div className="product-grid">{categories.map((item,index)=>{return <Link className="product-card" href={`/search?category=${encodeURIComponent(item.name)}`} key={item.name}>
+    <div className="marketplace-intro"><div><span className="section-kicker">A MARKETPLACE BUILT AROUND SCHOOL LIFE</span><h2>What are you looking for?</h2><p>Explore the essentials learners use every day. Find something new, discover a pre-loved option, or pass an item on when it is no longer needed.</p></div><Link className="text-link" href="/search">View all categories <ArrowRight size={16}/></Link></div>
+    <div className="product-grid">{categories.map((item,index)=>{return <Link className="product-card" href={`/search?category=${item.value}`} key={item.name}>
       <ProductVisual type={item.visual}/><div className="product-card-body"><div className="product-card-meta"><span>{item.label}</span><span className="product-card-number">0{index+1}</span></div><h3>{item.name}</h3><p>{item.detail}</p><span className="product-card-link">Explore category <ArrowUpRight size={15}/></span></div>
     </Link>})}</div>
     <div className="marketplace-footnote"><ShieldCheck size={16}/><span>Listings are created by community members. Check item details and condition, ask questions, and agree on payment and handover directly.</span></div>
@@ -87,8 +89,10 @@ function SellBanner() {
   return <section className="sell-banner-section"><div className="page-wrap"><div className="sell-banner"><div className="sell-banner-mark"><GraduationCap size={34}/></div><div className="sell-banner-copy"><span>HAVE SCHOOL ITEMS TO PASS ON?</span><h2>Make space. Help another learner.</h2><p>List your first item and connect with someone who needs it.</p></div><Link className="button button-warm" href="/sell">List an item <ArrowUpRight size={17}/></Link></div></div></section>;
 }
 
-export default function HomePage() {
-  return <main><Header/><Hero/><MarketplaceSection/><WaysToUse/><HowItWorks/><SellBanner/>
+export default async function HomePage() {
+  const supabase = await createClient();
+  const { data: featuredProducts } = supabase ? await supabase.from("listings").select("id,title,category,condition,listing_type,price_kes,item_location,image_urls,item_variant").eq("status","active").order("created_at",{ascending:false}).limit(10) : { data: [] };
+  return <main><Header/><Hero/><MarketplaceSection/><FeaturedProductsCarousel products={featuredProducts || []}/><WaysToUse/><HowItWorks/><SellBanner/>
     <footer className="site-footer"><div className="page-wrap footer-main"><div className="footer-brand"><Brand/><p>The marketplace for learning essentials. Buy, sell, exchange and give school items a second life.</p><span>Made for Kenya&apos;s learning community.</span></div><div className="footer-column"><b>Marketplace</b><Link href="/search">Browse items</Link><Link href="/categories">Categories</Link><Link href="/sell">Sell an item</Link></div><div className="footer-column"><b>Community</b><Link href="#how-it-works">How it works</Link><Link href="/safety">Safety centre</Link><Link href="/help">Help & support</Link></div><div className="footer-column"><b>Your account</b><Link href="/login">Log in</Link><Link href="/register">Create account</Link><Link href="/account">My EduSoko</Link></div></div><div className="footer-bottom"><div className="page-wrap"><span>© {new Date().getFullYear()} EduSoko. All rights reserved.</span><span>Pass value forward <HeartHandshake size={14}/></span></div></div></footer>
   </main>;
 }
