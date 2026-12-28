@@ -26,7 +26,16 @@ export async function POST(request: Request) {
   try {
     const supabase = await createServerClient();
     if (!supabase) return json("Account services are unavailable.", 503);
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError) {
+      // Log only safe Auth error metadata; never log request cookies or tokens.
+      console.error("[paystack/charge] Supabase getUser failed:", {
+        name: authError.name,
+        message: authError.message,
+        status: authError.status,
+        code: authError.code,
+      });
+    }
     if (!user) return json("Sign in to continue.", 401);
     if (!user.email) return json("Add an email address to your EduSoko account before paying.", 400);
     const body = await request.json();
