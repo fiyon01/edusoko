@@ -105,12 +105,12 @@ $$;
 -- A person who requested a giveaway must be able to see its title/location
 -- after it becomes reserved or completed, without creating recursive RLS checks.
 create or replace function public.can_view_requested_giveaway(p_listing_id uuid)
-returns boolean language sql stable security definer set search_path = '' as $
+returns boolean language sql stable security definer set search_path = '' as $$
   select exists (
     select 1 from public.giveaway_requests gr
     where gr.listing_id = p_listing_id and gr.requester_id = (select auth.uid())
   );
-$;
+$$;
 revoke all on function public.can_view_requested_giveaway(uuid) from public;
 grant execute on function public.can_view_requested_giveaway(uuid) to anon, authenticated;
 
