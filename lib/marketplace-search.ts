@@ -4,9 +4,9 @@ const normalise = (value: string) =>
   value.toLowerCase().replace(/[^\w\s-]/g, " ").replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
 
 const calculatorTerms = [
-  "calculator", "calculators", "calc", "scientific calculator", "scientific calculators",
+  "calculator", "calculators", "calc", "scientific calculator", "scientific calculators", "scientific calc", "school calculator", "school calculators",
   "fx-82", "fx 82", "fx-83", "fx 83", "fx-85", "fx 85", "fx-991", "fx 991",
-  "fx-570", "fx 570", "casio fx", "casio", "canon f", "canon", "sharp", "el-w531", "el w531", "graphing calculator", "basic calculator",
+  "fx-570", "fx 570", "fx991", "fx991ex", "fx991es", "fx991cw", "fx82ms", "fx82es", "fx570es", "fx570ms", "casio fx", "casio", "canon f", "canon", "sharp", "el-w531", "el w531", "graphing calculator", "basic calculator",
 ];
 
 export function marketplaceSearchFilter(input: string): string | null {
@@ -22,7 +22,7 @@ export function marketplaceSearchFilter(input: string): string | null {
     if (!safe) continue;
     for (const field of fields) clauses.add(field + ".ilike.%" + safe + "%");
   }
-  if (terms.size > 1) clauses.add("category.eq.calculators");
+  if (/(^|\\b)(calculator|calculators|calc)(\\b|$)/.test(term) || /^(fx[- ]?\\d+|casio)$/.test(term) || /^(scientific|graphing) calculator/.test(term)) clauses.add("category.eq.calculators");
   return Array.from(clauses).join(",");
 }
 
