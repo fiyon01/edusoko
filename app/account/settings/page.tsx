@@ -1,0 +1,59 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { ArrowRight, Bell, LockKeyhole, Mail, ShieldCheck, Store, UserRound } from "lucide-react";
+import SellerWorkspaceNav from "@/components/seller-workspace-nav";
+import NotificationPreferences from "@/components/notification-preferences";
+import { createClient } from "@/lib/supabase/server";
+
+export const metadata={title:"Settings | EduSoko"};
+export default async function AccountSettingsPage(){
+ const supabase=await createClient();
+ if(!supabase)redirect("/login");
+ const {data:{user}}=await supabase.auth.getUser();
+ if(!user)redirect("/login?next=/account/settings");
+ const [{data:profile},{data:seller}]=await Promise.all([
+  supabase.from("profiles").select("full_name,account_type").eq("id",user.id).maybeSingle(),
+  supabase.from("seller_profiles").select("display_name,seller_type,public_location,status").eq("user_id",user.id).maybeSingle()
+ ]);
+ const fullName=profile?.full_name||user.user_metadata?.full_name||"Not added";
+ const accountType=profile?.account_type||"buyer";
+ return <main className="seller-dashboard">
+  <SellerWorkspaceNav userId={user.id} isSeller={Boolean(seller)} active="notifications"/>
+  <div className="seller-dashboard-main seller-workspace-page-main account-settings-main">
+   <div className="seller-dashboard-top"><div><span className="seller-dashboard-eyebrow">YOUR ACCOUNT</span><h1>Settings</h1><p>Manage your identity, seller details, notifications and account security.</p></div></div>
+   <div className="account-settings-layout">
+    <div className="account-settings-primary">
+     <section className="seller-dashboard-card account-settings-card">
+      <div className="account-settings-section-heading"><span><UserRound size={18}/></span><div><h2>Personal information</h2><p>Details connected to your EduSoko account.</p></div></div>
+      <div className="account-settings-rows">
+       <div><small>Full name</small><b>{fullName}</b></div>
+       <div><small>Email address</small><b>{user.email||"Not available"}</b><span className={user.email_confirmed_at?"account-security-state is-good":"account-security-state is-warning"}>{user.email_confirmed_at?"Email confirmed":"Email confirmation pending"}</span></div>
+       <div><small>Account type</small><b>{accountType==="seller"?"Buyer and seller":"Buyer"}</b></div>
+      </div>
+     </section>
+     <section className="seller-dashboard-card account-settings-card">
+      <div className="account-settings-section-heading"><span><Store size={18}/></span><div><h2>Seller profile</h2><p>Your public-facing details and collection arrangements.</p></div></div>
+      {seller?<><div className="account-settings-rows"><div><small>Display name</small><b>{seller.display_name||"Not added"}</b></div><div><small>Seller type</small><b>{seller.seller_type==="business"?"Business":"Individual"}</b></div><div><small>Public location</small><b>{seller.public_location||"Not added"}</b></div><div><small>Profile status</small><b>{seller.status==="suspended"?"Restricted":seller.status==="approved"?"Ready":"In progress"}</b></div></div><Link className="account-settings-action" href="/sell/onboarding">Edit seller profile <ArrowRight size={15}/></Link></>:<div className="account-settings-callout"><p>You have not set up a seller profile. You can still browse and request items.</p><Link className="account-settings-action" href="/sell/onboarding">Set up seller profile <ArrowRight size={15}/></Link></div>}
+     </section>
+     <section className="seller-dashboard-card account-settings-card account-notification-settings-card">
+      <div className="account-settings-section-heading"><span><Bell size={18}/></span><div><h2>Notifications</h2><p>Choose the updates EduSoko should send and where.</p></div></div>
+      <NotificationPreferences userId={user.id}/>
+     </section>
+    </div>
+    <aside className="account-settings-aside">
+     <section className="seller-dashboard-card account-settings-card">
+      <div className="account-settings-section-heading"><span><LockKeyhole size={18}/></span><div><h2>Security & privacy</h2><p>How your account information is protected.</p></div></div>
+      <div className="account-settings-info"><ShieldCheck size={17}/><p>Your email confirmation helps protect account access. Stronger seller identity checks may be requested for additional trust privileges and higher-risk activity.</p></div>
+      <div className="account-settings-info"><Mail size={17}/><p>Your private contact details and identity information are not displayed as public seller details.</p></div>
+      <Link className="account-settings-action" href="/safety">Read marketplace safety guidance <ArrowRight size={15}/></Link>
+     </section>
+     <section className="seller-dashboard-card account-settings-card">
+      <div className="account-settings-section-heading"><span><ShieldCheck size={18}/></span><div><h2>Account help</h2><p>Need help with a listing, giveaway or account issue?</p></div></div>
+      <Link className="account-settings-action" href="/help">Visit help centre <ArrowRight size={15}/></Link>
+      <Link className="account-settings-action" href="/safety">Marketplace safety <ArrowRight size={15}/></Link>
+     </section>
+    </aside>
+   </div>
+  </div>
+ </main>;
+}
