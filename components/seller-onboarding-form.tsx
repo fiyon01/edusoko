@@ -6,8 +6,8 @@ import { createClient } from "@/lib/supabase/client";
 import BrandLogo from "@/components/brand-logo";
 
 type SellerType = "individual" | "parent_guardian" | "bookshop" | "school_supplier" | "registered_business";
-type SellerForm = { fullName:string; phone:string; displayName:string; sellerType:SellerType; location:string; bio:string; pickup:boolean; delivery:boolean };
-const initialForm:SellerForm = {fullName:"",phone:"",displayName:"",sellerType:"individual",location:"",bio:"",pickup:true,delivery:false};
+type SellerForm = { fullName:string; phone:string; displayName:string; sellerType:SellerType; location:string; bio:string; pickup:boolean; delivery:boolean; storeEnabled:boolean; storeName:string; storeDescription:string };
+const initialForm:SellerForm = {fullName:"",phone:"",displayName:"",sellerType:"individual",location:"",bio:"",pickup:true,delivery:false,storeEnabled:false,storeName:"",storeDescription:""};
 const sellerTypes:{value:SellerType;label:string;hint:string}[] = [
  {value:"individual",label:"Just me",hint:"I have one or a few items to sell"},
  {value:"parent_guardian",label:"Parent / guardian",hint:"I’m selling items my family has outgrown"},
@@ -29,7 +29,7 @@ export default function SellerOnboardingForm({userId,email,emailVerified,initial
   if(form.fullName.trim().length<2||form.displayName.trim().length<2||form.location.trim().length<2)throw new Error("Add your name, the name buyers will see and your general area to continue.");
   const {error:pe}=await supabase.from("profiles").upsert({id:userId,full_name:form.fullName.trim(),phone:form.phone.trim()||null,account_type:"seller"});
   if(pe)throw pe;
-  const {error:se}=await supabase.from("seller_profiles").upsert({user_id:userId,display_name:form.displayName.trim(),seller_type:form.sellerType,public_location:form.location.trim(),bio:form.bio.trim(),pickup_available:form.pickup,delivery_available:form.delivery,status:initialData.status==="suspended"?"suspended":"approved"});
+  const {error:se}=await supabase.from("seller_profiles").upsert({user_id:userId,display_name:form.displayName.trim(),seller_type:form.sellerType,public_location:form.location.trim(),bio:form.bio.trim(),pickup_available:form.pickup,delivery_available:form.delivery,store_enabled:form.storeEnabled,store_name:form.storeEnabled?form.storeName.trim()||form.displayName.trim():null,store_description:form.storeEnabled?form.storeDescription.trim():null,status:initialData.status==="suspended"?"suspended":"approved"});
   if(se)throw se;
  }
  function continueStep(event:FormEvent<HTMLFormElement>){event.preventDefault();setError("");setMessage("");
@@ -65,6 +65,7 @@ export default function SellerOnboardingForm({userId,email,emailVerified,initial
      </div>
      <div className="seller-delivery-choice"><b>How can buyers receive an item?</b><label><input type="checkbox" checked={form.pickup} onChange={e=>update("pickup",e.target.checked)}/> Collection from an agreed public place</label><label><input type="checkbox" checked={form.delivery} onChange={e=>update("delivery",e.target.checked)}/> I can arrange delivery</label></div>
      <div className="seller-wizard-private-note"><ShieldCheck size={17}/><span>Your exact address is never requested. Only the general area you choose appears on your seller page after approval.</span></div>
+     {["bookshop","school_supplier","registered_business"].includes(form.sellerType)&&<section className="seller-store-setup"><label className="seller-store-toggle"><input type="checkbox" checked={form.storeEnabled} onChange={e=>update("storeEnabled",e.target.checked)}/><span><b>Create a public business store</b><small>Give your business a dedicated page and one link to share with customers.</small></span></label>{form.storeEnabled&&<div className="seller-wizard-fields"><label className="seller-wizard-field-wide">Store name<input value={form.storeName} onChange={e=>update("storeName",e.target.value)} maxLength={100} placeholder={form.displayName||"Your business name"}/></label><label className="seller-wizard-field-wide">Store introduction <span className="seller-optional">Optional</span><textarea value={form.storeDescription} onChange={e=>update("storeDescription",e.target.value)} maxLength={500} rows={3} placeholder="What learning essentials does your business offer?"/></label></div>}</section>}
     </section>}
     {step===3&&<section className="seller-wizard-panel"><div className="seller-wizard-panel-heading"><span>03 — KEEPING EDUSOKO SAFE</span><h2>An optional identity check for extra trust.</h2><p>You can publish ordinary listings after confirming your email. A National ID check is optional for additional trust privileges and higher-risk activity. You do not need a shop or registered business to sell here.</p></div>
      {identityStatus==="pending"||identityStatus==="approved"?<div className="seller-identity-complete"><span className="seller-identity-complete-icon"><CheckCircle2 size={25}/></span><div><h3>{identityStatus==="approved"?"You’re verified!":"Your ID is with our team."}</h3><p>{identityStatus==="approved"?"Your seller identity check has been approved.":"We’ll review your seller identity. You can continue to your account while that happens."}</p>{identityLastFour&&<small>ID ending {identityLastFour}</small>}</div></div>:
