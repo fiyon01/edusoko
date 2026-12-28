@@ -10,8 +10,8 @@ const categories = [
   ['technology','Learning technology'],['school_equipment','School equipment'],['other','Other'],
 ] as const;
 const types = [['all','All listing types'],['sale','For sale'],['exchange','Exchange'],['giveaway','Giveaways']] as const;
-const label = (value:string) => value.replaceAll('_',' ').replace(/\\b\\w/g, c => c.toUpperCase());
-const cleanTerm = (value:string) => value.replace(/[,%()*\\\\]/g,' ').replace(/[\\u0000-\\u001f]/g,' ').replace(/\\s+/g,' ').trim().slice(0,80);
+const label = (value:string) => value.replaceAll('_',' ').replace(/\b\w/g, c => c.toUpperCase());
+const cleanTerm = (value:string) => value.replace(/[,%()*\\]/g,' ').replace(/[\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0,80);
 
 export const metadata = { title: 'Browse school essentials | EduSoko', description: 'Search textbooks, calculators, uniforms, bags, stationery and other learning essentials on EduSoko.' };
 
