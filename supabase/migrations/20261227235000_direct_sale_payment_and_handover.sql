@@ -22,9 +22,11 @@ create table if not exists public.marketplace_transactions (
   dispute_details text not null default '' check (char_length(dispute_details) <= 1000),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint marketplace_transaction_participants_distinct check (buyer_id <> seller_id),
-  constraint marketplace_transaction_conversation_unique unique (conversation_id)
+  constraint marketplace_transaction_participants_distinct check (buyer_id <> seller_id)
 );
+create unique index if not exists marketplace_transactions_one_active_conversation_idx
+  on public.marketplace_transactions(conversation_id)
+  where status <> 'cancelled';
 create unique index if not exists marketplace_transactions_one_open_sale_idx
   on public.marketplace_transactions(listing_id)
   where status not in ('cancelled');
