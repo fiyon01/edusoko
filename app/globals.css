@@ -908,3 +908,89 @@ a { color: inherit; text-decoration: none; }
 }
 @media(max-width:380px){.seller-overview-metrics .seller-metric{padding:11px}.seller-overview-metrics .seller-metric>b{font-size:26px}.seller-quick-action{min-height:132px}.seller-recent-status{max-width:65px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){.seller-quick-action,.seller-overview-metrics .seller-metric,.seller-mobile-more-sheet{transition:none;animation:none}}
+
+
+/* EduSoko shared brand lockup inside authenticated workspaces */
+.seller-workspace-header .seller-brand-lockup{display:inline-flex;align-items:center;gap:9px;flex:0 0 auto}
+.seller-workspace-header .seller-brand-lockup .brand-symbol{width:37px;height:37px;border-radius:10px}
+.seller-workspace-header .seller-brand-lockup .brand-word{font-size:23px}
+
+/* Seller overview: action and activity first, inventory lives on Products */
+.seller-overview-heading-actions{display:flex;align-items:center;gap:13px}
+.seller-status-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #dce8de;border-radius:7px;background:#f7faf7;color:#356348;font-size:10px;font-weight:800;white-space:nowrap}
+.seller-status-chip i{width:7px;height:7px;border-radius:50%;background:#36965d}
+.seller-status-chip.is-warning{border-color:#f0dfc6;background:#fffaf1;color:#966222}
+.seller-status-chip.is-warning i{background:#d58b37}
+.seller-overview-metrics .seller-metric{min-width:0}
+.seller-overview-metrics .seller-profile-metric{background:#f8faf8}
+.seller-overview-activity-layout{grid-template-columns:minmax(0,1.45fr) minmax(290px,.8fr)}
+.seller-activity-card{min-height:290px;padding:20px}
+.seller-activity-empty{display:flex;align-items:flex-start;gap:12px;padding:24px 4px}
+.seller-activity-empty>span{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:10px;background:#edf4ed;color:var(--green)}
+.seller-activity-empty b{display:block;color:var(--navy);font-size:12px}
+.seller-activity-empty p{margin:5px 0 0;color:#78867e;font-size:10px;line-height:1.6}
+.seller-activity-list{display:grid}
+.seller-activity-list>a{display:flex;align-items:flex-start;gap:10px;padding:13px 2px;border-bottom:1px solid #eef1ee;color:#718078}
+.seller-activity-list>a:last-child{border-bottom:0}
+.seller-activity-list>a>svg{flex:0 0 auto;margin-top:5px;color:#91a096}
+.seller-activity-dot{flex:0 0 8px;width:8px;height:8px;margin-top:5px;border-radius:50%;background:#d8e0d9}
+.seller-activity-list>a.is-unread .seller-activity-dot{background:#c45c42;box-shadow:0 0 0 3px #faece8}
+.seller-activity-copy{display:grid;gap:4px;min-width:0;flex:1}
+.seller-activity-copy b{color:var(--navy);font-size:11px}
+.seller-activity-copy small{color:#77847c;font-size:10px;line-height:1.5}
+.seller-activity-copy time{color:#9aa39c;font-size:9px}
+.seller-profile-next-step{display:flex;align-items:flex-start;gap:6px!important;margin-top:9px!important;color:#966222!important;font-size:9px!important}
+.seller-profile-next-step svg{flex:0 0 auto;margin-top:1px}
+.seller-overview-heading-actions .seller-dashboard-primary{white-space:nowrap}
+
+/* Account settings: grouped by purpose, not a miscellaneous link list */
+.account-settings-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.8fr);gap:16px;align-items:start}
+.account-settings-primary,.account-settings-aside{display:grid;gap:15px;min-width:0}
+.account-settings-card{padding:21px}
+.account-settings-section-heading{display:flex;align-items:center;gap:11px;padding-bottom:15px;border-bottom:1px solid #edf1ed}
+.account-settings-section-heading>span{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:10px;background:#edf4ed;color:var(--green)}
+.account-settings-section-heading h2{margin:0;color:var(--navy);font-size:14px}
+.account-settings-section-heading p{margin:4px 0 0;color:#849087;font-size:10px;line-height:1.5}
+.account-settings-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.account-settings-rows>div{display:grid;align-content:start;gap:5px;min-width:0;padding:13px 0;border-bottom:1px solid #f0f2f0}
+.account-settings-rows small{color:#8a968e;font-size:9px}
+.account-settings-rows b{overflow-wrap:anywhere;color:var(--navy);font-size:11px}
+.account-security-state{font-size:9px;font-weight:700}
+.account-security-state.is-good{color:#28734c}.account-security-state.is-warning{color:#a36d28}
+.account-settings-action{display:inline-flex;align-items:center;gap:7px;margin-top:14px;color:var(--green);font-size:10px;font-weight:800}
+.account-settings-callout{padding:14px 0 0}
+.account-settings-callout p{margin:0;color:#78867e;font-size:10px;line-height:1.6}
+.account-settings-info{display:flex;align-items:flex-start;gap:9px;padding:13px 0;border-bottom:1px solid #f0f2f0}
+.account-settings-info svg{flex:0 0 auto;color:var(--green)}
+.account-settings-info p{margin:0;color:#738078;font-size:10px;line-height:1.65}
+.account-notification-settings-card .notification-settings{padding-top:14px}
+.account-settings-main .seller-dashboard-top{margin-bottom:22px}
+.seller-mobile-notification-slot{display:flex;align-items:center;justify-content:center;height:45px;color:#77847b;font-size:9px;font-weight:700}
+
+/* Keep one notification subscription; on phones its bell occupies the Alerts tab. */
+@media(max-width:760px){
+ .seller-workspace-header .seller-brand-lockup .brand-symbol{width:34px;height:34px}
+ .seller-workspace-header .seller-brand-lockup .brand-word{font-size:21px}
+ .seller-header-tools .notification-center{position:fixed;z-index:47;left:66.666667vw;bottom:0;width:16.666667vw;height:calc(65px + env(safe-area-inset-bottom));display:flex;align-items:flex-start;justify-content:center;padding-top:8px}
+ .seller-header-tools .notification-bell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;height:45px;border:0;border-radius:0;background:transparent;color:#77847b}
+ .seller-header-tools .notification-bell::after{content:"Alerts";font-size:9px;font-weight:700}
+ .seller-header-tools .notification-bell>svg{width:19px;height:19px}
+ .seller-header-tools .notification-bell:hover{background:transparent;color:var(--green)}
+ .seller-header-tools .notification-count{top:-1px;right:calc(50% - 20px)}
+ .seller-header-tools .notification-popover{position:fixed;top:auto;right:8px;bottom:calc(73px + env(safe-area-inset-bottom));width:min(390px,calc(100vw - 16px));max-height:min(70svh,560px)}
+ .seller-header-tools .notification-dismiss-layer{z-index:0}
+ .seller-mobile-nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .seller-mobile-notification-slot{font-size:0}
+ .seller-overview-heading-actions{width:100%;justify-content:space-between;gap:8px}
+ .seller-overview-heading-actions .seller-dashboard-primary{min-height:42px;padding:0 12px;font-size:10px}
+ .seller-overview-heading-actions .seller-status-chip{font-size:9px;padding:7px 8px}
+ .seller-overview-activity-layout,.account-settings-layout{grid-template-columns:1fr}
+ .seller-activity-card{min-height:0;padding:15px}
+ .account-settings-card{padding:16px}
+ .account-settings-rows{grid-template-columns:1fr}
+ .account-settings-main{padding-top:23px}
+}
+@media(max-width:380px){
+ .seller-overview-heading-actions{align-items:flex-start;flex-direction:column}
+ .seller-overview-heading-actions .seller-dashboard-primary{width:100%;justify-content:center}
+}
