@@ -3109,3 +3109,46 @@ a { color: inherit; text-decoration: none; }
 }
 @keyframes auth-loader-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.auth-transition-spinner{animation:none}}
+
+
+/* Messaging controls: private image attachments, message actions and inbox deletion */
+.messages-inbox-row{display:flex;align-items:center;gap:10px}
+.messages-inbox-row-link{display:flex;align-items:center;gap:12px;flex:1;min-width:0;color:inherit;text-decoration:none}
+.messages-delete-one,.messages-delete-all{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ border:1px solid #e6e9e6;border-radius:9px;background:#fff;color:#718078;
+ cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease
+}
+.messages-delete-one{width:34px;height:34px;flex:0 0 34px}
+.messages-delete-all{padding:8px 11px;font-size:11px;font-weight:750}
+.messages-delete-one:hover,.messages-delete-all:hover{border-color:#f0caca;background:#fff5f5;color:#b42318}
+.messages-delete-one:disabled,.messages-delete-all:disabled{opacity:.55;cursor:wait}
+.conversation-image-trigger{
+ display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;
+ border:0;border-radius:10px;background:transparent;color:#64756b;cursor:pointer
+}
+.conversation-image-trigger:hover{background:#edf5ef;color:#176b48}
+.conversation-image-trigger:disabled{opacity:.45;cursor:wait}
+.conversation-image-link{display:block;max-width:min(340px,100%);overflow:hidden;border-radius:12px;margin-bottom:8px}
+.conversation-image-link img{display:block;max-width:100%;max-height:300px;object-fit:contain;background:#f2f5f2}
+.conversation-message-actions{display:flex;gap:3px;align-self:flex-end;opacity:0;transition:opacity .15s ease}
+.conversation-message-row:hover .conversation-message-actions,.conversation-message-actions:focus-within{opacity:1}
+.conversation-message-actions button{
+ display:grid;place-items:center;width:27px;height:27px;border:1px solid #e5ebe6;border-radius:8px;background:#fff;color:#718078;cursor:pointer
+}
+.conversation-message-actions button:hover{color:#176b48;border-color:#c8ddcd}
+.conversation-edit-box{width:min(360px,100%);margin:7px 0;padding:9px;border:1px solid #dce8de;border-radius:12px;background:#fff}
+.conversation-edit-box textarea{width:100%;min-height:70px;resize:vertical;border:1px solid #e3eae4;border-radius:8px;padding:8px;font:inherit;font-size:13px}
+.conversation-edit-box>div{display:flex;justify-content:flex-end;gap:7px;margin-top:7px}
+.conversation-edit-box button{padding:6px 10px;border:1px solid #e3eae4;border-radius:7px;background:#fff;color:#526258;font-size:11px;font-weight:700}
+.conversation-edit-box button:last-child{background:#176b48;border-color:#176b48;color:#fff}
+.conversation-uploading{display:block;padding:5px 8px;color:#176b48;font-size:11px}
+.conversation-bubble p{overflow-wrap:anywhere}
+@media(max-width:700px){
+ .messages-inbox-row{gap:6px}
+ .messages-delete-one{width:32px;height:32px;flex-basis:32px}
+ .messages-delete-all{padding:7px 9px}
+ .conversation-message-actions{opacity:1}
+ .conversation-image-link{max-width:min(280px,78vw)}
+}
+@media(hover:none){.conversation-message-actions{opacity:1}}
