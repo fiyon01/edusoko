@@ -2,6 +2,7 @@ import {redirect} from "next/navigation";
 import Link from "next/link";
 import {createClient} from "@/lib/supabase/server";
 import AdminDeliveryQueue from "@/components/admin-delivery-queue";
+import AdminWorkspaceNav from "@/components/admin-workspace-nav";
 export const metadata={title:"Delivery coordination | EduSoko Admin"};
 export default async function AdminDeliveryPage(){
  const db=await createClient();if(!db)redirect("/login");const {data:{user}}=await db.auth.getUser();if(!user)redirect("/login");
@@ -10,7 +11,7 @@ export default async function AdminDeliveryPage(){
   db.from("delivery_requests").select("id,transaction_id,buyer_id,seller_id,status,quote_kes,quote_payer,quote_note,created_at,quoted_at,buyer_quote_accepted_at,seller_quote_accepted_at,rider_user_id,rider_name,rider_phone,rider_vehicle,tracking_code").not("status","in",'("cancelled","quote_declined")').order("created_at",{ascending:false}).limit(100),
   db.from("rider_profiles").select("user_id,full_name,phone,vehicle_type,vehicle_registration,service_area").eq("status","active").order("full_name")
  ]);
- if(error)return <main className="admin-review-page"><div className="admin-review-wrap"><h1>Delivery queue unavailable</h1><p>Apply the optional delivery and rider management migrations, then refresh.</p></div></main>;
+ if(error)return <main className="admin-review-page"><AdminWorkspaceNav active="deliveries"/><div className="admin-review-wrap"><h1>Delivery queue unavailable</h1><p>Apply the optional delivery and rider management migrations, then refresh.</p></div></main>;
  const ids=(requests||[]).map(x=>x.id),userIds=[...new Set((requests||[]).flatMap(x=>[x.buyer_id,x.seller_id]))];
  const [{data:locations},{data:profiles}]=await Promise.all([
   ids.length?db.from("delivery_locations").select("delivery_request_id,location_type,address_label,landmark,latitude,longitude").in("delivery_request_id",ids):Promise.resolve({data:[]}),
