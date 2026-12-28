@@ -70,12 +70,14 @@ create or replace function public.admin_quote_delivery_calculated(
   p_adjustment_kes integer default 0, p_quote_note text default ''
 ) returns integer language plpgsql security definer set search_path = '' as $$
 declare d public.delivery_requests%rowtype; t public.marketplace_transactions%rowtype;
-  pricing public.delivery_pricing_settings%rowtype; distance_fee integer; final_fee integer;
+  pricing public.delivery_pricing_settings%rowtype; distance_km numeric(8,2); distance_fee integer; final_fee integer;
 begin
   if auth.uid() is null or not public.is_app_admin() then raise exception 'Administrator access required.'; end if;
   if p_road_distance_km is null or p_road_distance_km <= 0 or p_road_distance_km > 500 then
     raise exception 'Enter a valid verified road distance in kilometres.';
   end if;
+  distance_km := round(p_road_distance_km,2);
+  if distance_km <= 0 then raise exception 'Road distance must be at least 0.01 km.'; end if;
   if p_adjustment_kes is null or p_adjustment_kes < -100000 or p_adjustment_kes > 100000 then
     raise exception 'Enter a valid adjustment amount.';
   end if;
@@ -93,7 +95,7 @@ begin
      or not exists(select 1 from public.delivery_locations l where l.delivery_request_id=d.id and l.location_type='dropoff') then
     raise exception 'Both pickup and delivery locations are required before quoting.';
   end if;
-  distance_fee := ceil(p_road_distance_km * pricing.rate_per_km_kes)::integer;
+  distance_fee := ceil(distance_km * pricing.rate_per_km_kes)::integer;
   final_fee := greatest(pricing.minimum_fare_kes, pricing.base_fee_kes + distance_fee + p_adjustment_kes);
   if final_fee < 1 or final_fee > 100000 then raise exception 'Calculated delivery fee is outside the permitted range.'; end if;
   update public.delivery_requests set status='quote_offered',quote_kes=final_fee,quote_payer='buyer',
@@ -101,7 +103,7 @@ begin
     buyer_quote_accepted_at=null,seller_quote_accepted_at=null,
     seller_package_ready_at=null,seller_package_ready_by=null,seller_package_ready_note='',
     delivery_payment_status='unpaid',delivery_payment_reference=null,delivery_payment_paid_at=null,
-    route_distance_km=p_road_distance_km,quote_base_fee_kes=pricing.base_fee_kes,
+    route_distance_km=distance_km,quote_base_fee_kes=pricing.base_fee_kes,
     quote_distance_fee_kes=distance_fee,quote_adjustment_kes=p_adjustment_kes,
     quote_minimum_fare_kes=pricing.minimum_fare_kes,quote_pricing_version=pricing.version
   where id=d.id;
