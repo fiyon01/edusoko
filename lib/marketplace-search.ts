@@ -1,12 +1,12 @@
 const fields = ["title", "description", "subject", "brand", "item_variant"] as const;
 
 const normalise = (value: string) =>
-  value.toLowerCase().replace(/[,%()*\\]/g, " ").replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+  value.toLowerCase().replace(/[^\\w\\s-]/g, " ").replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
 
 const calculatorTerms = [
   "calculator", "calculators", "calc", "scientific calculator", "scientific calculators",
   "fx-82", "fx 82", "fx-83", "fx 83", "fx-85", "fx 85", "fx-991", "fx 991",
-  "fx-570", "fx 570", "casio fx", "canon f", "graphing calculator", "basic calculator",
+  "fx-570", "fx 570", "casio fx", "casio", "canon f", "canon", "sharp", "el-w531", "el w531", "graphing calculator", "basic calculator",
 ];
 
 export function marketplaceSearchFilter(input: string): string | null {
