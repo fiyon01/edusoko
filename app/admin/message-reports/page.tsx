@@ -15,7 +15,7 @@ export default async function AdminMessageReportsPage(){
  const {data:reports,error}=await supabase.from("conversation_reports")
   .select("id,conversation_id,reporter_id,reported_user_id,message_id,reason,details,status,admin_note,created_at,reviewed_at")
   .order("created_at",{ascending:false}).limit(100);
- if(error)return <main className="admin-review-page"><div className="admin-review-wrap"><h1>Safety queue unavailable</h1><p>Could not load messaging reports. Confirm the messaging safety migration has been applied.</p></div></main>;
+ if(error)return <main className="admin-review-page"><AdminWorkspaceNav active="reports"/><div className="admin-review-wrap"><h1>Safety queue unavailable</h1><p>Could not load messaging reports. Confirm the messaging safety migration has been applied.</p></div></main>;
  const reportIds=(reports||[]).map(r=>r.id);
  const {data:evidenceRows}=reportIds.length?await supabase.rpc("get_conversation_report_evidence",{p_report_ids:reportIds}):{data:[] as {report_id:string;message_id:string;sender_id:string;body:string;created_at:string}[]};
  const evidenceByReport=new Map<string,typeof evidenceRows>();
