@@ -35,6 +35,27 @@ from _conversation_pair_merge m
 join public.conversation_listings cl on cl.conversation_id=m.duplicate_id
 where m.duplicate_id<>m.canonical_id
 on conflict do nothing;
+
+-- Preserve an existing successful connection-fee unlock when duplicate threads merge.
+with fee_candidates as (
+ select p.id,m.canonical_id,
+  row_number() over(partition by p.buyer_id,m.canonical_id,
+   case when p.status='paid' then 'paid' when p.status in ('pending','initiated') then 'open' else p.status end
+   order by p.created_at desc,p.id desc) as rn
+ from public.connection_fee_payments p
+ join _conversation_pair_merge m on m.duplicate_id=p.conversation_id
+ where m.duplicate_id<>m.canonical_id
+)
+update public.connection_fee_payments p
+set conversation_id=f.canonical_id
+from fee_candidates f
+where p.id=f.id and f.rn=1
+ and not exists(
+  select 1 from public.connection_fee_payments existing
+  where existing.conversation_id=f.canonical_id and existing.buyer_id=p.buyer_id
+   and ((p.status='paid' and existing.status='paid')
+    or (p.status in ('pending','initiated') and existing.status in ('pending','initiated')))
+ );
 update public.messages msg
 set conversation_id=m.canonical_id
 from _conversation_pair_merge m
@@ -63,6 +84,11 @@ where c.id=m.duplicate_id and m.duplicate_id<>m.canonical_id;
 
 -- One conversation per pair. Advisory locking serializes simultaneous opens
 -- from multiple products, tabs and devices.
+create index if not exists conversation_listings_listing_idx on public.conversation_listings(listing_id,conversation_id);
+create unique index if not exists conversations_one_visible_per_pair_idx
+ on public.conversations(buyer_id,seller_id)
+ where buyer_deleted_at is null and seller_deleted_at is null;
+
 create or replace function public.start_listing_conversation(p_listing_id uuid)
 returns uuid
 language plpgsql
