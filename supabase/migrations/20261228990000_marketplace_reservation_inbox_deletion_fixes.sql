@@ -22,7 +22,7 @@ alter table public.marketplace_transactions
 -- Snapshot the conversation unlock onto every sale transaction so delivery
 -- remains available after the chat and its fee-to-conversation link are deleted.
 create or replace function public.sync_connection_fee_unlock_to_transactions()
-returns trigger language plpgsql security definer set search_path='' as $
+returns trigger language plpgsql security definer set search_path='' as $$
 begin
  if new.status='paid' and new.paid_at is not null and new.conversation_id is not null then
   update public.marketplace_transactions set connection_fee_unlocked_at=coalesce(connection_fee_unlocked_at,new.paid_at)
@@ -30,7 +30,7 @@ begin
  end if;
  return new;
 end;
-$;
+$$;
 drop trigger if exists connection_fee_unlock_sync_transactions on public.connection_fee_payments;
 create trigger connection_fee_unlock_sync_transactions
 after insert or update on public.connection_fee_payments
