@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, Bell, CheckCircle2, CircleAlert, Gift, Handshake, Plus, ShieldCheck, Store, UserRound } from "lucide-react";
+import { ArrowRight, Bell, CheckCircle2, CircleAlert, Clock3, Gift, Handshake, Plus, ShieldCheck, Store, UserRound, WalletCards } from "lucide-react";
 import SellerWorkspaceNav from "@/components/seller-workspace-nav";
 import { createClient } from "@/lib/supabase/server";
 
@@ -13,14 +13,14 @@ export default async function AccountPage(){
  if(!supabase)return <main className="account-page"><div className="account-card"><h1>Account setup pending</h1><p>Connect the Supabase project to activate account sessions.</p><Link href="/">Back to EduSoko</Link></div></main>;
  const {data:{user}}=await supabase.auth.getUser();
  if(!user)redirect("/login?next=/account");
- const [{data:profile},{data:seller},{count:reservedCount},{count:completedCount},{count:giveawayRequestCount},{data:activity}]=await Promise.all([
+ const [{data:profile},{data:seller},{data:salesSummaryRows},{count:giveawayRequestCount},{data:activity}]=await Promise.all([
   supabase.from("profiles").select("full_name").eq("id",user.id).maybeSingle(),
   supabase.from("seller_profiles").select("display_name,seller_type,public_location,status,bio,pickup_available,delivery_available").eq("user_id",user.id).maybeSingle(),
-  supabase.from("listings").select("id",{count:"exact",head:true}).eq("seller_id",user.id).eq("status","reserved"),
-  supabase.from("listings").select("id",{count:"exact",head:true}).eq("seller_id",user.id).in("status",["sold","given_away"]),
+  supabase.rpc("seller_sales_summary"),
   supabase.from("giveaway_requests").select("id,listings!inner(seller_id)",{count:"exact",head:true}).eq("status","pending").eq("listings.seller_id",user.id),
   supabase.from("notifications").select("id,title,body,href,read_at,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(5)
  ]);
+ const salesSummary=(salesSummaryRows||[])[0] as {confirmed_sales_total:number;confirmed_sales_count:number;awaiting_payment_count:number;awaiting_handover_count:number;completed_sales_count:number}|undefined;
  const name=profile?.full_name||user.user_metadata?.full_name||user.email?.split("@")[0]||"there";
  const isSeller=Boolean(seller),sellerStatus=seller?.status||"not_started";
  const checks=[Boolean(seller?.display_name),Boolean(seller?.public_location),Boolean(seller?.bio&&seller.bio.trim().length>=30),seller?.pickup_available===true||seller?.delivery_available===true,Boolean(user.email_confirmed_at)];
@@ -33,16 +33,19 @@ export default async function AccountPage(){
   <div className="seller-dashboard-main seller-overview-main">
    <div className="seller-overview-heading"><div><span className="seller-dashboard-eyebrow">YOUR EDU SOKO WORKSPACE</span><h1>Good to see you, {name.split(" ")[0]}.</h1><p>Your activity, decisions and next steps — all in one place.</p></div><div className="seller-overview-heading-actions"><span className={sellerStatus==="suspended"?"seller-status-chip is-warning":"seller-status-chip"}><i/>{!isSeller?"Seller setup needed":sellerStatus==="suspended"?"Account restricted":sellerStatus==="approved"?"Ready to sell":"Profile in progress"}</span></div></div>
    {!isSeller?<section className="seller-activation-panel"><div className="seller-activation-icon"><Store size={24}/></div><div><span className="seller-dashboard-eyebrow">START WITH ONE ITEM</span><h2>Your seller space is ready when you are.</h2><p>You can sell one item, exchange it or give it away. You do not need to own a shop or register a business.</p></div><Link href="/sell/onboarding" className="seller-dashboard-primary">Set up seller profile <ArrowRight size={16}/></Link></section>:<>
-    <section className="seller-metrics-grid seller-overview-metrics" aria-label="Seller activity">
-     <article className="seller-metric"><span><Handshake size={15}/> Awaiting handover</span><b>{reservedCount||0}</b><small>Reserved items to complete</small><Link href="/sell/listings?status=reserved">Review handovers <ArrowRight size={13}/></Link></article>
-     <article className="seller-metric seller-metric-attention"><span><Gift size={15}/> Giveaway requests</span><b>{giveawayRequestCount||0}</b><small>People waiting for your decision</small><Link href="/sell/giveaways">Review requests <ArrowRight size={13}/></Link></article>
-     <article className="seller-metric"><span><CheckCircle2 size={15}/> Handovers completed</span><b>{completedCount||0}</b><small>Sales and free-item handovers</small><Link href="/sell/listings?status=completed">View history <ArrowRight size={13}/></Link></article>
+    <section className="seller-metrics-grid seller-overview-metrics" aria-label="Seller sales and activity">
+     <article className="seller-metric seller-metric-earnings"><span><WalletCards size={15}/> Confirmed sales value</span><b>{salesSummary?"KSh "+Number(salesSummary.confirmed_sales_total).toLocaleString("en-KE"):"—"}</b><small>{salesSummary?.confirmed_sales_count??"—"} sales · payment receipt confirmed by seller</small><Link href="/account/transactions">View transactions <ArrowRight size={13}/></Link></article>
+     <article className="seller-metric seller-metric-attention"><span><Clock3 size={15}/> Payment to confirm</span><b>{salesSummary?.awaiting_payment_count??"—"}</b><small>Buyer has not completed payment confirmation</small><Link href="/account/transactions">Review payments <ArrowRight size={13}/></Link></article>
+     <article className="seller-metric seller-metric-attention"><span><Handshake size={15}/> Handover to confirm</span><b>{salesSummary?.awaiting_handover_count??"—"}</b><small>Payment confirmed; both parties must confirm handover</small><Link href="/account/transactions">Complete handovers <ArrowRight size={13}/></Link></article>
+     <article className="seller-metric"><span><Gift size={15}/> Giveaway requests</span><b>{giveawayRequestCount||0}</b><small>People waiting for your decision</small><Link href="/sell/giveaways">Review requests <ArrowRight size={13}/></Link></article>
+     <article className="seller-metric"><span><CheckCircle2 size={15}/> Completed sales</span><b>{salesSummary?.completed_sales_count??"—"}</b><small>Payment and handover confirmed by both parties</small><Link href="/account/transactions">View completed sales <ArrowRight size={13}/></Link></article>
     </section>
     <section className="seller-quick-actions"><div className="seller-section-heading"><div><span className="seller-dashboard-eyebrow">COMMON TASKS</span><h2>What would you like to do?</h2></div></div>
      <div className="seller-quick-action-grid">
       <Link href="/sell/new" className="seller-quick-action seller-quick-action-featured"><span><Plus size={21}/></span><b>Add a product</b><small>Offer an item for sale or exchange</small><ArrowRight className="seller-action-arrow" size={17}/></Link>
       <Link href="/sell/new?type=giveaway" className="seller-quick-action"><span><Gift size={20}/></span><b>Give something away</b><small>Pass a useful school item on for free</small><ArrowRight className="seller-action-arrow" size={17}/></Link>
       <Link href="/sell/giveaways" className="seller-quick-action"><span><Handshake size={20}/></span><b>Review giveaway requests</b><small>Choose recipients and manage handovers</small><ArrowRight className="seller-action-arrow" size={17}/></Link>
+      <Link href="/account/transactions" className="seller-quick-action"><span><WalletCards size={20}/></span><b>Sales & handovers</b><small>Confirm payments and track collection</small><ArrowRight className="seller-action-arrow" size={17}/></Link>
       <Link href="/sell/onboarding" className="seller-quick-action"><span><UserRound size={20}/></span><b>Edit seller profile</b><small>Update your name, location and collection options</small><ArrowRight className="seller-action-arrow" size={17}/></Link>
      </div>
     </section>
@@ -60,7 +63,7 @@ export default async function AccountPage(){
      </aside>
     </div>
    </>}
-   <div className="seller-overview-footer-note"><ShieldCheck size={16}/><span>EduSoko does not hold buyer payments. Confirm money independently before handing over sold items. For giveaways, agree on a safe public collection point.</span></div>
+   <div className="seller-overview-footer-note"><ShieldCheck size={16}/><span>EduSoko never receives or holds buyer money. Sales value counts only when the seller confirms receipt; a sale completes only after both people confirm handover. Giveaways remain free.</span></div>
   </div>
  </main>;
 }
