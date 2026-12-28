@@ -3,7 +3,7 @@ import { SlidersHorizontal, ArrowLeft, ArrowRight, Package, MapPin } from 'lucid
 import BrandLogo from '@/components/brand-logo';
 import MarketplaceSearch from '@/components/marketplace-search';
 import { createClient } from '@/lib/supabase/server';
-import { marketplaceCategoryFilter, marketplaceSearchFilter } from '@/lib/marketplace-search';
+import { marketplaceSearchFilter } from '@/lib/marketplace-search';
 
 type SearchParams = { q?: string; category?: string; type?: string; sort?: string; page?: string };
 const categories = [
@@ -31,8 +31,7 @@ export default async function SearchPage({searchParams}:{searchParams:Promise<Se
   let loadError = false;
   if (supabase) {
     let query = supabase.from('listings').select('id,title,description,category,condition,listing_type,price_kes,brand,item_variant,item_location,image_urls,created_at', {count:'exact'}).eq('status','active');
-    if (category === 'calculators') { const categoryFilter = marketplaceCategoryFilter(category); if (categoryFilter) query = query.or(categoryFilter); }
-    else if (category !== 'all') query = query.eq('category',category);
+    if (category !== 'all') query = query.eq('category',category);
     if (type !== 'all') query = query.eq('listing_type',type);
     const term = cleanTerm(q);
     const searchFilter = marketplaceSearchFilter(term);
