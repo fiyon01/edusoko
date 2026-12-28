@@ -3,6 +3,7 @@ import { SlidersHorizontal, ArrowLeft, ArrowRight, Package, MapPin } from 'lucid
 import BrandLogo from '@/components/brand-logo';
 import MarketplaceSearch from '@/components/marketplace-search';
 import { createClient } from '@/lib/supabase/server';
+import { marketplaceCategoryFilter, marketplaceSearchFilter } from '@/lib/marketplace-search';
 
 type SearchParams = { q?: string; category?: string; type?: string; sort?: string; page?: string };
 const categories = [
@@ -30,10 +31,12 @@ export default async function SearchPage({searchParams}:{searchParams:Promise<Se
   let loadError = false;
   if (supabase) {
     let query = supabase.from('listings').select('id,title,description,category,condition,listing_type,price_kes,brand,item_variant,item_location,image_urls,created_at', {count:'exact'}).eq('status','active');
-    if (category !== 'all') query = query.eq('category',category);
+    if (category === 'calculators') { const categoryFilter = marketplaceCategoryFilter(category); if (categoryFilter) query = query.or(categoryFilter); }
+    else if (category !== 'all') query = query.eq('category',category);
     if (type !== 'all') query = query.eq('listing_type',type);
     const term = cleanTerm(q);
-    if (term) query = query.or('title.ilike.%'+term+'%,description.ilike.%'+term+'%,subject.ilike.%'+term+'%,brand.ilike.%'+term+'%,item_variant.ilike.%'+term+'%');
+    const searchFilter = marketplaceSearchFilter(term);
+    if (searchFilter) query = query.or(searchFilter);
     if (sort === 'price_low') query = query.order('price_kes',{ascending:true,nullsFirst:false});
     else if (sort === 'price_high') query = query.order('price_kes',{ascending:false,nullsFirst:false});
     else query = query.order('created_at',{ascending:false});
