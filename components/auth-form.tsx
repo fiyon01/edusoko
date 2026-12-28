@@ -125,7 +125,9 @@ export default function AuthForm({ mode }: { mode: Mode }) {
   }
 
   return (
-    <main className="auth-page">
+    <>
+      {busy && <div className="auth-transition-loader" role="status" aria-live="polite"><div className="auth-transition-card"><BrandLogo/><span className="auth-transition-spinner"/><b>{isSignup ? "Creating your EduSoko account" : "Signing you in"}</b><small>Please wait while we prepare your marketplace.</small></div></div>}
+      <main className="auth-page">
       <section className="auth-story">
         <BrandLogo className="auth-brand"/>
         <div className="auth-story-copy">
@@ -162,6 +164,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           <p className="auth-privacy-shortcut"><Link href="/privacy">Privacy & data protection</Link><span>·</span><Link href="/safety">Marketplace safety</Link></p>
         </div>
       </section>
-    </main>
+      </main>
+    </>
   );
 }
