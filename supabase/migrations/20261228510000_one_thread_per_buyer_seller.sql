@@ -25,7 +25,7 @@ on conflict do nothing;
 -- Consolidate historic duplicate threads into the oldest thread for each pair.
 -- Messages and message notifications move; old conversation rows remain as hidden
 -- records so existing transaction references are not broken.
-create temporary table _conversation_pair_merge on commit drop as
+create temporary table _conversation_pair_merge as
 select id as duplicate_id,
  first_value(id) over(partition by buyer_id,seller_id order by created_at asc,id asc) as canonical_id
 from public.conversations;
@@ -149,3 +149,5 @@ using (
 
 comment on table public.conversation_listings is
  'Products discussed within a single private buyer/seller conversation.';
+
+drop table if exists _conversation_pair_merge;
