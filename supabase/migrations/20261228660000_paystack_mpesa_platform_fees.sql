@@ -56,6 +56,7 @@ create unique index if not exists platform_payment_one_open_delivery_attempt_uid
   where purpose='delivery_fee' and status in ('pending','initiated');
 alter table public.platform_payment_attempts enable row level security;
 revoke all on public.platform_payment_attempts from anon,authenticated;
+grant all on public.platform_payment_attempts to service_role;
 
 -- Paystack webhooks are the only path that can confirm a payment.
 create or replace function public.confirm_paystack_platform_payment(
