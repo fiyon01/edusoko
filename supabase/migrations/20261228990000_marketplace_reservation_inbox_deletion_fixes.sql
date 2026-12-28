@@ -34,7 +34,7 @@ using(
 -- The shared buyer/seller thread must follow the product the buyer most
 -- recently selected. Keep the product context current when reusing the thread.
 create or replace function public.start_listing_conversation(p_listing_id uuid)
-returns uuid language plpgsql security definer set search_path='' as $
+returns uuid language plpgsql security definer set search_path='' as $$
 declare
  v_actor uuid:=auth.uid();
  v_item public.listings%rowtype;
@@ -64,7 +64,7 @@ begin
  on conflict on constraint conversation_listings_pkey do nothing;
  return v_conversation_id;
 end;
-$;
+$$;
 revoke all on function public.start_listing_conversation(uuid) from public,anon;
 grant execute on function public.start_listing_conversation(uuid) to authenticated;
 
