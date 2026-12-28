@@ -3609,3 +3609,53 @@ a { color: inherit; text-decoration: none; }
  .conversation-mobile-unlock-cta{display:none!important}
  .messages-split-chat .conversation-messages{padding-bottom:250px!important;scroll-padding-bottom:250px}
 }
+
+
+/* Inbox cards: spacious, full-width layout with a clear conversation hierarchy. */
+@media(min-width:761px){
+  .seller-dashboard-main.seller-messages-main{
+    width:min(1600px,84vw);
+    max-width:1600px;
+  }
+  .seller-messages-main .messages-inbox-toolbar,
+  .seller-messages-main .messages-inbox-summary,
+  .seller-messages-main .messages-inbox-list,
+  .seller-messages-main .messages-inbox-pagination,
+  .seller-messages-main .messages-safety-note{
+    width:100%;
+    max-width:none;
+  }
+  .seller-messages-main .messages-inbox-list{gap:12px}
+  .seller-messages-main .messages-inbox-row{
+    min-height:112px;
+    padding:19px 22px;
+    border-radius:16px;
+    border-color:#e3ebe4;
+    box-shadow:0 4px 16px rgba(23,43,77,.035);
+  }
+  .seller-messages-main .messages-inbox-row:hover{
+    transform:translateY(-2px);
+    border-color:#c5d9ca;
+    box-shadow:0 12px 28px rgba(23,43,77,.075);
+  }
+  .seller-messages-main .messages-inbox-row-link{
+    grid-template-columns:54px minmax(0,1fr) 9px;
+    gap:17px;
+  }
+  .seller-messages-main .messages-person-avatar{width:54px;height:54px;flex-basis:54px}
+  .seller-messages-main .messages-inbox-title b{font-size:15px}
+  .seller-messages-main .messages-product-title{font-size:12px}
+  .seller-messages-main .messages-inbox-copy p{font-size:13px;line-height:1.55}
+}
+@media(max-width:760px){
+  .seller-messages-main .messages-inbox-list{width:100%}
+  .seller-messages-main .messages-inbox-row{
+    width:100%;
+    min-height:96px;
+    padding:13px 12px;
+    border-radius:14px;
+    box-shadow:0 3px 12px rgba(23,43,77,.035);
+  }
+  .seller-messages-main .messages-inbox-row-link{width:100%;min-width:0}
+  .seller-messages-main .messages-inbox-copy p{overflow-wrap:anywhere}
+}
