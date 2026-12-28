@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Clock3, LoaderCircle, MapPin, Navigation, Radio, ShieldCheck, StopCircle, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import LocationMapPicker from "@/components/location-map-picker";
 
 type Pin = { id: string; label: string; landmark: string; latitude: number; longitude: number; created_by: string; created_at: string };
 type LiveLocation = { conversation_id: string; user_id: string; latitude: number; longitude: number; expires_at: string; updated_at: string };
@@ -192,8 +193,8 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
         <label>Location name, estate or building<input value={label} onChange={e => setLabel(e.target.value)} maxLength={120} placeholder="e.g. South B, near Hazina Estate" required/></label>
         <label>Landmark or directions <span>(optional)</span><input value={landmark} onChange={e => setLandmark(e.target.value)} maxLength={240} placeholder="e.g. Opposite the main gate"/></label>
         <button type="button" className="conversation-location-current" disabled={busy} onClick={() => void getMyLocation()}>{busy ? <LoaderCircle size={15}/> : <Navigation size={15}/>} Use my current location</button>
+        <LocationMapPicker latitude={latitude && Number.isFinite(Number(latitude)) ? Number(latitude) : null} longitude={longitude && Number.isFinite(Number(longitude)) ? Number(longitude) : null} onChange={(nextLatitude, nextLongitude) => { setLatitude(nextLatitude.toFixed(6)); setLongitude(nextLongitude.toFixed(6)); }} onPlaceSelect={place => { if (!label.trim() || label === "My current location") setLabel(place); }}/>
         <div className="conversation-location-coordinates"><label>Latitude<input inputMode="decimal" value={latitude} onChange={e => setLatitude(e.target.value)} placeholder="-1.2864" required/></label><label>Longitude<input inputMode="decimal" value={longitude} onChange={e => setLongitude(e.target.value)} placeholder="36.8172" required/></label></div>
-        {latitude && longitude && Number.isFinite(Number(latitude)) && Number.isFinite(Number(longitude)) && <div className="conversation-location-map"><iframe title="Pinned location preview" src={mapEmbed(Number(latitude), Number(longitude))} loading="lazy" referrerPolicy="no-referrer"/><a href={mapLink(Number(latitude), Number(longitude))} target="_blank" rel="noreferrer">Open larger map ↗</a></div>}
         <button type="submit" className="conversation-location-share-button" disabled={busy || label.trim().length < 3 || !latitude || !longitude}>{busy ? <LoaderCircle size={15}/> : <MapPin size={15}/>} Share pinned location</button>
       </form>
       <div className="conversation-live-share">
