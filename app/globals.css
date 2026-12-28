@@ -1113,3 +1113,60 @@ a { color: inherit; text-decoration: none; }
 .seller-nav-unread{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:20px;background:#c45c42;color:#fff;font-size:9px;font-weight:800}
 .seller-mobile-nav>a{position:relative}
 .seller-mobile-unread{position:absolute;top:0;right:calc(50% - 24px);display:grid;place-items:center;min-width:15px;height:15px;padding:0 3px;border:2px solid #fff;border-radius:20px;background:#c45c42;color:#fff;font-size:8px;font-style:normal;font-weight:800}
+
+/* Messaging safety controls */
+.conversation-safety-menu{position:relative;margin-left:8px}
+.conversation-safety-menu>button{width:38px;height:38px;border:1px solid var(--border,#e2e8f0);background:#fff;color:#475569;display:grid;place-items:center;cursor:pointer}
+.conversation-safety-popover{position:absolute;right:0;top:44px;z-index:30;width:210px;padding:6px;background:#fff;border:1px solid #e2e8f0;box-shadow:0 12px 32px #172b4d20}
+.conversation-safety-popover button{display:flex;align-items:center;gap:9px;width:100%;padding:11px 10px;border:0;background:#fff;text-align:left;color:#334155;cursor:pointer}
+.conversation-safety-popover button:hover{background:#f1f5f9}
+.conversation-safety-popover button:disabled{opacity:.55;cursor:not-allowed}
+.conversation-safety-notice{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#eff6ff;color:#1e3a8a;font-size:13px}
+.conversation-safety-notice button{border:0;background:transparent;color:inherit;cursor:pointer}
+.conversation-blocked-state{display:flex;align-items:center;gap:12px;padding:18px 20px;border-top:1px solid #e2e8f0;background:#f8fafc;color:#475569}
+.conversation-blocked-state div{display:grid;gap:3px}
+.conversation-blocked-state b{font-size:13px;color:#172b4d}
+.conversation-blocked-state span{font-size:12px}
+.conversation-modal-backdrop{position:fixed;inset:0;z-index:100;background:#0f172a80;display:grid;place-items:center;padding:18px}
+.conversation-report-modal{width:min(100%,480px);background:#fff;padding:24px;border:1px solid #e2e8f0;box-shadow:0 24px 70px #0f172a40}
+.conversation-report-heading{display:flex;justify-content:space-between;align-items:flex-start}
+.conversation-report-heading span{font-size:10px;letter-spacing:.13em;font-weight:700;color:#64748b}
+.conversation-report-heading h3{margin:5px 0 0;font-size:21px;color:#172b4d}
+.conversation-report-heading>button{border:0;background:transparent;padding:4px;cursor:pointer;color:#64748b}
+.conversation-report-modal>p{font-size:13px;line-height:1.6;color:#64748b;margin:12px 0 18px}
+.conversation-report-modal label{display:grid;gap:7px;margin:13px 0;font-size:12px;font-weight:650;color:#334155}
+.conversation-report-modal label span{font-weight:400;color:#64748b}
+.conversation-report-modal select,.conversation-report-modal textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;background:#fff;color:#172b4d;font:inherit;font-size:13px;min-width:0}
+.conversation-report-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.conversation-report-actions button{display:flex;align-items:center;gap:7px;padding:10px 14px;border:1px solid #cbd5e1;background:#fff;color:#334155;cursor:pointer;font-size:13px}
+.conversation-report-actions button[type=submit]{background:#172b4d;border-color:#172b4d;color:#fff}
+.conversation-report-actions button:disabled{opacity:.6}
+.admin-message-reports{margin-top:24px}
+.admin-message-report-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.admin-message-report-summary>div{padding:16px;background:#fff;border:1px solid #e2e8f0;display:grid;gap:4px}
+.admin-message-report-summary b{font-size:25px;color:#172b4d}
+.admin-message-report-summary span{font-size:12px;color:#64748b}
+.admin-message-report-list{display:grid;gap:14px}
+.admin-message-report-card{padding:20px;background:#fff;border:1px solid #e2e8f0}
+.admin-message-report-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.admin-message-report-top time{font-size:11px;color:#64748b}
+.admin-message-report-status{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;background:#f1f5f9;color:#475569;font-size:11px;text-transform:capitalize}
+.admin-message-report-status.status-open{background:#fff7ed;color:#9a3412}
+.admin-message-report-status.status-actioned{background:#ecfdf5;color:#166534}
+.admin-message-report-card h2{margin:12px 0;font-size:17px;color:#172b4d}
+.admin-message-report-parties{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 0;border-top:1px solid #eef2f7;border-bottom:1px solid #eef2f7}
+.admin-message-report-parties div{display:grid;gap:3px}
+.admin-message-report-parties small{font-size:10px;color:#64748b}
+.admin-message-report-parties b{font-size:13px;color:#334155}
+.admin-message-report-details{white-space:pre-wrap;font-size:13px;line-height:1.6;color:#475569}
+.admin-message-report-card label{display:grid;gap:6px;font-size:12px;font-weight:650;color:#334155}
+.admin-message-report-card textarea{width:100%;padding:10px;border:1px solid #cbd5e1;font:inherit;font-size:13px}
+.admin-message-report-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.admin-message-report-actions button{padding:8px 11px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;cursor:pointer}
+.admin-message-report-actions button:last-child{background:#172b4d;border-color:#172b4d;color:#fff}
+.admin-message-report-actions button:disabled{opacity:.5}
+.admin-message-reports-empty{padding:44px 20px;text-align:center;background:#fff;border:1px solid #e2e8f0;color:#64748b}
+.admin-message-reports-empty h2{font-size:18px;color:#172b4d}
+.admin-message-reports-empty p,.admin-message-report-error{font-size:13px}
+.admin-message-report-error{color:#b91c1c}
+@media(max-width:600px){.admin-message-report-summary{gap:7px}.admin-message-report-summary>div{padding:12px}.admin-message-report-summary b{font-size:21px}.admin-message-report-card{padding:14px}.conversation-report-modal{padding:19px}.conversation-product-link{display:none}}
