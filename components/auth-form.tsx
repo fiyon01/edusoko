@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Eye, EyeOff, LoaderCircle, ShieldCheck, ShoppingBag, Store } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import BrandLogo from "@/components/brand-logo";
@@ -16,6 +16,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
   const [name, setName] = useState("");
   const [accountType, setAccountType] = useState<AccountType>("buyer");
   const [email, setEmail] = useState("");
+  const [rememberedEmails, setRememberedEmails] = useState<string[]>([]);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -24,6 +25,10 @@ export default function AuthForm({ mode }: { mode: Mode }) {
   const [resendBusy, setResendBusy] = useState(false);
   const [error, setError] = useState("");
   const isSignup = mode === "signup";
+  useEffect(() => {
+    if (isSignup) return;
+    try { const saved = JSON.parse(window.localStorage.getItem("edusoko.remembered-accounts") || "[]"); if (Array.isArray(saved)) setRememberedEmails(saved.filter((item): item is string => typeof item === "string").slice(0, 4)); } catch { setRememberedEmails([]); }
+  }, [isSignup]);
   function confirmationRedirect(account: AccountType) {
     const configuredOrigin = process.env.NEXT_PUBLIC_SITE_URL?.trim();
     const productionOrigin = "https://edusoko.vercel.app";
@@ -81,6 +86,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           password,
         });
         if (authError) throw authError;
+        try { const key="edusoko.remembered-accounts"; const saved=JSON.parse(window.localStorage.getItem(key)||"[]"); const list=Array.isArray(saved)?saved.filter((item):item is string=>typeof item==="string"):[]; const updated=[email.trim().toLowerCase(),...list.filter(item=>item.toLowerCase()!==email.trim().toLowerCase())].slice(0,4); window.localStorage.setItem(key,JSON.stringify(updated)); setRememberedEmails(updated); } catch { /* Account selection is a convenience, not required for sign-in. */ }
         const next = params.get("next");
         const [{ data: profile }, { data: seller }] = await Promise.all([
           supabase.from("profiles").select("account_type").eq("id", signInData.user.id).maybeSingle(),
@@ -138,6 +144,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           <p className="auth-form-subtitle">{isSignup ? "Choose how you’ll use EduSoko. You can add the other role later." : "Enter your details to pick up where you left off."}</p>
           {params.get("message") === "confirm-email" && <p className="auth-message auth-success" role="status">Please confirm your email address before continuing. Open the link we sent you, then sign in again.</p>}
           {params.get("message") === "confirmation-failed" && <p className="auth-message auth-error" role="alert">That confirmation link could not be completed. Request a fresh email and try again.</p>}
+          {!isSignup && rememberedEmails.length>0 && <section className="remembered-accounts" aria-label="Previously used accounts"><span>CONTINUE WITH AN ACCOUNT</span><div>{rememberedEmails.map(account=><button type="button" key={account} onClick={()=>{setEmail(account);setPassword("");setError("");}} className={email.toLowerCase()===account.toLowerCase()?"is-selected":""}><span>{account.slice(0,1).toUpperCase()}</span><b>{account}</b></button>)}</div><small>Selecting an account fills its email only. Enter your password to sign in securely.</small></section>}
           <form className="auth-form" onSubmit={handleSubmit}>
             {isSignup && <><label>Full name<input autoComplete="name" value={name} onChange={event=>setName(event.target.value)} placeholder="Your name" required minLength={2} maxLength={80}/></label><fieldset className="account-type-field"><legend>I want to join as</legend><div className="account-type-options"><button type="button" className={accountType === "buyer" ? "account-type-option selected" : "account-type-option"} onClick={() => setAccountType("buyer")} aria-pressed={accountType === "buyer"}><ShoppingBag size={19}/><span><b>Buyer</b><small>Find and buy school essentials</small></span><i/></button><button type="button" className={accountType === "seller" ? "account-type-option selected" : "account-type-option"} onClick={() => setAccountType("seller")} aria-pressed={accountType === "seller"}><Store size={19}/><span><b>Seller</b><small>Sell one item or many — your choice</small></span><i/></button></div><p className="account-type-help">{accountType === "seller" ? "Anyone can sell — even just one item. No shop or business registration is needed. We use email confirmation and a seller identity check to help keep the marketplace safe." : "Browse school essentials, contact sellers and track your purchases. You can start selling later without creating another account."}</p></fieldset></>}
             <label>Email address<input type="email" autoComplete="email" value={email} onChange={event=>setEmail(event.target.value)} placeholder="you@example.com" required maxLength={254}/></label>
