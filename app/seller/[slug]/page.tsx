@@ -9,7 +9,8 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
  const {slug}=await params;const supabase=await createClient();if(!supabase)return {title:"Seller | EduSoko"};
  const {data:seller}=await supabase.from("seller_profiles").select("display_name,store_name,store_enabled,store_description").eq("public_slug",slug).eq("status","approved").maybeSingle();
  const name=seller?.store_enabled&&seller.store_name?seller.store_name:seller?.display_name;
- return {title:name?name+" | EduSoko":"Seller | EduSoko",description:seller?.store_description||"Explore learning essentials from this EduSoko seller."};
+ const description=seller?.store_description||"Explore learning essentials from this EduSoko seller.";
+ return {title:name?name+" | EduSoko":"Seller | EduSoko",description,alternates:{canonical:"/seller/"+slug},openGraph:{type:"website",title:name?name+" | EduSoko":"Seller | EduSoko",description,url:"/seller/"+slug},twitter:{card:"summary",title:name?name+" | EduSoko":"Seller | EduSoko",description}};
 }
 export default async function PublicSellerPage({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;const supabase=await createClient();if(!supabase)notFound();
