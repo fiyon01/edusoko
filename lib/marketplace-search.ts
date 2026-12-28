@@ -14,7 +14,7 @@ const calculatorTerms = [
 
 const isCalculatorSearch = (term: string) =>
   /(^|\b)(calculator|calculators|calc)(\b|$)/.test(term)
-  || /^(fx[- ]?\d+|casio)$/.test(term)
+  || /^(fx[- ]?\d+[a-z]*(?:\s+(?:plus|classwiz|ex|es))?|casio(?:\s+fx[- ]?\d+[a-z]*)?)$/.test(term)
   || /^(scientific|graphing|basic) calculator/.test(term);
 
 export function marketplaceSearchFilter(input: string): string | null {
