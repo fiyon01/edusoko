@@ -9,12 +9,15 @@ import {
 } from "lucide-react";
 import NotificationCenter from "@/components/notification-center";
 import SignOutButton from "@/components/sign-out-button";
-import BrandLogo from "@/components/brand-logo";\nimport { createClient } from "@/lib/supabase/client";
+import BrandLogo from "@/components/brand-logo";
+import { createClient } from "@/lib/supabase/client";
 
 type Props={userId:string;isSeller?:boolean;active:"overview"|"products"|"giveaways"|"messages"|"notifications";};
 export default function SellerWorkspaceNav({userId,isSeller=true,active}:Props){
  const pathname=usePathname();
- const [moreOpen,setMoreOpen]=useState(false);\n const [unreadMessages,setUnreadMessages]=useState(0);\n useEffect(()=>{const supabase=createClient();if(!supabase)return;let active=true;const refresh=async()=>{const {data}=await supabase.from("conversations").select("buyer_id,seller_id,buyer_last_read_at,seller_last_read_at,last_message_at,last_message_sender_id").or("buyer_id.eq."+userId+",seller_id.eq."+userId).limit(100);if(!active||!data)return;setUnreadMessages(data.filter(c=>{const readAt=c.buyer_id===userId?c.buyer_last_read_at:c.seller_last_read_at;return Boolean(c.last_message_at&&c.last_message_sender_id!==userId&&(!readAt||new Date(c.last_message_at)>new Date(readAt)));}).length);};void refresh();const channel=supabase.channel("message-badges-"+userId).on("postgres_changes",{event:"UPDATE",schema:"public",table:"conversations",filter:"buyer_id=eq."+userId},()=>void refresh()).on("postgres_changes",{event:"UPDATE",schema:"public",table:"conversations",filter:"seller_id=eq."+userId},()=>void refresh()).subscribe();return()=>{active=false;void supabase.removeChannel(channel);};},[userId]);
+ const [moreOpen,setMoreOpen]=useState(false);
+ const [unreadMessages,setUnreadMessages]=useState(0);
+ useEffect(()=>{const supabase=createClient();if(!supabase)return;let alive=true;const refresh=async()=>{const {data}=await supabase.from("conversations").select("buyer_id,seller_id,buyer_last_read_at,seller_last_read_at,last_message_at,last_message_sender_id").or("buyer_id.eq."+userId+",seller_id.eq."+userId).limit(100);if(!alive||!data)return;setUnreadMessages(data.filter(c=>{const readAt=c.buyer_id===userId?c.buyer_last_read_at:c.seller_last_read_at;return Boolean(c.last_message_at&&c.last_message_sender_id!==userId&&(!readAt||new Date(c.last_message_at)>new Date(readAt)));}).length);};void refresh();const channel=supabase.channel("message-badges-"+userId).on("postgres_changes",{event:"UPDATE",schema:"public",table:"conversations",filter:"buyer_id=eq."+userId},()=>void refresh()).on("postgres_changes",{event:"UPDATE",schema:"public",table:"conversations",filter:"seller_id=eq."+userId},()=>void refresh()).subscribe();return()=>{alive=false;void supabase.removeChannel(channel);};},[userId]);
  const links=[
   {key:"overview",label:"Overview",href:"/account",icon:LayoutDashboard},
   {key:"products",label:"Products",href:"/sell/listings",icon:ListChecks},
