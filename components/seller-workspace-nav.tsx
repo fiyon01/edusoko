@@ -31,7 +31,7 @@ export default function SellerWorkspaceNav({userId,isSeller=true,active}:Props){
   {label:"My giveaway requests",href:"/account/giveaways",icon:Gift},
   {label:"Seller profile",href:"/sell/onboarding",icon:Store},
   {label:"Settings",href:"/account/settings",icon:Settings2},
-  {label:"Marketplace",href:"/search",icon:PackagePlus},
+  ...(isSeller?[{label:"Marketplace",href:"/search",icon:PackagePlus}]:[]),
  ];
  return <>
   <header className="seller-workspace-header">
