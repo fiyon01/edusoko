@@ -138,16 +138,16 @@ export default function AuthForm({ mode, adminMode = false }: { mode: Mode; admi
 
   return (
     <>
-      {busy && <div className="auth-transition-loader" role="status" aria-live="polite"><div className="auth-transition-card"><BrandLogo/><span className="auth-transition-spinner"/><b>{isSignup ? "Creating your EduSoko account" : adminMode ? "Verifying administrator access" : "Signing you in"}</b><small>Please wait while we prepare your marketplace.</small></div></div>}
+      {busy && <div className="auth-transition-loader" role="status" aria-live="polite"><div className="auth-transition-card"><BrandLogo/><span className="auth-transition-spinner"/><b>{isSignup ? "Creating your EduSoko account" : adminMode ? "Verifying administrator access" : "Signing you in"}</b><small>{adminMode ? "Please wait while we verify your administrator account." : "Please wait while we prepare your marketplace."}</small></div></div>}
       <main className="auth-page">
       <section className="auth-story">
         <BrandLogo className="auth-brand"/>
         <div className="auth-story-copy">
-          <span className="auth-eyebrow">THE MARKETPLACE FOR LEARNING ESSENTIALS</span>
-          <h1>{isSignup ? <>School essentials.<br/><em>One soko.</em></> : <>Welcome back.<br/><em>Let’s continue.</em></>}</h1>
+          <span className="auth-eyebrow">{adminMode ? "EDUSOKO ADMINISTRATION" : "THE MARKETPLACE FOR LEARNING ESSENTIALS"}</span>
+          <h1>{isSignup ? <>School essentials.<br/><em>One soko.</em></> : adminMode ? <>Administrator<br/><em>sign in.</em></> : <>Welcome back.<br/><em>Let’s continue.</em></>}</h1>
           <p>{isSignup ? "Buy, sell, exchange and give away textbooks, uniforms, stationery and other school essentials." : adminMode ? "Secure access to EduSoko marketplace operations and administration." : "Access your conversations, purchases and seller workspace."}</p>
         </div>
-        <div className="auth-story-foot"><ShieldCheck size={17}/><span>One account. Choose Buyer or Seller when you join.</span></div>
+        <div className="auth-story-foot"><ShieldCheck size={17}/><span>{adminMode ? "Authorised administrators only. Access is verified securely." : "One account. Choose Buyer or Seller when you join."}</span></div>
         <div className="auth-decoration auth-decoration-one"/><div className="auth-decoration auth-decoration-two"/>
       </section>
 
@@ -159,7 +159,7 @@ export default function AuthForm({ mode, adminMode = false }: { mode: Mode; admi
           <p className="auth-form-subtitle">{isSignup ? "Choose how you’ll use EduSoko. You can add the other role later." : adminMode ? "Use your authorised administrator account to continue." : "Enter your details to pick up where you left off."}</p>
           {params.get("message") === "confirm-email" && <p className="auth-message auth-success" role="status">Please confirm your email address before continuing. Open the link we sent you, then sign in again.</p>}
           {params.get("message") === "confirmation-failed" && <p className="auth-message auth-error" role="alert">That confirmation link could not be completed. Request a fresh email and try again.</p>}
-          {!isSignup && rememberedEmails.length>0 && <section className="remembered-accounts" aria-label="Previously used accounts"><span>CONTINUE WITH AN ACCOUNT</span><div>{rememberedEmails.map(account=><button type="button" key={account} onClick={()=>{setEmail(account);setPassword("");setError("");}} className={email.toLowerCase()===account.toLowerCase()?"is-selected":""}><span>{account.slice(0,1).toUpperCase()}</span><b>{account}</b></button>)}</div><small>Selecting an account fills its email only. Enter your password to sign in securely.</small></section>}
+          {!isSignup && !adminMode && rememberedEmails.length>0 && <section className="remembered-accounts" aria-label="Previously used accounts"><span>CONTINUE WITH AN ACCOUNT</span><div>{rememberedEmails.map(account=><button type="button" key={account} onClick={()=>{setEmail(account);setPassword("");setError("");}} className={email.toLowerCase()===account.toLowerCase()?"is-selected":""}><span>{account.slice(0,1).toUpperCase()}</span><b>{account}</b></button>)}</div><small>Selecting an account fills its email only. Enter your password to sign in securely.</small></section>}
           <form className="auth-form" onSubmit={handleSubmit}>
             {isSignup && <><label>Full name<input autoComplete="name" value={name} onChange={event=>setName(event.target.value)} placeholder="Your name" required minLength={2} maxLength={80}/></label><fieldset className="account-type-field"><legend>I want to join as</legend><div className="account-type-options"><button type="button" className={accountType === "buyer" ? "account-type-option selected" : "account-type-option"} onClick={() => setAccountType("buyer")} aria-pressed={accountType === "buyer"}><ShoppingBag size={19}/><span><b>Buyer</b><small>Find and buy school essentials</small></span><i/></button><button type="button" className={accountType === "seller" ? "account-type-option selected" : "account-type-option"} onClick={() => setAccountType("seller")} aria-pressed={accountType === "seller"}><Store size={19}/><span><b>Seller</b><small>Sell one item or many — your choice</small></span><i/></button></div><p className="account-type-help">{accountType === "seller" ? "Anyone can sell — even just one item. No shop or business registration is needed. We use email confirmation and marketplace safety measures to help protect members." : "Browse school essentials, contact sellers and track your purchases. You can start selling later without creating another account."}</p></fieldset></>}
             <label>Email address<input type="email" autoComplete="email" value={email} onChange={event=>setEmail(event.target.value)} placeholder="you@example.com" required maxLength={254}/></label>
