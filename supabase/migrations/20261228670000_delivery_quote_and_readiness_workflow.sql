@@ -74,6 +74,9 @@ begin
     raise exception 'Enter a valid adjustment amount.';
   end if;
   if char_length(coalesce(p_quote_note,'')) > 500 then raise exception 'Quote note must be 500 characters or fewer.'; end if;
+  if p_adjustment_kes<>0 and char_length(trim(coalesce(p_quote_note,'')))<5 then
+    raise exception 'Explain any positive or negative quote adjustment in the note.';
+  end if;
   select * into pricing from public.delivery_pricing_settings where singleton;
   if not found or (pricing.base_fee_kes=0 and pricing.rate_per_km_kes=0 and pricing.minimum_fare_kes=0) then
     raise exception 'Configure the delivery pricing tariff before issuing quotes.';
