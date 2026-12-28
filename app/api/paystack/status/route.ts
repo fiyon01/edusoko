@@ -17,8 +17,19 @@ export async function GET(request: Request) {
   const id = params.get("id");
   if (!id || !["connection_fee", "delivery_fee"].includes(purpose || "")) return NextResponse.json({ error: "Payment reference required." }, { status: 400 });
 
+  let targetId = id;
+  if (purpose === "connection_fee") {
+    const { data: fee } = await admin.from("connection_fee_payments").select("id")
+      .eq("conversation_id", id).eq("buyer_id", user.id)
+      .order("created_at", { ascending: false }).limit(1).maybeSingle();
+    if (!fee) {
+      const { data: state } = await supabase.rpc("connection_fee_status", { p_conversation_id: id });
+      return NextResponse.json({ paid: Boolean(state?.[0]?.is_unlocked), state: state?.[0] || null });
+    }
+    targetId = fee.id;
+  }
   let query = admin.from("platform_payment_attempts").select("id,reference,amount_kes,status,created_at,updated_at,purpose,connection_fee_payment_id,delivery_request_id").eq("payer_id", user.id).eq("purpose", purpose);
-  query = purpose === "connection_fee" ? query.eq("connection_fee_payment_id", id) : query.eq("delivery_request_id", id);
+  query = purpose === "connection_fee" ? query.eq("connection_fee_payment_id", targetId) : query.eq("delivery_request_id", id);
   const { data: attempt } = await query.order("created_at", { ascending: false }).limit(1).maybeSingle();
   if (!attempt) {
     if (purpose === "connection_fee") {
