@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, LoaderCircle, Package, Search } from "lucide-react";
+import { ArrowRight, LoaderCircle, Package, Search, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { marketplaceSearchFilter } from "@/lib/marketplace-search";
 
@@ -40,6 +40,7 @@ export default function MarketplaceSearch({ className = "hero-search", placehold
   const [activeIndex, setActiveIndex] = useState(-1);
   const term = clean(value);
   const showPanel = focused && term.length >= 2;
+  const floating = focused || value.length > 0;
 
   useEffect(() => {
     if (term.length < 2) {
@@ -95,23 +96,27 @@ export default function MarketplaceSearch({ className = "hero-search", placehold
 
   return (
     <form ref={root} action="/search" method="get" className={"marketplace-autocomplete " + className} role="search" onSubmit={submit} onBlur={(event) => { if (!root.current?.contains(event.relatedTarget as Node)) setFocused(false); }}>
-      <Search size={20} aria-hidden="true" />
-      <input
-        name="q"
-        type="search"
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
-        onFocus={() => setFocused(true)}
-        onKeyDown={keyDown}
-        placeholder={placeholder}
-        aria-label="Search school essentials"
-        aria-autocomplete="list"
-        aria-expanded={showPanel}
-        aria-controls="marketplace-search-suggestions"
-        aria-activedescendant={activeIndex >= 0 ? "marketplace-search-option-" + activeIndex : undefined}
-        autoComplete="off"
-      />
-      <button type="submit">{buttonLabel} <ArrowRight size={16} /></button>
+      <span className="marketplace-search-icon"><Search size={19} aria-hidden="true" /></span>
+      <span className={"marketplace-search-field"+(floating?" is-floating":"")}>
+        <input
+          name="q"
+          type="search"
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          onFocus={() => setFocused(true)}
+          onKeyDown={keyDown}
+          placeholder=" "
+          aria-label={placeholder}
+          aria-autocomplete="list"
+          aria-expanded={showPanel}
+          aria-controls="marketplace-search-suggestions"
+          aria-activedescendant={activeIndex >= 0 ? "marketplace-search-option-" + activeIndex : undefined}
+          autoComplete="off"
+        />
+        <label>{placeholder}</label>
+        {value&&<button type="button" className="marketplace-search-clear" aria-label="Clear search" onClick={()=>{setValue("");setSuggestions([]);root.current?.querySelector("input")?.focus();}}><X size={15}/></button>}
+      </span>
+      <button type="submit" aria-label="Search listings">Search <ArrowRight size={16} /></button>
       {showPanel && (
         <div className="marketplace-search-dropdown" id="marketplace-search-suggestions" role="listbox" aria-label="Matching products">
           {loading ? <div className="marketplace-search-state"><LoaderCircle size={16} className="marketplace-search-spinner" /> Finding matching items…</div> : suggestions.length ? (
