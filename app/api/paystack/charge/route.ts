@@ -76,7 +76,7 @@ export async function POST(request: Request) {
         .eq("id", deliveryId).maybeSingle();
       if (!delivery || delivery.buyer_id !== user.id) return json("Only the buyer can pay the delivery fee.", 403);
       if (delivery.status !== "awaiting_payment" || !delivery.quote_kes ||
-          !delivery.buyer_quote_accepted_at || !delivery.seller_quote_accepted_at) {
+          !delivery.buyer_quote_accepted_at) {
         if (delivery?.delivery_payment_status === "paid") return NextResponse.json({ paid: true });
         return json("Both participants must accept the delivery quote before payment.");
       }
