@@ -255,7 +255,7 @@ create or replace function public.raise_sale_transaction_issue(
   p_details text default ''
 )
 returns void language plpgsql security definer set search_path = '' as $$
-declare t public.marketplace_transactions%rowtype;
+declare t public.marketplace_transactions%rowtype; admin_row record;
 begin
   select * into t from public.marketplace_transactions where id = p_transaction_id for update;
   if not found or auth.uid() not in (t.buyer_id,t.seller_id) then raise exception 'Sale transaction not found.'; end if;
@@ -268,6 +268,11 @@ begin
     dispute_reason = p_reason,
     dispute_details = left(trim(coalesce(p_details,'')),1000)
   where id = t.id;
+  for admin_row in select user_id from public.app_admins loop
+    perform public.create_notification(admin_row.user_id,'system','Sale dispute submitted',
+      'A buyer or seller raised an issue with a sale transaction.',
+      '/admin/sales-disputes','marketplace_transaction',t.id,auth.uid());
+  end loop;
   perform public.create_notification(
     case when auth.uid() = t.buyer_id then t.seller_id else t.buyer_id end,
     'system','Sale needs attention','A participant raised an issue with this sale. Further confirmations are paused.',
@@ -302,3 +307,32 @@ grant execute on function public.seller_sales_summary() to authenticated;
 
 comment on table public.marketplace_transactions is
   'Direct buyer-to-seller sales. EduSoko does not collect, escrow, verify or transfer payments; confirmation is recorded from the participants.';
+
+
+alter table public.marketplace_transactions
+  add column if not exists admin_note text,
+  add column if not exists reviewed_by uuid references auth.users(id) on delete set null,
+  add column if not exists reviewed_at timestamptz;
+
+create or replace function public.review_sale_transaction_dispute(
+  p_transaction_id uuid,
+  p_admin_note text
+)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null or not public.is_app_admin() then
+    raise exception 'Administrator access required.';
+  end if;
+  if char_length(trim(coalesce(p_admin_note,''))) > 1000 then
+    raise exception 'Review note must be 1,000 characters or fewer.';
+  end if;
+  update public.marketplace_transactions
+  set admin_note = nullif(trim(coalesce(p_admin_note,'')),''),
+      reviewed_by = auth.uid(),
+      reviewed_at = now()
+  where id = p_transaction_id and status = 'disputed';
+  if not found then raise exception 'Open sale dispute not found.'; end if;
+end;
+$$;
+revoke all on function public.review_sale_transaction_dispute(uuid,text) from public, anon;
+grant execute on function public.review_sale_transaction_dispute(uuid,text) to authenticated;
