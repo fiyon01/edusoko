@@ -240,7 +240,7 @@ for each row execute function public.guard_delivery_progress_requires_payment();
 
 -- Do not allow cancellation while a live M-Pesa request may still settle.
 create or replace function public.cancel_delivery_request(p_delivery_request_id uuid)
-returns void language plpgsql security definer set search_path = '' as $
+returns void language plpgsql security definer set search_path = '' as $cancel$
 declare d public.delivery_requests%rowtype; t public.marketplace_transactions%rowtype;
 begin
   select * into d from public.delivery_requests where id=p_delivery_request_id for update;
@@ -255,7 +255,7 @@ begin
     'system','Delivery request cancelled','The optional delivery request was cancelled. Self-collection remains available.',
     '/account/transactions/'||t.id::text,'delivery_request',d.id,auth.uid());
 end;
-$;
+$cancel$;
 revoke all on function public.cancel_delivery_request(uuid) from public,anon;
 grant execute on function public.cancel_delivery_request(uuid) to authenticated;
 
