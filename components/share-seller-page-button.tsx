@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Check, Copy, ExternalLink, Share2 } from "lucide-react";
+import { Check, ExternalLink, Share2 } from "lucide-react";
 
 export default function ShareSellerPageButton({slug,storeEnabled}:{slug:string;storeEnabled:boolean}){
  const [copied,setCopied]=useState(false);
