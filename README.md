@@ -150,3 +150,23 @@ Apply these messaging migrations after the notification and giveaway migrations 
 11. 20261227234000_messaging_blocking_and_reports.sql
 
 Messaging code is committed to GitHub, but the migrations have not been applied to the Supabase project in this development session. Test participant isolation, realtime delivery, retry/idempotency, notification read state, block enforcement and report moderation after applying them.
+
+
+
+## Direct sale payment and handover
+
+Sale transactions are created by the seller from the conversation with the intended buyer. Starting the arrangement reserves the listing for that conversation and snapshots the agreed listing title, image, location and price. The price is fixed for that transaction; if the parties agree a different amount, the seller must update the listing before starting the transaction.
+
+The workflow is deliberately direct-pay and does not use escrow:
+1. Buyer and seller agree the price, payment method, collection/delivery method and practical details in their private conversation.
+2. Seller starts the sale handover from that conversation. The listing is reserved and a transaction record is created.
+3. Buyer pays the seller directly using the method they agreed (for example, M-Pesa) and marks **I have sent the payment**. This is only the buyer's statement; it is not proof or verification.
+4. Seller checks their own M-Pesa/bank account and confirms receipt only after funds are actually visible and cleared. This creates the confirmed-sales dashboard value. EduSoko does not read M-Pesa, verify a transaction code, receive screenshots or confirm payment independently.
+5. After the item physically changes hands, buyer and seller each confirm handover. Only after both confirmations does the transaction complete and the listing become sold.
+6. Before the buyer reports payment, either party can cancel the arrangement and the listing becomes active again. Once payment is reported, cancellation is frozen. Either party can raise an issue, which pauses further confirmations and notifies administrators at `/admin/sales-disputes`.
+
+The seller overview's **Confirmed sales value** is gross value of transactions where the seller explicitly confirmed receipt; it is not profit and expenses are not deducted. Disputed sales are excluded. The dashboard separates payments awaiting confirmation, handovers awaiting the other participant, giveaway requests and fully completed sales. Listing asking prices and buyer payment claims never count as earnings.
+
+Do not ask users to upload payment screenshots or share M-Pesa PINs, OTPs, passwords or full payment credentials. If payment verification automation is later needed, integrate an authorised payment provider/Daraja flow with proper business onboarding and server-side callbacks; do not infer verification from a user-entered transaction code.
+
+Apply `20261227235000_direct_sale_payment_and_handover.sql` after the messaging and safety migrations. The migration `20261227225000_enforce_giveaway_handover_integrity.sql` also fixes the malformed dollar-quote delimiter in the requested-giveaway RLS helper. The migration files and UI are committed, but they have not been applied to the live Supabase project in this development session. Test with separate buyer and seller accounts before enabling real transactions.
