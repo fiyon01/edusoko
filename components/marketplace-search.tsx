@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, LoaderCircle, MapPin, Package, Search } from "lucide-react";
+import { ArrowRight, LoaderCircle, Package, Search } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { marketplaceSearchFilter } from "@/lib/marketplace-search";
 
