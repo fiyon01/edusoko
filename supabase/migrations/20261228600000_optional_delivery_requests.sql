@@ -81,6 +81,7 @@ begin
   select * into t from public.marketplace_transactions where id=p_transaction_id for update;
   if not found or t.buyer_id <> auth.uid() then raise exception 'Only the buyer can request delivery.'; end if;
   if t.status in ('completed','cancelled','disputed') then raise exception 'Delivery cannot be requested for this transaction.'; end if;
+  if t.payment_status <> 'confirmed' then raise exception 'Delivery can be requested after the seller confirms receipt of the product payment.'; end if;
   if not exists(select 1 from public.connection_fee_payments p where p.conversation_id=t.conversation_id and p.buyer_id=t.buyer_id and p.status='paid') then
     raise exception 'Pay the KSh 50 connection fee in the conversation before sharing a delivery location.';
   end if;
