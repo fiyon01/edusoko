@@ -9,7 +9,8 @@ alter table public.delivery_requests
   add column if not exists rider_assigned_at timestamptz,
   add column if not exists package_collected_at timestamptz,
   add column if not exists package_delivered_at timestamptz,
-  add column if not exists delivery_issue_note text;
+  add column if not exists delivery_issue_note text,
+  add column if not exists buyer_received_at timestamptz;
 
 alter table public.delivery_requests
   drop constraint if exists delivery_requests_status_check;
@@ -107,7 +108,26 @@ $$;
 revoke all on function public.admin_update_delivery_tracking(uuid,text,text,text,text,text) from public,anon;
 grant execute on function public.admin_update_delivery_tracking(uuid,text,text,text,text,text) to authenticated;
 
-do $$
+
+create or replace function public.confirm_delivery_received(p_delivery_request_id uuid)
+returns void language plpgsql security definer set search_path = '' as $
+declare d public.delivery_requests%rowtype;
+begin
+  select * into d from public.delivery_requests where id=p_delivery_request_id for update;
+  if not found or d.buyer_id <> auth.uid() then raise exception 'Only the buyer can confirm receipt.'; end if;
+  if d.status <> 'delivered' then raise exception 'The package must be marked delivered before you can confirm receipt.'; end if;
+  if d.buyer_received_at is not null then return; end if;
+  update public.delivery_requests set buyer_received_at=now() where id=d.id;
+  insert into public.delivery_tracking_events(delivery_request_id,status,note,created_by)
+  values(d.id,'delivered','Buyer confirmed receipt of the package.',auth.uid());
+  perform public.create_notification(d.seller_id,'system','Buyer confirmed delivery',
+    'The buyer confirmed receipt of the delivered package.','/account/transactions','delivery_request',d.id,auth.uid());
+end;
+$;
+revoke all on function public.confirm_delivery_received(uuid) from public,anon;
+grant execute on function public.confirm_delivery_received(uuid) to authenticated;
+
+do $
 begin
   if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='delivery_tracking_events') then
     alter publication supabase_realtime add table public.delivery_tracking_events;
