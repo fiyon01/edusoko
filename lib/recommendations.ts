@@ -24,7 +24,7 @@ export function rankRecommendedProducts<T extends RecommendationCandidate>(candi
  const maxVariant = Math.max(1, ...variantWeights.values());
  const maxType = Math.max(1, ...typeWeights.values());
  const maxLocation = Math.max(1, ...locationWeights.values());
- const ranked = candidates.filter(item => item.title?.trim() && item.status !== "sold" && item.image_urls !== undefined).map(item => {
+ const ranked = candidates.filter(item => item.title?.trim()).map(item => {
   const ageHours = Math.max(0, (now - new Date(item.created_at).getTime()) / 3600000);
   const freshness = 7 * Math.exp(-ageHours / 240);
   const quality = (item.image_urls?.length ? 2.5 : 0) + (item.title.length >= 12 ? 0.7 : 0) + (item.item_location ? 0.8 : 0) + (item.condition ? 0.5 : 0);
