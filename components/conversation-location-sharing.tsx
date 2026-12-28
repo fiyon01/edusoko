@@ -71,6 +71,25 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
     };
   }, [conversationId, loadLocations]);
 
+  async function askForPickupLocation() {
+    const db = createClient(); if (!db) return;
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 15) | 64;
+    bytes[8] = (bytes[8] & 63) | 128;
+    const hex = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
+    const clientId = hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" + hex.slice(12, 16) + "-" + hex.slice(16, 20) + "-" + hex.slice(20);
+    setBusy(true); setError(""); setNotice("");
+    const { error: sendError } = await db.rpc("send_conversation_message", {
+      p_conversation_id: conversationId,
+      p_body: "Could you please share your pickup location pin here? I may need directions to find the collection point.",
+      p_client_message_id: clientId,
+    });
+    setBusy(false);
+    if (sendError) { setError(sendError.message); return; }
+    setNotice("Your request for the pickup location was sent to the seller.");
+  }
+
   async function getMyLocation() {
     setBusy(true); setError("");
     try {
