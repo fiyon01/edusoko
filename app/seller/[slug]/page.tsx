@@ -22,7 +22,7 @@ export default async function PublicSellerPage({params}:{params:Promise<{slug:st
   <div className="public-seller-wrap">
    <section className="public-seller-hero">
     <div className="public-seller-mark">{isStore?<Store size={27}/>:<span>{name.slice(0,1).toUpperCase()}</span>}</div>
-    <div className="public-seller-intro"><span className="seller-step-label">{isStore?"EDUSOKO BUSINESS STORE":"EDUSOKO SELLER PAGE"}</span><h1>{name}</h1><p className="public-seller-location"><MapPin size={15}/>{seller.public_location}</p><p>{isStore?seller.store_description||seller.bio||"Browse available products from this business.":seller.bio||"Browse this seller’s available school and learning essentials."}</p><span className="public-seller-confirmed"><ShieldCheck size={14}/> Email-confirmed seller</span></div>
+    <div className="public-seller-intro"><span className="seller-step-label">{isStore?"EDUSOKO BUSINESS STORE":"EDUSOKO SELLER PAGE"}</span><h1>{name}</h1><p className="public-seller-location"><MapPin size={15}/>{seller.public_location}</p><p>{isStore?seller.store_description||seller.bio||"Browse available products from this business.":seller.bio||"Browse this seller’s available school and learning essentials."}</p><span className="public-seller-confirmed"><ShieldCheck size={14}/> Email confirmed</span></div>
     <div className="public-seller-hero-meta"><b>{(total||0).toLocaleString("en-KE")}</b><span>available items</span></div>
    </section>
    <PublicSellerCatalogue sellerId={seller.user_id} initialItems={items||[]} initialCount={total||0} isStore={isStore}/>
