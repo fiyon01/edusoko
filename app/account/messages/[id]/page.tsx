@@ -14,7 +14,7 @@ export default async function ConversationPage({params}:{params:Promise<{id:stri
  const {data:conversation}=await supabase.from("conversations").select("id,listing_id,buyer_id,seller_id,buyer_last_read_at,seller_last_read_at").eq("id",id).maybeSingle();
  if(!conversation||![conversation.buyer_id,conversation.seller_id].includes(user.id))notFound();
  const otherId=conversation.buyer_id===user.id?conversation.seller_id:conversation.buyer_id;
- const {data:inboxRows}=await supabase.from("conversations").select("id,listing_id,buyer_id,seller_id,last_message_at,last_message_preview,last_message_sender_id,buyer_last_read_at,seller_last_read_at").or("buyer_id.eq."+user.id+",seller_id.eq."+user.id).order("last_message_at",{ascending:false,nullsFirst:false}).limit(40);
+ const {data:inboxRows}=await supabase.from("conversations").select("id,listing_id,buyer_id,seller_id,last_message_at,last_message_preview,last_message_sender_id,buyer_last_read_at,seller_last_read_at,buyer_deleted_at,seller_deleted_at").or("buyer_id.eq."+user.id+",seller_id.eq."+user.id).is(sellerProfile?"seller_deleted_at":"buyer_deleted_at",null).order("last_message_at",{ascending:false,nullsFirst:false}).limit(40);
  const inbox=(inboxRows||[]);const inboxListingIds=[...new Set(inbox.map(row=>row.listing_id))];const inboxOtherIds=[...new Set(inbox.map(row=>row.buyer_id===user.id?row.seller_id:row.buyer_id))];
  const [{data:inboxListings},{data:inboxProfiles},{data:inboxSellers}]=await Promise.all([
   inboxListingIds.length?supabase.from("listings").select("id,title,image_urls").in("id",inboxListingIds):Promise.resolve({data:[]}),
