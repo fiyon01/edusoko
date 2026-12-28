@@ -1007,3 +1007,7 @@ a { color: inherit; text-decoration: none; }
 @media(max-width:760px){
  .seller-header-tools .notification-bell{z-index:3}
 }
+
+.seller-overview-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:760px){.seller-overview-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.seller-overview-metrics .seller-metric:last-child{grid-column:1/-1}}
+.seller-header-profile.is-active{border-color:#c8d9cc;background:#edf5ee;color:var(--green)}
