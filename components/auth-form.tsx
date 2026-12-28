@@ -25,8 +25,8 @@ export default function AuthForm({ mode }: { mode: Mode }) {
   const [error, setError] = useState("");
   const isSignup = mode === "signup";
   function confirmationRedirect(account: AccountType) {
-    const configuredOrigin = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\\/$/, "");
-    const origin = configuredOrigin || window.location.origin;
+    const configuredOrigin = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+    const origin = configuredOrigin ? (configuredOrigin.endsWith("/") ? configuredOrigin.slice(0, -1) : configuredOrigin) : window.location.origin;
     const next = account === "seller" ? "/sell/onboarding" : "/account";
     return new URL(`/auth/callback?next=${encodeURIComponent(next)}`, origin).toString();
   }
