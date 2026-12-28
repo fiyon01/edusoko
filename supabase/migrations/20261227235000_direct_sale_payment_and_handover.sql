@@ -66,6 +66,14 @@ for each row execute function public.marketplace_transaction_set_updated_at();
 create or replace function public.guard_sale_listing_completion()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
+  if new.status = 'active' and old.status = 'reserved'
+     and new.listing_type = 'sale'
+     and exists (
+       select 1 from public.marketplace_transactions t
+       where t.listing_id = new.id and t.status <> 'cancelled'
+     ) then
+    raise exception 'This item has an active sale arrangement and cannot be reopened until it is cancelled through the transaction workflow.';
+  end if;
   if new.status = 'sold' and old.status is distinct from new.status
      and new.listing_type = 'sale'
      and not exists (
