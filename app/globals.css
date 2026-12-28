@@ -1691,3 +1691,33 @@ a { color: inherit; text-decoration: none; }
 .connection-fee-panel.is-unlocked{grid-template-columns:auto 1fr auto;align-items:center;background:#f3f8f3;border-color:#d4e5d5}
 .connection-fee-status{display:inline-flex;align-items:center;gap:5px;color:#176b48;font-size:11px;font-weight:800}
 @media(max-width:520px){.connection-fee-panel{padding:13px}.connection-fee-panel.is-unlocked{grid-template-columns:auto 1fr}.connection-fee-status{grid-column:2}}
+
+/* Buyer workspace */
+.buyer-welcome-panel{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:8px 0 22px;padding:clamp(22px,4vw,34px);border:1px solid #dce8df;border-radius:17px;background:linear-gradient(115deg,#f2f7f2 0%,#fff 72%);overflow:hidden}
+.buyer-welcome-panel>div:first-child{max-width:620px}
+.buyer-welcome-panel h2{margin:9px 0 8px;color:#172b4d;font-size:clamp(23px,3vw,31px);line-height:1.16;letter-spacing:-.7px}
+.buyer-welcome-panel p{max-width:540px;margin:0;color:#627184;font-size:14px;line-height:1.65}
+.buyer-welcome-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:19px}
+.buyer-secondary-action{display:inline-flex;align-items:center;justify-content:center;min-height:43px;padding:0 15px;border:1px solid #d7e2da;border-radius:9px;color:#174b3a;font-size:12px;font-weight:700;text-decoration:none}
+.buyer-welcome-art{display:flex;flex:0 0 175px;min-height:150px;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-radius:15px;background:#e4eee5;color:#174b3a;text-align:center}
+.buyer-welcome-art span{font-size:12px;font-weight:750;line-height:1.5}
+.buyer-metrics-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:22px}
+.buyer-metric-card{display:grid;gap:8px;padding:18px;border:1px solid #e3e8e5;border-radius:13px;background:#fff;text-decoration:none;transition:border-color .18s,transform .18s}
+.buyer-metric-card:hover{border-color:#b9d2c0;transform:translateY(-2px)}
+.buyer-metric-card>span{display:flex;align-items:center;gap:7px;color:#647286;font-size:12px;font-weight:650}
+.buyer-metric-card>span svg{color:#176b48}
+.buyer-metric-card>b{color:#172b4d;font-size:29px;line-height:1.1;font-variant-numeric:tabular-nums}
+.buyer-metric-card>small{color:#7a8795;font-size:11px;line-height:1.45}
+.buyer-dashboard-columns{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);gap:16px;align-items:start}
+.buyer-next-steps,.buyer-recent-activity{padding:20px}
+.buyer-task-row{display:flex;align-items:center;gap:12px;padding:15px 0;border-top:1px solid #edf0ee;color:inherit;text-decoration:none}
+.buyer-task-row:first-of-type{margin-top:8px}
+.buyer-task-row>span:nth-child(2){display:grid;flex:1;gap:4px;min-width:0}
+.buyer-task-row b{color:#23344a;font-size:13px}
+.buyer-task-row small{color:#718092;font-size:11px;line-height:1.45}
+.buyer-task-row>svg{color:#87958c}
+.buyer-task-icon{display:grid;place-items:center;flex:0 0 39px;width:39px;height:39px;border-radius:11px;background:#edf4ee;color:#176b48}
+.buyer-trust-note{display:flex;align-items:flex-start;gap:10px;margin-top:18px;padding:14px 16px;border:1px solid #e4eae5;border-radius:11px;background:#fafcf9;color:#647286;font-size:11px;line-height:1.6}
+.buyer-trust-note svg{flex:0 0 auto;color:#176b48}
+@media(max-width:760px){.buyer-welcome-panel{align-items:flex-start}.buyer-welcome-art{display:none}.buyer-dashboard-columns{grid-template-columns:1fr}.buyer-metrics-grid{gap:9px}.buyer-metric-card{padding:13px}.buyer-metric-card>b{font-size:24px}}
+@media(max-width:430px){.buyer-metrics-grid{grid-template-columns:1fr}.buyer-metric-card{grid-template-columns:1fr auto;align-items:center;gap:5px 10px}.buyer-metric-card>span{grid-column:1}.buyer-metric-card>b{grid-column:2;grid-row:1/3}.buyer-metric-card>small{grid-column:1}}
