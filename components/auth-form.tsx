@@ -85,7 +85,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
     setError("");
     setNotice("");
     try {
-      const { error: resendError } = await supabase.auth.resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=${accountType === "seller" ? "/sell/onboarding" : "/account"}` } });
+      const { error: resendError } = await supabase.auth.resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=${isSignup && accountType === "seller" ? "/sell/onboarding" : "/account"}` } });
       if (resendError) throw resendError;
       setNotice("A new confirmation email has been sent. Check your inbox and spam folder.");
     } catch (cause) {
