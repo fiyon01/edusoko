@@ -101,14 +101,18 @@ begin
     raise exception 'Only the seller can start this sale arrangement.';
   end if;
   select * into item from public.listings where id = conv.listing_id for update;
-  if not found or item.seller_id <> actor or item.listing_type <> 'sale' or item.status <> 'reserved' then
-    raise exception 'This sale must be reserved before a handover can be started.';
+  if not found or item.seller_id <> actor or item.listing_type <> 'sale' or item.status not in ('active','reserved') then
+    raise exception 'This product is no longer available for a sale arrangement.';
   end if;
   select * into conv from public.conversations where id = p_conversation_id for update;
   if exists (select 1 from public.marketplace_transactions t where t.listing_id = item.id and t.status <> 'cancelled') then
     select id into transaction_id from public.marketplace_transactions
-    where listing_id = item.id and status <> 'cancelled';
+    where listing_id = item.id and status <> 'cancelled' and conversation_id = conv.id;
+    if transaction_id is null then raise exception 'This item already has a sale arrangement with another buyer.'; end if;
     return transaction_id;
+  end if;
+  if item.status = 'active' then
+    update public.listings set status = 'reserved' where id = item.id;
   end if;
   insert into public.marketplace_transactions(
     listing_id,listing_title,listing_image_url,item_location,conversation_id,buyer_id,seller_id,amount_kes
