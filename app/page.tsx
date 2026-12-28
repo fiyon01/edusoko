@@ -3,8 +3,7 @@
 import Link from "next/link";
 import BrandLogo from "@/components/brand-logo";
 import {
-  ArrowRight, ArrowUpRight, Backpack, BookOpen, Calculator,
-  ChevronRight, GraduationCap, HeartHandshake, Laptop, Menu, Search,
+  ArrowRight, ArrowUpRight, Backpack, BookOpen, Calculator, GraduationCap, HeartHandshake, Laptop, Menu, Search,
   ShieldCheck, Shirt, Sparkles, Tag, Users, PencilRuler,
 } from "lucide-react";
 
