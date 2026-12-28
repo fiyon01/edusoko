@@ -23,6 +23,7 @@ export default function SellerWorkspaceNav({userId,isSeller=true,active}:Props){
   {key:"products",label:"Products",href:"/sell/listings",icon:ListChecks},
   {key:"giveaways",label:"Giveaways",href:"/sell/giveaways",icon:Gift},
   {key:"messages",label:"Messages",href:"/account/messages",icon:MessageCircle},
+  {key:"transactions",label:"Transactions",href:"/account/transactions",icon:ReceiptText},
  ];
  const moreLinks=[
   {label:"Transactions",href:"/account/transactions",icon:ReceiptText},
@@ -35,7 +36,7 @@ export default function SellerWorkspaceNav({userId,isSeller=true,active}:Props){
   <header className="seller-workspace-header">
    <BrandLogo className="seller-brand-lockup"/>
    <nav className="seller-desktop-nav" aria-label="Seller workspace">
-    {links.filter(link=>isSeller||link.key==="overview").map(link=>{const Icon=link.icon;return <Link key={link.key} href={link.href} className={active===link.key?"is-active":""}><Icon size={16}/>{link.label}{link.key==="messages"&&unreadMessages>0&&<span className="seller-nav-unread">{unreadMessages>99?"99+":unreadMessages}</span>}</Link>;})}
+    {links.filter(link=>isSeller||link.key==="overview"||link.key==="transactions").map(link=>{const Icon=link.icon;return <Link key={link.key} href={link.href} className={active===link.key?"is-active":""}><Icon size={16}/>{link.label}{link.key==="messages"&&unreadMessages>0&&<span className="seller-nav-unread">{unreadMessages>99?"99+":unreadMessages}</span>}</Link>;})}
    </nav>
    <div className="seller-header-tools">
     <NotificationCenter userId={userId}/>
