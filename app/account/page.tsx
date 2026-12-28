@@ -13,7 +13,7 @@ export default async function AccountPage(){
  if(!supabase)return <main className="account-page"><div className="account-card"><h1>Account setup pending</h1><p>Connect the Supabase project to activate account sessions.</p><Link href="/">Back to EduSoko</Link></div></main>;
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login?next=/account");
  const [{data:profile},{data:seller},{data:listings},{count:activeCount},{count:reservedCount},{count:completedCount},{count:giveawayRequestCount}]=await Promise.all([
-  supabase.from("profiles").select("full_name,account_type").eq("id",user.id).maybeSingle(),
+  supabase.from("profiles").select("full_name").eq("id",user.id).maybeSingle(),
   supabase.from("seller_profiles").select("display_name,seller_type,public_location,status,bio,pickup_available,delivery_available").eq("user_id",user.id).maybeSingle(),
   supabase.from("listings").select("id,title,listing_type,price_kes,status,image_urls,description,created_at").eq("seller_id",user.id).order("created_at",{ascending:false}).limit(5),
   supabase.from("listings").select("id",{count:"exact",head:true}).eq("seller_id",user.id).eq("status","active"),
@@ -31,7 +31,7 @@ export default async function AccountPage(){
  return <main className="seller-dashboard">
   <SellerWorkspaceNav userId={user.id} isSeller={isSeller} active="overview"/>
   <div className="seller-dashboard-main seller-overview-main">
-   <div className="seller-overview-heading"><div><span className="seller-dashboard-eyebrow">SELLER WORKSPACE / OVERVIEW</span><h1>Good {new Date().getHours()<12?"morning":new Date().getHours()<17?"afternoon":"evening"}, {name.split(" ")[0]}.</h1><p>Here’s what’s happening with your EduSoko store.</p></div><div className="seller-overview-date"><span>YOUR SELLER STATUS</span><b className={sellerStatus==="suspended"?"is-warning":"is-good"}><i/>{!isSeller?"Setup needed":sellerStatus==="suspended"?"Restricted":sellerStatus==="approved"?"Ready to sell":"Profile in progress"}</b></div></div>
+   <div className="seller-overview-heading"><div><span className="seller-dashboard-eyebrow">SELLER WORKSPACE / OVERVIEW</span><h1>Good to see you, {name.split(" ")[0]}.</h1><p>Here’s what’s happening with your EduSoko store.</p></div><div className="seller-overview-date"><span>YOUR SELLER STATUS</span><b className={sellerStatus==="suspended"?"is-warning":"is-good"}><i/>{!isSeller?"Setup needed":sellerStatus==="suspended"?"Restricted":sellerStatus==="approved"?"Ready to sell":"Profile in progress"}</b></div></div>
    {!isSeller?<section className="seller-activation-panel"><div className="seller-activation-icon"><Store size={24}/></div><div><span className="seller-dashboard-eyebrow">YOUR SELLER SPACE IS WAITING</span><h2>Turn unused school essentials into someone else’s next success.</h2><p>Set up a simple seller profile. You can sell one item, exchange it or give it away. No shop registration is needed.</p></div><Link href="/sell/onboarding" className="seller-dashboard-primary">Set up seller profile <ArrowRight size={16}/></Link></section>:<>
     <section className="seller-metrics-grid seller-overview-metrics" aria-label="Seller performance metrics">
      <article className="seller-metric seller-metric-primary"><span><Package size={15}/> Active listings</span><b>{activeCount||0}</b><small>Items currently visible</small><Link href="/sell/listings">View inventory <ArrowUpRight size={14}/></Link></article>
