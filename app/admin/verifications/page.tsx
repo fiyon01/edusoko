@@ -30,7 +30,7 @@ export default async function AdminVerificationsPage() {
   ]);
 
   if (requestsError || sellersError || identityError) {
-    return <main className="admin-review-page"><div className="admin-review-wrap"><h1>Review workspace unavailable</h1><p>Could not load the review queue. Check the Supabase migration and admin permissions.</p></div></main>;
+    return <main className="admin-review-page"><AdminWorkspaceNav active="verification"/><div className="admin-review-wrap"><h1>Review workspace unavailable</h1><p>Could not load the review queue. Check the Supabase migration and admin permissions.</p></div></main>;
   }
 
   const userIds = [...new Set([...(requests ?? []).map((request) => request.user_id), ...(identityRecords ?? []).map((record) => record.user_id)])];
