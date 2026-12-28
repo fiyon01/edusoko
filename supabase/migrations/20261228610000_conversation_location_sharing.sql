@@ -37,7 +37,7 @@ for select to authenticated using (exists (
 ));
 drop policy if exists "Conversation participants read live locations" on public.conversation_live_locations;
 create policy "Conversation participants read live locations" on public.conversation_live_locations
-for select to authenticated using (auth.uid() in (
+for select to authenticated using (expires_at > now() and auth.uid() in (
   select c.buyer_id from public.conversations c where c.id = conversation_id
   union
   select c.seller_id from public.conversations c where c.id = conversation_id
@@ -141,3 +141,18 @@ $$;
 
 comment on table public.conversation_location_pins is 'Fixed locations voluntarily shared only within a buyer-seller conversation.';
 comment on table public.conversation_live_locations is 'Short-lived, consent-based live coordinates visible only to the two conversation participants.';
+
+
+create or replace function public.delete_conversation_location_pin(p_pin_id uuid)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then raise exception 'Sign in is required.'; end if;
+  delete from public.conversation_location_pins p
+  where p.id=p_pin_id and p.created_by=auth.uid()
+    and exists (select 1 from public.conversations c
+      where c.id=p.conversation_id and auth.uid() in (c.buyer_id,c.seller_id));
+  if not found then raise exception 'Only the person who shared this pin can remove it.'; end if;
+end;
+$$;
+revoke all on function public.delete_conversation_location_pin(uuid) from public,anon;
+grant execute on function public.delete_conversation_location_pin(uuid) to authenticated;
