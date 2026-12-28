@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { useRouter } from "next/navigation";
 import { ArrowRight, LoaderCircle, MapPin, Package, Search } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { marketplaceSearchFilter } from "@/lib/marketplace-search";
 
 type Suggestion = {
   id: string;
@@ -54,12 +55,12 @@ export default function MarketplaceSearch({ className = "hero-search", placehold
         if (!cancelled) { setSuggestions([]); setLoading(false); }
         return;
       }
-      const pattern = term.replace(/[%_]/g, " ");
+      const searchFilter = marketplaceSearchFilter(term);
       const { data, error } = await supabase
         .from("listings")
         .select("id,title,category,listing_type,price_kes,image_urls,item_location,brand,item_variant")
         .eq("status", "active")
-        .or("title.ilike.%" + pattern + "%,description.ilike.%" + pattern + "%,subject.ilike.%" + pattern + "%,brand.ilike.%" + pattern + "%,item_variant.ilike.%" + pattern + "%")
+        .or(searchFilter || "title.ilike.%" + term + "%")
         .order("created_at", { ascending: false })
         .limit(6);
       if (cancelled) return;
