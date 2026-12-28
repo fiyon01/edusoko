@@ -19,6 +19,7 @@ const categoryVariants:Record<string,[string,string][]>={
  school_equipment:[["desk_furniture","Desk & furniture"],["sports_equipment","Sports equipment"],["teaching_aid","Teaching aid"],["other","Other school equipment"]],
 };
 type Photo={file:File;preview:string};
+function createUploadId(){const bytes=new Uint8Array(16);if(globalThis.crypto?.getRandomValues){globalThis.crypto.getRandomValues(bytes);}else{for(let i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);}bytes[6]=(bytes[6]&0x0f)|0x40;bytes[8]=(bytes[8]&0x3f)|0x80;const hex=Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;}
 async function compressImage(file:File):Promise<Blob>{
  const bitmap=await createImageBitmap(file);
  const scale=Math.min(1,1400/Math.max(bitmap.width,bitmap.height));
@@ -38,7 +39,7 @@ export default function SellerListingForm({sellerId,defaultLocation,defaultType=
  const supabase=createClient();if(!supabase){setError("Marketplace services are unavailable. Try again later.");return;}setLoading(true);const uploadedPaths:string[]=[];
  try{
   const urls:string[]=[];
-  for(let i=0;i<photos.length;i++){const blob=await compressImage(photos[i].file);if(blob.size>4*1024*1024)throw new Error("One of your photos is still too large. Choose a smaller image.");const path=`${sellerId}/${crypto.randomUUID()}.webp`;const {error:uploadError}=await supabase.storage.from("listing-images").upload(path,blob,{contentType:"image/webp",upsert:false,cacheControl:"31536000"});if(uploadError)throw uploadError;uploadedPaths.push(path);const {data}=supabase.storage.from("listing-images").getPublicUrl(path);urls.push(data.publicUrl);}
+  for(let i=0;i<photos.length;i++){const blob=await compressImage(photos[i].file);if(blob.size>4*1024*1024)throw new Error("One of your photos is still too large. Choose a smaller image.");const path=`${sellerId}/${createUploadId()}.webp`;const {error:uploadError}=await supabase.storage.from("listing-images").upload(path,blob,{contentType:"image/webp",upsert:false,cacheControl:"31536000"});if(uploadError)throw uploadError;uploadedPaths.push(path);const {data}=supabase.storage.from("listing-images").getPublicUrl(path);urls.push(data.publicUrl);}
   const {data,error:insertError}=await supabase.from("listings").insert({seller_id:sellerId,title:title.trim(),description:description.trim(),category,condition,listing_type:type,price_kes:type==="sale"?Number(price):null,negotiable:type==="sale"&&negotiable,curriculum:category==="textbooks"?(curriculum||null):null,grade_level:category==="textbooks"?(grade.trim()||null):null,subject:category==="textbooks"?(subject.trim()||null):null,brand:brand.trim()||null,item_variant:itemVariant||null,item_location:location.trim(),image_urls:urls,status:"active"}).select("id").single();
   if(insertError)throw insertError;
   router.push(`/sell/listings?created=${data.id}`);router.refresh();
