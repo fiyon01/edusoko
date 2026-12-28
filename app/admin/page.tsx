@@ -20,7 +20,7 @@ export default async function AdminOverviewPage(){
  const value=(i:number)=>counts[i].count??0;
  const issueCount=value(2)+value(3)+value(4);
  const cards=[
-  {label:"Active listings",count:value(0),hint:"Currently available",href:"/admin/verifications",icon:PackageCheck,tone:"green"},
+  {label:"Active listings",count:value(0),hint:"Currently available",href:"/",icon:PackageCheck,tone:"green"},
   {label:"Seller applications",count:value(1),hint:"Awaiting review",href:"/admin/verifications",icon:Users,tone:"orange"},
   {label:"Issues & disputes",count:issueCount,hint:"Sales, exchanges and deliveries",href:"/admin/issues",icon:AlertCircle,tone:"orange"},
   {label:"Message safety reports",count:value(5),hint:"Awaiting moderation",href:"/admin/message-reports",icon:MessageSquareWarning,tone:"blue"},
