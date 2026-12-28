@@ -211,10 +211,14 @@ begin
         status=case when seller_package_ready_at is not null then 'ready_for_assignment' else 'awaiting_seller_ready' end,
         updated_at=now() where id=d.id;
       perform public.create_notification(d.seller_id,'system','Buyer paid delivery fee',
-        'The buyer''s EduSoko delivery fee has been verified. This does not determine whether the item has been paid for or authorise package release. Follow your agreed sale arrangement and mark the package ready only when it is actually prepared.',
+        case when d.seller_package_ready_at is not null
+          then 'The buyer''s EduSoko delivery fee is verified and you have already confirmed package readiness. EduSoko operations can now assign a rider. Your item-payment arrangement with the buyer remains separate.'
+          else 'The buyer''s EduSoko delivery fee has been verified. This does not determine whether the item has been paid for or authorise package release. Follow your agreed sale arrangement and mark the package ready only when it is actually prepared.' end,
         '/account/transactions/'||d.transaction_id::text,'delivery_request',d.id,a.payer_id);
       perform public.create_notification(d.buyer_id,'system','Delivery fee received',
-        'Your delivery fee is verified. The seller must separately confirm that the package is ready before rider assignment.',
+        case when d.seller_package_ready_at is not null
+          then 'Your delivery fee is verified and the seller has confirmed package readiness. EduSoko operations can now assign a rider.'
+          else 'Your delivery fee is verified. The seller must separately confirm that the package is ready before rider assignment.' end,
         '/account/transactions/'||d.transaction_id::text,'delivery_request',d.id,a.payer_id);
     end if;
   end if;
