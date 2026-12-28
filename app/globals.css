@@ -3694,3 +3694,59 @@ a { color: inherit; text-decoration: none; }
   .seller-dashboard-main.seller-messages-main{padding-left:10px;padding-right:10px}
   .seller-messages-main .messages-inbox-list{width:calc(100vw - 20px)}
 }
+
+
+/* Final mobile chat containment: the message list scrolls, never the identity header. */
+@media(max-width:700px){
+  body:has(.messages-split-chat) .conversation-page-main,
+  body:has(.messages-split-chat) .messages-split-workspace,
+  body:has(.messages-split-chat) .messages-split-chat,
+  body:has(.messages-split-chat) .conversation-panel{
+    min-width:0;
+    max-width:100%;
+    overflow:hidden;
+    overscroll-behavior-x:none;
+  }
+  body:has(.messages-split-chat) .conversation-panel{
+    display:flex;
+    flex-direction:column;
+    height:100%;
+    min-height:0;
+  }
+  body:has(.messages-split-chat) .conversation-header{
+    position:relative;
+    inset:auto;
+    z-index:35;
+    display:flex;
+    flex:0 0 auto;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    box-sizing:border-box;
+    overflow-x:clip;
+    transform:none;
+    touch-action:pan-y;
+    overscroll-behavior-x:none;
+    background:#fff;
+  }
+  body:has(.messages-split-chat) .conversation-header .conversation-person{
+    flex:1 1 0;
+    min-width:0;
+  }
+  body:has(.messages-split-chat) .conversation-header .conversation-safety-menu{
+    flex:0 0 38px;
+  }
+  body:has(.messages-split-chat) .conversation-header-unlock-cta{
+    max-width:calc(100% - 42px);
+    min-width:0;
+    touch-action:pan-y;
+  }
+  body:has(.messages-split-chat) .conversation-messages{
+    flex:1 1 auto;
+    min-height:0;
+    overflow-x:hidden;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+}
