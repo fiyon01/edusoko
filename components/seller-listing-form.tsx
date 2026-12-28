@@ -29,15 +29,15 @@ export default function SellerListingForm({sellerId,defaultLocation,defaultType=
  const supabase=createClient();if(!supabase){setError("Marketplace services are unavailable. Try again later.");return;}setLoading(true);const uploadedPaths:string[]=[];
  try{
   const urls:string[]=[];
-  for(let i=0;i<photos.length;i++){const blob=await compressImage(photos[i].file);if(blob.size>4*1024*1024)throw new Error("One of your photos is still too large. Choose a smaller image.");const path=`${sellerId}/${crypto.randomUUID()}.webp`;const {error:uploadError}=await supabase.storage.from("product-images").upload(path,blob,{contentType:"image/webp",upsert:false,cacheControl:"31536000"});if(uploadError)throw uploadError;uploadedPaths.push(path);const {data}=supabase.storage.from("product-images").getPublicUrl(path);urls.push(data.publicUrl);}
-  const {data,error:insertError}=await supabase.from("products").insert({seller_id:sellerId,title:title.trim(),description:description.trim(),category,condition,product_type:type,price_kes:type==="sale"?Number(price):null,negotiable:type==="sale"&&negotiable,curriculum:curriculum||null,grade_level:grade.trim()||null,subject:subject.trim()||null,brand:brand.trim()||null,item_location:location.trim(),image_urls:urls,status:"active"}).select("id").single();
+  for(let i=0;i<photos.length;i++){const blob=await compressImage(photos[i].file);if(blob.size>4*1024*1024)throw new Error("One of your photos is still too large. Choose a smaller image.");const path=`${sellerId}/${crypto.randomUUID()}.webp`;const {error:uploadError}=await supabase.storage.from("listing-images").upload(path,blob,{contentType:"image/webp",upsert:false,cacheControl:"31536000"});if(uploadError)throw uploadError;uploadedPaths.push(path);const {data}=supabase.storage.from("listing-images").getPublicUrl(path);urls.push(data.publicUrl);}
+  const {data,error:insertError}=await supabase.from("listings").insert({seller_id:sellerId,title:title.trim(),description:description.trim(),category,condition,listing_type:type,price_kes:type==="sale"?Number(price):null,negotiable:type==="sale"&&negotiable,curriculum:curriculum||null,grade_level:grade.trim()||null,subject:subject.trim()||null,brand:brand.trim()||null,item_location:location.trim(),image_urls:urls,status:"active"}).select("id").single();
   if(insertError)throw insertError;
-  router.push(`/sell/products?created=${data.id}`);router.refresh();
- }catch(e){if(uploadedPaths.length){await supabase.storage.from("product-images").remove(uploadedPaths);}setError(e instanceof Error?e.message:"We couldn't publish your product. Please try again.");setLoading(false);}
+  router.push(`/sell/listings?created=${data.id}`);router.refresh();
+ }catch(e){if(uploadedPaths.length){await supabase.storage.from("listing-images").remove(uploadedPaths);}setError(e instanceof Error?e.message:"We couldn't publish your product. Please try again.");setLoading(false);}
  }
  return <main className="product-editor-page">
-  <header className="product-editor-header"><BrandLogo/><Link href="/sell/products" className="seller-back-link"><ArrowLeft size={16}/> My products</Link></header>
-  <div className="product-editor-wrap"><div className="product-editor-heading"><span className="seller-step-label">SELL ON EDUSOKO</span><h1>List something useful.</h1><p>A clear photo and a few details help the right learner find it.</p></div>
+  <header className="product-editor-header"><BrandLogo/><Link href="/sell/listings" className="seller-back-link"><ArrowLeft size={16}/> My products</Link></header>
+  <div className="product-editor-wrap"><div className="product-editor-heading"><span className="seller-step-label">SELL ON EDUSOKO</span><h1>Add a product.</h1><p>A clear photo and a few details help the right learner find it.</p></div>
    <form className="product-editor-card" onSubmit={submit}>
     <section className="product-editor-section"><div className="product-section-title"><span>01</span><div><h2>Show your item</h2><p>Upload up to 4 clear photos. We automatically reduce image size to save data.</p></div></div>
      <div className="product-photo-grid">{photos.map((photo,i)=><div className="product-photo" key={photo.preview}><img src={photo.preview} alt={`Selected item photo ${i+1}`}/><button type="button" onClick={()=>removePhoto(i)} aria-label="Remove photo"><X size={15}/></button></div>)}{photos.length<4&&<label className="product-photo-add"><ImagePlus size={22}/><b>Add photo</b><small>JPG, PNG or WebP</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={addPhotos}/></label>}</div>
@@ -55,7 +55,7 @@ export default function SellerListingForm({sellerId,defaultLocation,defaultType=
     </section>
     <section className="product-editor-section"><div className="product-section-title"><span>04</span><div><h2>Where is it available?</h2><p>Use a town or general area. Never enter your home address.</p></div></div><label className="product-field product-field-wide">General location<input value={location} onChange={e=>setLocation(e.target.value)} maxLength={100} required placeholder="e.g. Ruaka, Kiambu County"/></label></section>
     {error&&<p className="seller-form-error" role="alert">{error}</p>}
-    <div className="product-editor-actions"><Link href="/sell/products" className="seller-wizard-back">Cancel</Link><button className="seller-wizard-submit" type="submit" disabled={loading}>{loading?<><LoaderCircle className="product-spinner" size={17}/> Publishing…</>:<>Publish product <ArrowRight size={17}/></>}</button></div>
+    <div className="product-editor-actions"><Link href="/sell/listings" className="seller-wizard-back">Cancel</Link><button className="seller-wizard-submit" type="submit" disabled={loading}>{loading?<><LoaderCircle className="product-spinner" size={17}/> Publishing…</>:<>Publish product <ArrowRight size={17}/></>}</button></div>
     <p className="product-editor-disclaimer">Buyers pay sellers directly. EduSoko does not collect or hold payments. Confirm funds independently before handing over an item.</p>
    </form>
   </div>
