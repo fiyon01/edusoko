@@ -1,34 +1,101 @@
 import Link from "next/link";
 import {redirect} from "next/navigation";
-import {AlertCircle,ArrowUpRight,CheckCircle2,ClipboardCheck,MessageSquareWarning,PackageCheck,ShieldCheck,Truck,Users} from "lucide-react";
+import {
+  AlertCircle, ArrowRight, ArrowUpRight, ClipboardCheck, MessageSquareWarning,
+  PackageCheck, ShieldCheck, Truck, Users, Activity, CheckCircle2
+} from "lucide-react";
 import {createClient} from "@/lib/supabase/server";
 import AdminWorkspaceNav from "@/components/admin-workspace-nav";
+
 export const metadata={title:"Admin overview | EduSoko"};
+
 export default async function AdminOverviewPage(){
- const db=await createClient();if(!db)redirect("/login");
- const {data:{user}}=await db.auth.getUser();if(!user)redirect("/login");
- const {data:isAdmin,error:adminError}=await db.rpc("is_app_admin");if(adminError||!isAdmin)redirect("/account");
- const counts=await Promise.all([
-  db.from("listings").select("id",{count:"exact",head:true}).eq("status","active"),
-  db.from("seller_profiles").select("user_id",{count:"exact",head:true}).eq("status","pending_review"),
-  db.from("marketplace_transactions").select("id",{count:"exact",head:true}).eq("status","disputed"),
-  db.from("exchange_handoffs").select("id",{count:"exact",head:true}).eq("status","disputed"),
-  db.from("delivery_requests").select("id",{count:"exact",head:true}).eq("status","issue"),
-  db.from("conversation_reports").select("id",{count:"exact",head:true}).eq("status","open"),
-  db.from("verification_requests").select("id",{count:"exact",head:true}).eq("status","pending")
- ]);
- const value=(i:number)=>counts[i].count??0;
- const issueCount=value(2)+value(3)+value(4);
- const cards=[
-  {label:"Active listings",count:value(0),hint:"Currently available",href:"/",icon:PackageCheck,tone:"green"},
-  {label:"Seller applications",count:value(1),hint:"Awaiting review",href:"/admin/verifications",icon:Users,tone:"orange"},
-  {label:"Issues & disputes",count:issueCount,hint:"Sales, exchanges and deliveries",href:"/admin/issues",icon:AlertCircle,tone:"orange"},
-  {label:"Message safety reports",count:value(5),hint:"Awaiting moderation",href:"/admin/message-reports",icon:MessageSquareWarning,tone:"blue"},
-  {label:"Verification requests",count:value(6),hint:"Trust checks pending",href:"/admin/verifications",icon:ShieldCheck,tone:"green"},
-  {label:"Delivery problems",count:value(4),hint:"Packages needing attention",href:"/admin/issues",icon:Truck,tone:"blue"}
- ];
- return <main className="admin-overview-page"><AdminWorkspaceNav active="overview"/><div className="admin-overview-wrap"><section className="admin-overview-welcome"><div><span>EDUSOKO · ADMINISTRATION</span><h1>Marketplace overview</h1><p>Monitor activity, resolve member concerns and keep the marketplace running safely.</p></div><div className="admin-overview-date"><CheckCircle2 size={15}/> Operations workspace</div></section>
- <section className="admin-overview-section"><div className="admin-overview-section-heading"><div><span>AT A GLANCE</span><h2>What needs your attention</h2></div><Link href="/admin/issues">Open issue monitor <ArrowUpRight size={15}/></Link></div><div className="admin-overview-grid">{cards.map((card)=>{const Icon=card.icon;return <Link href={card.href} key={card.label} className="admin-overview-card"><span className={"admin-overview-card-icon "+card.tone}><Icon size={19}/></span><span className="admin-overview-card-label">{card.label}</span><b>{card.count.toLocaleString("en-KE")}</b><small>{card.hint}</small><ArrowUpRight className="admin-overview-card-arrow" size={16}/></Link>;})}</div></section>
- <section className="admin-overview-section"><div className="admin-overview-section-heading"><div><span>WORKSPACES</span><h2>Operations tools</h2></div></div><div className="admin-overview-tools"><Link href="/admin/issues"><AlertCircle/><span><b>Issues & disputes</b><small>Buyer/seller sale and exchange issues, delivery problems, review notes.</small></span><ArrowUpRight/></Link><Link href="/admin/message-reports"><MessageSquareWarning/><span><b>Message reports</b><small>Review reported conversations and moderation evidence.</small></span><ArrowUpRight/></Link><Link href="/admin/deliveries"><Truck/><span><b>Delivery coordination</b><small>Quote optional deliveries and monitor packages.</small></span><ArrowUpRight/></Link><Link href="/admin/verifications"><ClipboardCheck/><span><b>Seller verification</b><small>Review seller and trust verification requests.</small></span><ArrowUpRight/></Link></div></section>
- </div></main>;
+  const db=await createClient();
+  if(!db)redirect("/login");
+  const {data:{user}}=await db.auth.getUser();
+  if(!user)redirect("/login");
+  const {data:isAdmin,error:adminError}=await db.rpc("is_app_admin");
+  if(adminError||!isAdmin)redirect("/account");
+
+  const results=await Promise.all([
+    db.from("listings").select("id",{count:"exact",head:true}).eq("status","active"),
+    db.from("seller_profiles").select("user_id",{count:"exact",head:true}).eq("status","pending_review"),
+    db.from("marketplace_transactions").select("id",{count:"exact",head:true}).eq("status","disputed"),
+    db.from("exchange_handoffs").select("id",{count:"exact",head:true}).eq("status","disputed"),
+    db.from("delivery_requests").select("id",{count:"exact",head:true}).eq("status","issue"),
+    db.from("conversation_reports").select("id",{count:"exact",head:true}).eq("status","open"),
+    db.from("verification_requests").select("id",{count:"exact",head:true}).eq("status","pending")
+  ]);
+  const count=(index:number)=>results[index].count??0;
+  const countsUnavailable=results.some(result=>!!result.error);
+  const saleIssues=count(2),exchangeIssues=count(3),deliveryIssues=count(4);
+  const totalIssues=saleIssues+exchangeIssues+deliveryIssues;
+  const actionItems=[
+    {label:"Transaction & delivery issues",description:"Buyer and seller concerns that need review",count:totalIssues,href:"/admin/issues",icon:AlertCircle,tone:"orange"},
+    {label:"Message safety reports",description:"Reported messages and member conduct",count:count(5),href:"/admin/message-reports",icon:MessageSquareWarning,tone:"blue"},
+    {label:"Seller applications",description:"New sellers waiting for approval",count:count(1),href:"/admin/verifications",icon:Users,tone:"green"},
+    {label:"Verification requests",description:"Trust checks awaiting a decision",count:count(6),href:"/admin/verifications",icon:ShieldCheck,tone:"purple"}
+  ];
+  const healthItems=[
+    {label:"Active listings",value:count(0),icon:PackageCheck},
+    {label:"Sale disputes",value:saleIssues,icon:AlertCircle},
+    {label:"Exchange disputes",value:exchangeIssues,icon:Users},
+    {label:"Delivery issues",value:deliveryIssues,icon:Truck}
+  ];
+  return <main className="admin-overview-page">
+    <AdminWorkspaceNav active="overview"/>
+    <div className="admin-v2-wrap">
+      <section className="admin-v2-hero">
+        <div className="admin-v2-hero-copy">
+          <span className="admin-v2-eyebrow"><Activity size={13}/> EDUSOKO OPERATIONS</span>
+          <h1>Good work starts with a clear view.</h1>
+          <p>Your central workspace for marketplace health, member support and trust operations.</p>
+          <Link href="/admin/issues" className="admin-v2-primary-link">Review open issues <ArrowRight size={16}/></Link>
+        </div>
+        <div className="admin-v2-hero-art" aria-hidden="true">
+          <div className="admin-v2-orbit admin-v2-orbit-one"/>
+          <div className="admin-v2-orbit admin-v2-orbit-two"/>
+          <div className="admin-v2-hero-mark">E</div>
+          <span className="admin-v2-float admin-v2-float-top"><CheckCircle2 size={15}/> Marketplace operations</span>
+          <span className="admin-v2-float admin-v2-float-bottom"><ShieldCheck size={15}/> Trust & safety</span>
+        </div>
+      </section>
+
+      <section className="admin-v2-section">
+        <div className="admin-v2-section-heading">
+          <div><span className="admin-v2-eyebrow">PRIORITY QUEUE</span><h2>What needs your attention</h2><p>Start with the items waiting for an administrator.</p></div>
+          <span className="admin-v2-live-label"><i/> Live counts</span>
+        </div>
+        <div className="admin-v2-action-grid">
+          {actionItems.map(item=>{const Icon=item.icon;return <Link href={item.href} key={item.label} className="admin-v2-action-card">
+            <span className={"admin-v2-action-icon "+item.tone}><Icon size={19}/></span>
+            <span className="admin-v2-action-copy"><b>{item.label}</b><small>{item.description}</small></span>
+            <strong>{item.count.toLocaleString("en-KE")}</strong>
+            <ArrowUpRight className="admin-v2-action-arrow" size={16}/>
+          </Link>;})}
+        </div>
+        {countsUnavailable&&<p className="admin-v2-data-note" role="status">Some totals could not be loaded. Open the relevant workspace to check its queue.</p>}
+      </section>
+
+      <section className="admin-v2-section admin-v2-health-section">
+        <div className="admin-v2-section-heading">
+          <div><span className="admin-v2-eyebrow">MARKETPLACE SNAPSHOT</span><h2>At a glance</h2><p>A quick read on the marketplace and its active workflows.</p></div>
+        </div>
+        <div className="admin-v2-health-grid">
+          {healthItems.map(item=>{const Icon=item.icon;return <article key={item.label} className="admin-v2-health-card"><span><Icon size={17}/></span><div><small>{item.label}</small><b>{item.value.toLocaleString("en-KE")}</b></div></article>;})}
+        </div>
+      </section>
+
+      <section className="admin-v2-section">
+        <div className="admin-v2-section-heading"><div><span className="admin-v2-eyebrow">WORKSPACES</span><h2>Tools for running EduSoko</h2><p>Go directly to the team handling each part of the marketplace.</p></div></div>
+        <div className="admin-v2-tools-grid">
+          <Link href="/admin/issues"><span className="admin-v2-tool-icon orange"><AlertCircle size={19}/></span><span><b>Issues & disputes</b><small>Review sale, exchange and delivery concerns.</small></span><ArrowUpRight size={16}/></Link>
+          <Link href="/admin/message-reports"><span className="admin-v2-tool-icon blue"><MessageSquareWarning size={19}/></span><span><b>Message safety</b><small>Review reports and moderation evidence.</small></span><ArrowUpRight size={16}/></Link>
+          <Link href="/admin/deliveries"><span className="admin-v2-tool-icon green"><Truck size={19}/></span><span><b>Delivery coordination</b><small>Coordinate optional deliveries and packages.</small></span><ArrowUpRight size={16}/></Link>
+          <Link href="/admin/verifications"><span className="admin-v2-tool-icon purple"><ClipboardCheck size={19}/></span><span><b>Seller verification</b><small>Review seller applications and trust checks.</small></span><ArrowUpRight size={16}/></Link>
+        </div>
+      </section>
+      <footer className="admin-v2-footer"><span>EDUSOKO ADMIN</span><span>Keep the marketplace useful, fair and safe.</span></footer>
+    </div>
+  </main>;
 }
