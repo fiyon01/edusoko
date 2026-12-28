@@ -12,7 +12,7 @@ export default async function MyDeliveriesPage(){
   db.from("seller_profiles").select("user_id").eq("user_id",user.id).maybeSingle(),
   db.from("delivery_requests").select("id,transaction_id,status,quote_kes,quote_payer,quote_note,created_at,rider_name,rider_phone,rider_vehicle,tracking_code,buyer_received_at,delivery_issue_note").eq("buyer_id",user.id).order("created_at",{ascending:false}).limit(100)
  ]);
- if(error)return <main className="seller-dashboard"><SellerWorkspaceNav userId={user.id} isSeller={Boolean(seller)} active="transactions"/><div className="seller-dashboard-main seller-workspace-page-main"><h1>My deliveries</h1><section className="seller-dashboard-card"><h2>Tracking is temporarily unavailable</h2><p>Apply the package tracking migration in Supabase, then refresh this page.</p></section></div></main>;
+ if(error)return <main className="seller-dashboard"><SellerWorkspaceNav userId={user.id} isSeller={Boolean(seller)} active="deliveries"/><div className="seller-dashboard-main seller-workspace-page-main"><h1>My deliveries</h1><section className="seller-dashboard-card"><h2>Tracking is temporarily unavailable</h2><p>Apply the package tracking migration in Supabase, then refresh this page.</p></section></div></main>;
  const ids=(requests||[]).map(x=>x.id),transactionIds=(requests||[]).map(x=>x.transaction_id);
  const [{data:locations},{data:events},{data:transactions}]=await Promise.all([
   ids.length?db.from("delivery_locations").select("delivery_request_id,location_type,address_label,landmark,latitude,longitude").in("delivery_request_id",ids):Promise.resolve({data:[]}),
