@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import AdminVerificationWorkspace from "@/components/admin-verification-workspace";
+import AdminWorkspaceNav from "@/components/admin-workspace-nav";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Trust & verification · Admin" };
@@ -30,7 +31,7 @@ export default async function AdminVerificationsPage() {
   ]);
 
   if (requestsError || sellersError || identityError) {
-    return <main className="admin-review-page"><div className="admin-review-wrap"><h1>Review workspace unavailable</h1><p>Could not load the review queue. Check the Supabase migration and admin permissions.</p></div></main>;
+    return <main className="admin-review-page"><AdminWorkspaceNav active="verification"/><div className="admin-review-wrap"><h1>Review workspace unavailable</h1><p>Could not load the review queue. Check the Supabase migration and admin permissions.</p></div></main>;
   }
 
   const userIds = [...new Set([...(requests ?? []).map((request) => request.user_id), ...(identityRecords ?? []).map((record) => record.user_id)])];
@@ -48,10 +49,10 @@ export default async function AdminVerificationsPage() {
     };
   });
 
-  return <AdminVerificationWorkspace
+  return <main className="admin-review-page"><AdminWorkspaceNav active="verification"/><AdminVerificationWorkspace
     adminId={user.id}
     initialRequests={requestItems}
     initialSellers={sellers ?? []}
     initialIdentityRecords={(identityRecords ?? []).map((record) => ({ ...record, applicant_name: profileById.get(record.user_id)?.full_name || "EduSoko member" }))}
-  />;
+  /></main>;
 }

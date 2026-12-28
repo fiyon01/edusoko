@@ -3334,3 +3334,90 @@ a { color: inherit; text-decoration: none; }
 .pwa-install-button:focus-visible{outline:3px solid #f2a447;outline-offset:3px}
 .pwa-install-help{margin:0;padding:12px 14px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;color:#182333;font-size:13px;box-shadow:0 8px 26px #172b4d18}
 @media(max-width:600px){.pwa-install-widget{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px)}}
+
+
+/* EduSoko admin workspace */
+.admin-workspace-topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:28px;min-height:72px;padding:0 clamp(18px,4vw,54px);background:rgba(255,255,255,.96);border-bottom:1px solid #e4eae4;backdrop-filter:blur(14px)}
+.admin-workspace-brand{display:flex;align-items:center;gap:10px;flex:0 0 auto;color:var(--navy);font-size:15px;font-weight:800;letter-spacing:-.03em}
+.admin-workspace-brand>span:last-child{display:grid;gap:3px}
+.admin-workspace-brand small{color:#849087;font-size:8px;font-weight:800;letter-spacing:.16em}
+.admin-workspace-brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--green);color:#fff;font-family:Georgia,serif;font-size:21px}
+.admin-workspace-topbar nav{display:flex;align-items:center;gap:4px;min-width:0;margin-inline:auto}
+.admin-workspace-topbar nav a{display:inline-flex;align-items:center;gap:7px;padding:10px 11px;border-radius:7px;color:#66756d;font-size:11px;font-weight:700;white-space:nowrap;transition:background .18s,color .18s}
+.admin-workspace-topbar nav a:hover,.admin-workspace-topbar nav a.active{background:#edf4ed;color:var(--green)}
+.admin-workspace-account{display:flex;align-items:center;gap:12px;color:#8a968f;font-size:10px;white-space:nowrap}
+.admin-workspace-account button{padding:8px 10px;border:1px solid #e0e7e0;border-radius:7px;background:#fff;color:#53645a;font-size:10px;font-weight:700;cursor:pointer}
+.admin-overview-page{min-height:100vh;background:#f5f7f4;color:var(--navy)}
+.admin-overview-wrap{width:min(1240px,calc(100% - 48px));margin:auto;padding:46px 0 76px}
+.admin-overview-welcome{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:38px}
+.admin-overview-welcome>div:first-child>span,.admin-overview-section-heading>div>span,.admin-issues-page-heading>span{color:var(--green);font-size:9px;font-weight:850;letter-spacing:.16em}
+.admin-overview-welcome h1,.admin-issues-page-heading h1{margin:11px 0 0;color:var(--navy);font-size:clamp(32px,4vw,45px);line-height:1.08;letter-spacing:-.055em}
+.admin-overview-welcome p,.admin-issues-page-heading p{max-width:630px;margin:12px 0 0;color:#75837b;font-size:13px;line-height:1.7}
+.admin-overview-date{display:flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid #e2e9e2;border-radius:8px;background:#fff;color:#567363;font-size:10px;font-weight:700}
+.admin-overview-section{margin-top:34px}
+.admin-overview-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:16px}
+.admin-overview-section-heading h2{margin:7px 0 0;color:var(--navy);font-size:21px;letter-spacing:-.035em}
+.admin-overview-section-heading>a{display:inline-flex;align-items:center;gap:7px;color:var(--green);font-size:11px;font-weight:800}
+.admin-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.admin-overview-card{position:relative;display:grid;min-height:160px;padding:19px;border:1px solid #e4eae4;border-radius:10px;background:#fff;box-shadow:0 5px 20px rgba(23,43,77,.025);transition:transform .18s,border-color .18s,box-shadow .18s}
+.admin-overview-card:hover{transform:translateY(-2px);border-color:#cbd9cc;box-shadow:0 12px 30px rgba(23,43,77,.07)}
+.admin-overview-card-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:9px}
+.admin-overview-card-icon.green{background:#e9f2e9;color:#246347}.admin-overview-card-icon.orange{background:#fbf0e2;color:#a7652d}.admin-overview-card-icon.blue{background:#edf2f8;color:#496e94}
+.admin-overview-card-label{margin-top:14px;color:#64736a;font-size:11px;font-weight:700}
+.admin-overview-card>b{margin-top:3px;color:var(--navy);font-size:29px;letter-spacing:-.05em}
+.admin-overview-card>small{margin-top:2px;color:#89958d;font-size:10px}
+.admin-overview-card-arrow{position:absolute;right:18px;top:20px;color:#a2aea5}
+.admin-overview-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.admin-overview-tools>a{display:flex;align-items:center;gap:14px;padding:18px;border:1px solid #e4eae4;border-radius:9px;background:#fff;color:var(--green)}
+.admin-overview-tools>a>svg:first-child{flex:0 0 auto;width:21px;height:21px}
+.admin-overview-tools>a>span{display:grid;gap:5px;flex:1;min-width:0}
+.admin-overview-tools b{color:var(--navy);font-size:12px}
+.admin-overview-tools small{color:#849087;font-size:10px;line-height:1.5}
+.admin-overview-tools>a>svg:last-child{width:15px;color:#9aa69e}
+.admin-issues-page-wrap{width:min(1120px,calc(100% - 48px));margin:auto;padding:42px 0 80px}
+.admin-issues-page-heading{margin-bottom:28px}
+.admin-issues-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.admin-issues-summary article{display:grid;gap:7px;padding:17px 19px;border:1px solid #e3eae3;border-radius:9px;background:#fff}
+.admin-issues-summary span{color:#748178;font-size:10px;font-weight:700}
+.admin-issues-summary b{color:var(--navy);font-size:25px;letter-spacing:-.04em}
+.admin-issues-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}
+.admin-issues-tabs{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid #e2e9e2;border-radius:8px;background:#fff}
+.admin-issues-tabs button{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 11px;border:0;border-radius:6px;background:transparent;color:#6c7a71;font-size:10px;font-weight:700;cursor:pointer}
+.admin-issues-tabs button.selected{background:#eaf2eb;color:var(--green)}
+.admin-issues-tabs button b{display:grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:10px;background:#fff;font-size:9px}
+.admin-issues-filters{display:flex;align-items:center;gap:8px}
+.admin-issues-filters select,.admin-issues-search{height:38px;border:1px solid #dfe7df;border-radius:7px;background:#fff;color:#52645a;font-size:10px}
+.admin-issues-filters select{padding:0 10px}
+.admin-issues-search{display:flex;align-items:center;gap:7px;padding:0 10px;color:#829087}
+.admin-issues-search input{width:220px;min-width:0;border:0;outline:0;color:var(--navy);font:inherit}
+.admin-issues-list{display:grid;gap:13px}
+.admin-issue-card{padding:20px 21px;border:1px solid #e2e9e2;border-radius:10px;background:#fff;box-shadow:0 6px 22px rgba(23,43,77,.03)}
+.admin-issue-card-top,.admin-issue-title-row,.admin-issue-footer{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.admin-issue-card-top time{color:#8a968f;font-size:10px}
+.admin-issue-tags{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.admin-issue-type,.admin-issue-status{display:inline-flex;align-items:center;gap:5px;padding:6px 8px;border-radius:5px;font-size:9px;font-weight:800}
+.admin-issue-type.sale{background:#edf2f8;color:#496e94}.admin-issue-type.exchange{background:#f0edf7;color:#75649a}.admin-issue-type.delivery{background:#fbf0e2;color:#9b652f}
+.admin-issue-status.open{background:#fff4e8;color:#995a22}.admin-issue-status.reviewed{background:#eaf3eb;color:#286347}
+.admin-issue-title-row{align-items:flex-start;margin-top:14px}
+.admin-issue-title-row h2{margin:0;color:var(--navy);font-size:16px;letter-spacing:-.02em}
+.admin-issue-title-row p{margin:5px 0 0;color:#7a887f;font-size:10px;text-transform:capitalize}
+.admin-issue-title-row>a{display:inline-flex;align-items:center;gap:5px;color:var(--green);font-size:10px;font-weight:800;white-space:nowrap}
+.admin-issue-parties{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:15px;padding:13px 0;border-top:1px solid #eef2ed;border-bottom:1px solid #eef2ed}
+.admin-issue-parties>div{display:grid;gap:5px;min-width:0}
+.admin-issue-parties small{color:#89958d;font-size:8px;font-weight:850;letter-spacing:.1em}
+.admin-issue-parties b{overflow-wrap:anywhere;color:#3c5045;font-size:11px}
+.admin-issue-details{margin:13px 0;color:#586a60;font-size:12px;line-height:1.7;white-space:pre-wrap}
+.admin-issue-context{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.admin-issue-context span{padding:6px 8px;border-radius:5px;background:#f2f5f1;color:#65736a;font-size:9px}
+.admin-issue-note{display:grid;gap:7px;color:#42564a;font-size:10px;font-weight:750}
+.admin-issue-note textarea{width:100%;min-height:58px;padding:10px;border:1px solid #dce5dc;border-radius:7px;color:var(--navy);font:inherit;font-size:11px;line-height:1.55;resize:vertical}
+.admin-issue-footer{margin-top:12px}
+.admin-issue-footer>span{color:#87938b;font-size:9px}
+.admin-issue-footer button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 12px;border:0;border-radius:6px;background:var(--green);color:#fff;font-size:10px;font-weight:800;cursor:pointer}
+.admin-issue-footer button:disabled{opacity:.55;cursor:wait}
+.admin-issues-empty{display:grid;justify-items:center;gap:9px;padding:55px 20px;border:1px solid #e3eae3;border-radius:9px;background:#fff;text-align:center;color:#809087}
+.admin-issues-empty h2{margin:4px 0 0;color:var(--navy);font-size:16px}
+.admin-issues-empty p{max-width:430px;margin:0;color:#7e8c83;font-size:11px;line-height:1.65}
+@media(max-width:980px){.admin-workspace-topbar{gap:12px;padding-inline:16px}.admin-workspace-topbar nav{gap:0}.admin-workspace-topbar nav a{padding:9px 8px;font-size:10px}.admin-workspace-account>span{display:none}}
+@media(max-width:760px){.admin-workspace-topbar{position:relative;align-items:flex-start;flex-wrap:wrap;padding:13px 16px 9px}.admin-workspace-brand{margin-right:auto}.admin-workspace-topbar nav{order:3;width:100%;overflow-x:auto;margin:4px 0 0;padding-bottom:2px}.admin-workspace-topbar nav a{flex:0 0 auto}.admin-workspace-account{margin-top:2px}.admin-overview-wrap,.admin-issues-page-wrap{width:calc(100% - 32px);padding-top:30px}.admin-overview-welcome{align-items:flex-start;flex-direction:column}.admin-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-overview-tools{grid-template-columns:1fr}.admin-issues-toolbar{align-items:stretch;flex-direction:column}.admin-issues-filters{width:100%}.admin-issues-filters select{max-width:42%}.admin-issues-search{flex:1}.admin-issues-search input{width:100%}}
+@media(max-width:520px){.admin-overview-grid{gap:9px}.admin-overview-card{min-height:145px;padding:14px}.admin-overview-card>b{font-size:25px}.admin-issues-summary{gap:7px}.admin-issues-summary article{padding:13px 12px}.admin-issues-summary b{font-size:21px}.admin-issues-tabs{width:100%;justify-content:space-between}.admin-issues-tabs button{padding-inline:8px;font-size:9px}.admin-issue-card{padding:15px}.admin-issue-title-row{gap:8px}.admin-issue-title-row>a{font-size:9px}.admin-issue-parties{gap:7px}.admin-issue-parties b{font-size:10px}.admin-issue-footer{align-items:flex-start;flex-direction:column}.admin-issue-footer button{width:100%}}
