@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Bike, CheckCircle2, Clock3, LoaderCircle, MapPin, PackageCheck, TriangleAlert } from "lucide-react";
+import { Bike, CheckCircle2, LoaderCircle, MapPin, PackageCheck, TriangleAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import SignOutButton from "@/components/sign-out-button";
 
@@ -34,7 +34,7 @@ export default function RiderDashboard({name,status,initialRows}:{name:string;st
       <div className="rider-delivery-card-head"><div><h2>Package delivery</h2><p>Assigned {new Date(row.created_at).toLocaleDateString("en-KE",{dateStyle:"medium"})} · {row.status.replaceAll("_"," ")}</p></div><span className="rider-delivery-code">{row.tracking_code||"EDUSOKO"}</span></div>
       <div className="rider-route"><div><span><MapPin size={12}/> PICKUP</span><b>{pickup?.address_label||"Pickup location pending"}</b>{pickup?.landmark&&<small>Near {pickup.landmark}</small>}{pickup&&mapLink(pickup)&&<a href={mapLink(pickup)!} target="_blank" rel="noreferrer">Open pickup map ↗</a>}</div><div><span><MapPin size={12}/> DROP-OFF</span><b>{drop?.address_label||"Drop-off location pending"}</b>{drop?.landmark&&<small>Near {drop.landmark}</small>}{drop&&mapLink(drop)&&<a href={mapLink(drop)!} target="_blank" rel="noreferrer">Open destination map ↗</a>}</div></div>
       {row.delivery_issue_note&&<p className="rider-dashboard-error">{row.delivery_issue_note}</p>}
-      <div className="rider-delivery-actions">{next&&<button disabled={busy===row.id} onClick={()=>void update(row,next)}>{busy===row.id?<LoaderCircle size={15}/>:<CheckCircle2 size={15}/ >}{next==="picked_up"?"Confirm package collected":next==="in_transit"?"Start delivery":"Mark delivered"}</button>}<button className="secondary" disabled={busy===row.id} onClick={()=>setIssueOpen(issueOpen===row.id?"":row.id)}><TriangleAlert size={14}/> Report an issue</button></div>
+      <div className="rider-delivery-actions">{next&&<button disabled={busy===row.id} onClick={()=>void update(row,next)}>{busy===row.id?<LoaderCircle size={15}/>:<CheckCircle2 size={15}/>}{next==="picked_up"?"Confirm package collected":next==="in_transit"?"Start delivery":"Mark delivered"}</button>}<button className="secondary" disabled={busy===row.id} onClick={()=>setIssueOpen(issueOpen===row.id?"":row.id)}><TriangleAlert size={14}/> Report an issue</button></div>
       {issueOpen===row.id&&<div className="rider-issue-form"><textarea value={note[row.id]||""} onChange={e=>setNote(v=>({...v,[row.id]:e.target.value}))} maxLength={500} placeholder="Describe the issue so EduSoko operations can help."/><button disabled={busy===row.id||!(note[row.id]||"").trim()} onClick={()=>void update(row,"issue")}>Send issue report</button></div>}
       {row.events.length>0&&<details><summary>Package activity ({row.events.length})</summary><ol>{row.events.map(event=><li key={event.id}>{event.status.replaceAll("_"," ")} · {new Date(event.created_at).toLocaleString("en-KE",{dateStyle:"medium",timeStyle:"short"})}{event.note&&" — "+event.note}</li>)}</ol></details>}
     </article>;})}
