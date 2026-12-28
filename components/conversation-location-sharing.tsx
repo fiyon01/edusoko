@@ -53,6 +53,7 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
   }, [conversationId]);
 
   useEffect(() => {
+    if (!unlocked) return;
     void loadLocations();
     const db = createClient();
     if (!db) return;
@@ -70,7 +71,7 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
       }
       if (expiryTimer.current !== null) window.clearTimeout(expiryTimer.current);
     };
-  }, [conversationId, loadLocations]);
+  }, [conversationId, loadLocations, unlocked]);
 
   async function askForPickupLocation() {
     const db = createClient(); if (!db) return;
