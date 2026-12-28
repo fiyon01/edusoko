@@ -12,6 +12,32 @@ import ListingInteractionTracker from "@/components/listing-interaction-tracker"
 import SaveListingButton from "@/components/save-listing-button";
 
 type Props={params:Promise<{id:string}>;searchParams:Promise<{from?:string}>};
+
+export async function generateMetadata({ params }: Props) {
+ const { id } = await params;
+ const supabase = await createClient();
+ if (!supabase) return { title: "School item | EduSoko", robots: { index: false, follow: true } };
+ const { data: item } = await supabase.from("listings")
+  .select("id,title,description,category,listing_type,price_kes,item_location,image_urls,status")
+  .eq("id", id).maybeSingle();
+ if (!item) return { title: "Item not found | EduSoko", robots: { index: false, follow: false } };
+ const title = String(item.title || "School item").slice(0, 90);
+ const category = String(item.category || "school essentials").replaceAll("_", " ");
+ const priceText = item.listing_type === "sale" && item.price_kes != null
+  ? " Listed for KSh " + Number(item.price_kes).toLocaleString("en-KE") + "."
+  : item.listing_type === "exchange" ? " Available for exchange." : " Listed as a free giveaway.";
+ const description = ((item.description || "Explore this school and learning essential on EduSoko.") + priceText).replace(/\s+/g, " ").slice(0, 300);
+ const canonical = "/listings/" + item.id;
+ const images = Array.isArray(item.image_urls) ? item.image_urls.filter(Boolean).slice(0, 4) : [];
+ return {
+  title: title + " — " + category,
+  description,
+  alternates: { canonical },
+  robots: item.status === "active" ? { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } } : { index: false, follow: true },
+  openGraph: { type: "website", title: title + " | EduSoko", description, url: canonical, images: images.length ? images : ["/opengraph-image"] },
+  twitter: { card: "summary_large_image", title: title + " | EduSoko", description, images: images.length ? images : ["/opengraph-image"] },
+ };
+}
 export default async function ListingDetailPage({params,searchParams}:Props){
  const [{id},{from}]=await Promise.all([params,searchParams]);
  const supabase=await createClient();if(!supabase)notFound();
@@ -37,7 +63,25 @@ export default async function ListingDetailPage({params,searchParams}:Props){
  const backHref=isOwner?"/sell/listings":from==="search"?"/search":user?"/account":"/search";
  const backLabel=isOwner?"My listings":from==="search"?"Back to search":user?"Back to your home":"Explore marketplace";
  const categoryLabel=item.category.replaceAll("_"," ");
+ const canonicalUrl = "https://edusoko.vercel.app/listings/" + item.id;
+ const productStructuredData = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: item.title,
+  description: item.description || "School and learning essential listed on EduSoko.",
+  category: categoryLabel,
+  image: images,
+  url: canonicalUrl,
+  offers: item.listing_type === "sale" && item.price_kes != null ? {
+   "@type": "Offer",
+   priceCurrency: "KES",
+   price: Number(item.price_kes),
+   availability: item.status === "active" ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+   url: canonicalUrl,
+  } : undefined,
+ };
  return <main className="listing-detail-page">
+  <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productStructuredData).replace(/</g, "\\u003c") }} />
   <ListingInteractionTracker listingId={item.id}/>
   {isOwner?<SellerWorkspaceNav userId={user!.id} active="products"/>:<header className="listing-editor-header listing-detail-topbar"><Link href={backHref} className="listing-detail-back"><ArrowLeft size={17}/><span>{backLabel}</span></Link><Link href="/" aria-label="EduSoko home"><BrandLogo/></Link><div className="listing-detail-header-actions">{user&&<NotificationCenter userId={user.id}/>}<Link href="/account/saved" className="listing-detail-top-save">Saved items</Link></div></header>}
   <div className="listing-detail-wrap">
