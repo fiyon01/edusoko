@@ -2546,3 +2546,53 @@ a { color: inherit; text-decoration: none; }
 .saved-items-empty p{margin:0;color:#64748b;font-size:13px}
 .saved-items-empty>a{margin-top:8px;padding:10px 15px;border-radius:9px;background:#176b48;color:#fff;text-decoration:none;font-size:12px;font-weight:750}
 @media(max-width:600px){.saved-items-heading{align-items:flex-start;flex-direction:column}.saved-items-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}
+
+
+/* Inbox refinement: wide, readable conversation rows and a scalable paged list */
+.messages-inbox-toolbar{display:flex;align-items:center;gap:10px;margin:18px 0 10px;padding:9px;border:1px solid #e3eae5;border-radius:14px;background:#fff;box-shadow:0 5px 18px rgba(23,43,77,.035)}
+.messages-inbox-toolbar label{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:0 10px;color:#718174}
+.messages-inbox-toolbar input{width:100%;min-width:0;height:40px;border:0;outline:0;background:transparent;color:#172b4d;font-size:13px}
+.messages-inbox-toolbar button{height:39px;padding:0 15px;border:0;border-radius:9px;background:#176b48;color:#fff;font-size:12px;font-weight:750;cursor:pointer}
+.messages-inbox-toolbar>a{padding:0 8px;color:#64748b;font-size:12px;text-decoration:none}
+.messages-inbox-summary{display:flex;justify-content:space-between;margin:12px 2px;color:#718096;font-size:11px}
+.messages-inbox-list{display:grid;gap:10px}
+.messages-inbox-row{box-sizing:border-box;width:100%;grid-template-columns:54px minmax(0,1fr) 58px 8px;min-width:0}
+.messages-inbox-copy,.messages-inbox-title,.messages-inbox-title b{min-width:0}
+.messages-inbox-title b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.messages-inbox-copy p{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.messages-inbox-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0}
+.messages-inbox-pagination a{display:inline-flex;align-items:center;gap:7px;padding:10px 13px;border:1px solid #dfe8e1;border-radius:9px;background:#fff;color:#176b48;font-size:12px;font-weight:750;text-decoration:none}
+.messages-inbox-pagination>span{color:#718096;font-size:11px}
+@media(max-width:620px){
+ .seller-dashboard-main.seller-messages-main{width:100%;max-width:none;padding:18px 12px 100px}
+ .seller-messages-main .seller-dashboard-top{align-items:center;gap:10px}
+ .seller-messages-main .seller-dashboard-top h1{font-size:27px}
+ .seller-messages-main .seller-dashboard-top p{max-width:100%;font-size:12px;line-height:1.5}
+ .messages-inbox-toolbar{gap:6px;margin:13px 0 8px;padding:6px}
+ .messages-inbox-toolbar label{gap:7px;padding:0 6px}
+ .messages-inbox-toolbar input{height:39px;font-size:12px}
+ .messages-inbox-toolbar button{height:38px;padding:0 10px;font-size:11px}
+ .messages-inbox-row{display:grid;grid-template-columns:44px minmax(0,1fr) 6px;gap:11px;align-items:center;width:100%;min-height:94px;padding:13px 12px;border-radius:13px}
+ .messages-person-avatar{width:42px;height:42px;border-radius:13px;font-size:16px}
+ .messages-product-thumb{display:none}
+ .messages-inbox-copy{min-width:0;gap:5px}
+ .messages-inbox-title{display:flex;gap:6px;min-width:0;flex-wrap:nowrap}
+ .messages-inbox-title b{flex:1 1 auto;font-size:13px}
+ .messages-inbox-title time{flex:0 0 auto;margin-left:auto;font-size:10px}
+ .messages-member-role,.messages-email-verified{flex:0 0 auto;font-size:9px}
+ .messages-product-title{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}
+ .messages-product-title svg{display:none}
+ .messages-inbox-copy p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;font-size:11px;line-height:1.4}
+ .messages-inbox-summary{font-size:10px}
+ .messages-inbox-pagination a{padding:9px 10px;font-size:11px}
+}
+@media(max-width:380px){.messages-inbox-row{grid-template-columns:40px minmax(0,1fr) 6px;gap:9px;padding:11px 9px}.messages-person-avatar{width:38px;height:38px}.messages-email-verified{display:none}}
+/* Remembered account picker stores email identifiers only, never credentials. */
+.remembered-accounts{display:grid;gap:9px;margin:18px 0;padding:13px;border:1px solid #e1e9e3;border-radius:13px;background:#f8faf8}
+.remembered-accounts>span{color:#718174;font-size:9px;font-weight:850;letter-spacing:.12em}
+.remembered-accounts>div{display:grid;gap:7px}
+.remembered-accounts button{display:flex;align-items:center;gap:10px;min-width:0;padding:9px;border:1px solid #e4eae5;border-radius:9px;background:#fff;color:#24384a;text-align:left;cursor:pointer}
+.remembered-accounts button.is-selected{border-color:#176b48;background:#f0f7f1}
+.remembered-accounts button>span{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:#e9f2eb;color:#176b48;font-weight:800}
+.remembered-accounts button>b{overflow:hidden;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.remembered-accounts>small{color:#718096;font-size:10px;line-height:1.45}
