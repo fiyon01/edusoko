@@ -9,6 +9,21 @@ import {
   ArrowRight, ArrowUpRight, GraduationCap, HeartHandshake, Menu, Search, ShieldCheck, Tag, Users,
 } from "lucide-react";
 
+
+const websiteStructuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "EduSoko",
+  url: "https://edusoko.vercel.app",
+  description: "Kenya's marketplace for school and learning essentials.",
+  inLanguage: "en-KE",
+  potentialAction: {
+    "@type": "SearchAction",
+    target: "https://edusoko.vercel.app/search?q={search_term_string}",
+    "query-input": "required name=search_term_string",
+  },
+};
+
 const categories = [
   { name: "Textbooks & revision", value: "textbooks", detail: "Course books, set texts and past papers", image: "textbooks", label: "LEARN" },
   { name: "Uniforms & shoes", value: "uniforms", detail: "Uniform pieces, sportswear and shoes", image: "uniforms", label: "SCHOOL WEAR" },
@@ -85,7 +100,7 @@ export default async function HomePage() {
   const supabase = await createClient();
   const { data: candidates } = supabase ? await supabase.from("listings").select("id,title,description,category,condition,listing_type,price_kes,item_location,image_urls,item_variant,created_at,seller_id").eq("status","active").order("created_at",{ascending:false}).limit(48) : { data: [] };
   const featuredProducts = selectFeaturedProducts(candidates || [], 12);
-  return <main><Header/><Hero/><MarketplaceSection/><FeaturedProductsCarousel products={featuredProducts || []}/><HowItWorks/><SellBanner/>
+  return <main><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteStructuredData).replace(/</g, "\\u003c") }}/><Header/><Hero/><MarketplaceSection/><FeaturedProductsCarousel products={featuredProducts || []}/><HowItWorks/><SellBanner/>
     <footer className="site-footer"><div className="page-wrap footer-main"><div className="footer-brand"><Brand/><p>The marketplace for learning essentials. Buy, sell, exchange and give school items a second life.</p><span>Made for Kenya&apos;s learning community.</span></div><div className="footer-column"><b>Marketplace</b><Link href="/search">Browse items</Link><Link href="/search">Categories</Link><Link href="/sell">Sell an item</Link></div><div className="footer-column"><b>Community</b><Link href="#how-it-works">How it works</Link><Link href="/safety">Safety centre</Link><Link href="/help">Help & support</Link></div><div className="footer-column"><b>Your account</b><Link href="/login">Log in</Link><Link href="/register">Create account</Link><Link href="/account">My EduSoko</Link></div></div><div className="footer-bottom"><div className="page-wrap"><span>© {new Date().getFullYear()} EduSoko. All rights reserved.</span><span>Pass value forward <HeartHandshake size={14}/></span></div></div></footer>
   </main>;
 }
