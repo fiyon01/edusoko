@@ -3,7 +3,7 @@
 EduSoko uses Paystack's Kenya M-Pesa STK push for two platform fees:
 
 - KSh 50 conversation unlock, paid once by the buyer for that conversation.
-- Optional delivery fee, paid by the buyer after both parties accept the manual quote and before a rider can be assigned.
+- Optional delivery fee, paid by the buyer after accepting the manual quote. The seller never accepts or pays this fee.
 
 The product purchase price is not collected by EduSoko. Buyers continue paying sellers directly.
 
@@ -32,7 +32,7 @@ Paystack's M-PESA Charge API sends an STK prompt to the phone number supplied by
 
 ## Database
 
-Apply `supabase/migrations/20261228660000_paystack_mpesa_platform_fees.sql` after the existing connection-fee, optional-delivery, delivery-tracking and rider migrations.
+Apply `supabase/migrations/20261228660000_paystack_mpesa_platform_fees.sql` after the existing connection-fee, optional-delivery, delivery-tracking and rider migrations. Then apply `supabase/migrations/20261228670000_delivery_quote_and_readiness_workflow.sql`.
 
 The migration:
 - Creates a server-only payment-attempt ledger.
