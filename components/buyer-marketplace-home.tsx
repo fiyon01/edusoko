@@ -90,7 +90,7 @@ export default function BuyerMarketplaceHome({ products, recommendations, person
             <div className="buyer-market-poster-empty"><BookOpen size={42} /><Calculator size={38} /><Backpack size={44} /></div>
           )}
           <span className="buyer-market-poster-caption">REAL FINDS ON EDUSOKO</span>
-        </div>>
+        </div>
       </section>
 
 
