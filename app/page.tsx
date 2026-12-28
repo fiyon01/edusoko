@@ -11,7 +11,8 @@ const categories = [
   { name: "Textbooks & revision", detail: "Course books, set texts and past papers", icon: BookOpen, tone: "sage", visual: "books", label: "LEARN" },
   { name: "Uniforms & shoes", detail: "Uniform pieces, sportswear and shoes", icon: Shirt, tone: "peach", visual: "uniform", label: "SCHOOL WEAR" },
   { name: "Bags & accessories", detail: "Backpacks, lunch bags and more", icon: Backpack, tone: "blue", visual: "bag", label: "EVERYDAY" },
-  { name: "Maths & science", detail: "Calculators, geometry and lab tools", icon: Calculator, tone: "yellow", visual: "maths", label: "GET EQUIPPED" },
+  { name: "Calculators", detail: "Scientific, basic and graphing calculators", icon: Calculator, tone: "yellow", visual: "maths", label: "CALCULATE" },
+  { name: "Maths & science", detail: "Geometry sets, lab tools and science kits", icon: PencilRuler, tone: "lavender", visual: "maths", label: "GET EQUIPPED" },
   { name: "Stationery", detail: "Pens, notebooks and art supplies", icon: PencilRuler, tone: "lavender", visual: "stationery", label: "CREATE" },
   { name: "Learning technology", detail: "Laptops, tablets and digital tools", icon: Laptop, tone: "mint", visual: "tech", label: "GO DIGITAL" },
 ];
