@@ -1,7 +1,7 @@
 import { notFound,redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import SellerListingEditForm from "@/components/seller-listing-edit-form";
-export const metadata={title:"Edit listing | EduSoko"};
+export const metadata={title:"Edit product | EduSoko"};
 export default async function EditSellerListingPage({params}:{params:Promise<{id:string}>}){
  const {id}=await params;const supabase=await createClient();if(!supabase)notFound();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login?next=/sell/listings");
  const {data:item}=await supabase.from("listings").select("id,seller_id,title,description,category,condition,listing_type,price_kes,negotiable,item_location,status").eq("id",id).eq("seller_id",user.id).maybeSingle();
