@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Bell, Gift, LayoutDashboard, ListChecks, Menu, MessageCircle, ReceiptText,
+  Bell, Bookmark, Gift, LayoutDashboard, ListChecks, Menu, MessageCircle, ReceiptText,
   PackagePlus, Settings2, Store, UserRound, X
 } from "lucide-react";
 import NotificationCenter from "@/components/notification-center";
@@ -26,7 +26,7 @@ export default function SellerWorkspaceNav({userId,isSeller=true,active}:Props){
   {key:"transactions",label:"Transactions",href:"/account/transactions",icon:ReceiptText},
  ];
  const moreLinks=[
-  ...(!isSeller?[{label:"Explore marketplace",href:"/search",icon:PackagePlus}]:[]),
+  ...(!isSeller?[{label:"Explore marketplace",href:"/search",icon:PackagePlus},{label:"Saved items",href:"/account/saved",icon:Bookmark}]:[]),
   {label:"Transactions",href:"/account/transactions",icon:ReceiptText},
   {label:"Notifications",href:"/account/notifications",icon:Bell},
   {label:"My giveaway requests",href:"/account/giveaways",icon:Gift},
