@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import AdminMessageReports from "@/components/admin-message-reports";
+import AdminWorkspaceNav from "@/components/admin-workspace-nav";
 
 export const metadata={title:"Message safety reports | EduSoko Admin"};
 
@@ -23,5 +24,5 @@ export default async function AdminMessageReportsPage(){
  const ids=[...new Set((reports||[]).flatMap(r=>[r.reporter_id,r.reported_user_id]))];
  const {data:profiles}=ids.length?await supabase.from("profiles").select("id,full_name").in("id",ids):{data:[] as {id:string;full_name:string|null}[]};
  const names=new Map((profiles||[]).map(p=>[p.id,p.full_name||"EduSoko member"]));
- return <main className="admin-review-page"><div className="admin-review-wrap"><div className="admin-review-heading"><span>TRUST & SAFETY</span><h1>Messaging reports</h1><p>Review member reports and record moderation outcomes.</p></div><AdminMessageReports initialReports={(reports||[]).map(r=>({...r,reporter_name:names.get(r.reporter_id)||"EduSoko member",reported_name:names.get(r.reported_user_id)||"EduSoko member",evidence:evidenceByReport.get(r.id)||[]}))}/></div></main>;
+ return <main className="admin-review-page"><AdminWorkspaceNav active="reports"/><div className="admin-review-wrap"><div className="admin-review-heading"><span>TRUST & SAFETY</span><h1>Messaging reports</h1><p>Review member reports and record moderation outcomes.</p></div><AdminMessageReports initialReports={(reports||[]).map(r=>({...r,reporter_name:names.get(r.reporter_id)||"EduSoko member",reported_name:names.get(r.reported_user_id)||"EduSoko member",evidence:evidenceByReport.get(r.id)||[]}))}/></div></main>;
 }
