@@ -297,5 +297,39 @@ $$;
 revoke all on function public.send_conversation_message(uuid,text,uuid) from public, anon;
 grant execute on function public.send_conversation_message(uuid,text,uuid) to authenticated;
 
+-- Administrators can retrieve limited conversation evidence only for reported threads.
+create or replace function public.get_conversation_report_evidence(p_report_ids uuid[])
+returns table(
+  report_id uuid,
+  message_id uuid,
+  sender_id uuid,
+  body text,
+  created_at timestamptz
+)
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if auth.uid() is null or not public.is_app_admin() then
+    raise exception 'Administrator access required.';
+  end if;
+  return query
+    select r.id, m.id, m.sender_id, m.body, m.created_at
+    from public.conversation_reports r
+    cross join lateral (
+      select msg.id, msg.sender_id, msg.body, msg.created_at
+      from public.messages msg
+      where msg.conversation_id = r.conversation_id
+      order by msg.created_at desc
+      limit 20
+    ) m
+    where r.id = any(coalesce(p_report_ids, array[]::uuid[]))
+    order by r.created_at desc, m.created_at asc;
+end;
+$;
+revoke all on function public.get_conversation_report_evidence(uuid[]) from public, anon;
+grant execute on function public.get_conversation_report_evidence(uuid[]) to authenticated;
+
 comment on table public.user_blocks is 'Directional member blocks; either direction prevents new messages.';
 comment on table public.conversation_reports is 'Private member-submitted reports reviewed by authorised EduSoko administrators.';
