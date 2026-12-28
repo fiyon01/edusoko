@@ -5,7 +5,7 @@ export const metadata={title:"Delivery coordination | EduSoko Admin"};
 export default async function AdminDeliveryPage(){
  const db=await createClient();if(!db)redirect("/login");const {data:{user}}=await db.auth.getUser();if(!user)redirect("/login");
  const {data:isAdmin,error:adminError}=await db.rpc("is_app_admin");if(adminError||!isAdmin)redirect("/account");
- const {data:requests,error}=await db.from("delivery_requests").select("id,transaction_id,buyer_id,seller_id,status,quote_kes,quote_payer,quote_note,created_at,quoted_at,buyer_quote_accepted_at,seller_quote_accepted_at").not("status","in",'("cancelled","quote_declined")').order("created_at",{ascending:false}).limit(100);
+ const {data:requests,error}=await db.from("delivery_requests").select("id,transaction_id,buyer_id,seller_id,status,quote_kes,quote_payer,quote_note,created_at,quoted_at,buyer_quote_accepted_at,seller_quote_accepted_at,rider_name,rider_phone,rider_vehicle,tracking_code").not("status","in",'("cancelled","quote_declined")').order("created_at",{ascending:false}).limit(100);
  if(error)return <main className="admin-review-page"><div className="admin-review-wrap"><h1>Delivery queue unavailable</h1><p>Apply the optional delivery migration, then refresh.</p></div></main>;
  const ids=(requests||[]).map(x=>x.id),userIds=[...new Set((requests||[]).flatMap(x=>[x.buyer_id,x.seller_id]))];
  const [{data:locations},{data:profiles}]=await Promise.all([
