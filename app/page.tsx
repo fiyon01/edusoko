@@ -3,6 +3,7 @@ import BrandLogo from "@/components/brand-logo";
 import FeaturedProductsCarousel from "@/components/featured-products-carousel";
 import MarketplaceSearch from "@/components/marketplace-search";
 import { createClient } from "@/lib/supabase/server";
+import { selectFeaturedProducts } from "@/lib/featured-products";
 import {
   ArrowRight, ArrowUpRight, Backpack, BookOpen, Calculator, GraduationCap, HeartHandshake, Laptop, Menu, Search,
   ShieldCheck, Shirt, Sparkles, Tag, Users, PencilRuler,
@@ -41,21 +42,31 @@ function ProductVisual({ type }: { type: string }) {
 }
 
 function Hero() {
+  const actions = [
+    { title: "Find what you need", detail: "Search books, calculators, uniforms and more.", step: "01", action: "Browse items", href: "/search", icon: Search, tone: "find" },
+    { title: "Sell what you no longer use", detail: "Create a listing and connect with a new owner.", step: "02", action: "List an item", href: "/sell", icon: Tag, tone: "sell" },
+    { title: "Exchange with someone", detail: "Offer an item and agree on a useful swap.", step: "03", action: "Explore swaps", href: "/search?type=exchange", icon: HeartHandshake, tone: "swap" },
+    { title: "Give it a second life", detail: "Offer good items free to another learner.", step: "04", action: "Find giveaways", href: "/search?type=giveaway", icon: Users, tone: "give" },
+  ];
   return <section className="hero-section"><div className="hero-grid page-wrap">
-    <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-dot"/> THE MARKETPLACE FOR LEARNING ESSENTIALS</div>
-      <h1>Everything for school.<br/><em>One smarter soko.</em></h1>
-      <p className="hero-description">EduSoko is a marketplace where Kenyan families, learners and educators can find, sell, exchange or give away school essentials — from textbooks and uniforms to bags, stationery and learning devices.</p>
-      <MarketplaceSearch className="hero-search" placeholder="What does your learner need?" buttonLabel="Find items"/>
-      <div className="popular-searches"><span>Try:</span><a href="/search?q=KCSE+revision">KCSE revision</a><a href="/search?q=uniforms">Uniforms</a><a href="/search?q=calculators">Calculators</a></div>
-      <div className="hero-actions"><Link href="/search" className="button button-primary">Explore the marketplace <ArrowRight size={17}/></Link><Link href="/sell" className="button button-outline">I have items to sell</Link></div>
+    <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-dot"/> KENYA&apos;S MARKETPLACE FOR SCHOOL ITEMS</div>
+      <h1>School things,<br/><em>found. sold. shared.</em></h1>
+      <p className="hero-description">EduSoko is a place to find school essentials, sell items you no longer need, exchange with other families, or give things away. Search textbooks, calculators, uniforms, bags, stationery and more — all in one marketplace.</p>
+      <MarketplaceSearch className="hero-search" placeholder="Search for a textbook, calculator, uniform…" buttonLabel="Search"/>
+      <div className="popular-searches"><span>Popular:</span><a href="/search?q=KCSE+revision">KCSE revision</a><a href="/search?q=uniforms">Uniforms</a><a href="/search?q=calculators">Calculators</a></div>
+      <div className="hero-actions"><Link href="/search" className="button button-primary">Browse school items <ArrowRight size={17}/></Link><Link href="/sell" className="button button-outline">Sell or give away</Link></div>
+      <p className="hero-trust-line"><ShieldCheck size={15}/> Browse freely. Create an account only when you are ready to list or contact a seller.</p>
     </div>
-    <div className="hero-showcase" aria-label="Illustration of school essentials"><div className="showcase-backdrop"/><div className="showcase-label label-top"><span className="label-dot"/> SCHOOL LIFE, ALL IN ONE PLACE</div>
-      <div className="showcase-book"><BookOpen size={78} strokeWidth={1.1}/><b>LEARN<br/>MORE</b></div><div className="showcase-bag"><Backpack size={112} strokeWidth={1.05}/></div><div className="showcase-calculator"><Calculator size={47} strokeWidth={1.2}/></div><div className="showcase-pencil"><PencilRuler size={55} strokeWidth={1.1}/></div><div className="showcase-uniform"><Shirt size={75} strokeWidth={1.1}/></div>
-      <div className="showcase-label label-bottom"><Sparkles size={14}/> Give good things another chapter</div>
+    <div className="hero-action-board" aria-label="Four ways to use EduSoko">
+      <div className="hero-board-heading"><span>ONE MARKETPLACE</span><b>Four simple ways to use it</b></div>
+      <div className="hero-action-grid">{actions.map(({title,detail,step,action,href,icon:Icon,tone})=><Link href={href} className={"hero-action-card hero-action-"+tone} key={step}>
+        <div className="hero-action-card-top"><span className="hero-action-icon"><Icon size={22}/></span><small>{step}</small></div>
+        <b>{title}</b><p>{detail}</p><span className="hero-action-link">{action} <ArrowRight size={13}/></span>
+      </Link>)}</div>
+      <div className="hero-board-foot"><span className="hero-board-pulse"/><span>Find it. Pass it on. Keep learning.</span></div>
     </div>
-  </div><div className="hero-bottom page-wrap"><span>MADE FOR KENYA&apos;S LEARNING COMMUNITY</span><span className="hero-bottom-line"/><span>FIND IT <i>·</i> PASS IT ON <i>·</i> KEEP LEARNING</span></div></section>;
+  </div><div className="hero-bottom page-wrap"><span>MADE FOR KENYA&apos;S LEARNING COMMUNITY</span><span className="hero-bottom-line"/><span>BUY <i>·</i> SELL <i>·</i> EXCHANGE <i>·</i> GIVE</span></div></section>;
 }
-
 function MarketplaceSection() {
   return <section id="marketplace" className="marketplace-section section-pad"><div className="page-wrap">
     <div className="marketplace-intro"><div><span className="section-kicker">A MARKETPLACE BUILT AROUND SCHOOL LIFE</span><h2>What are you looking for?</h2><p>Explore the essentials learners use every day. Find something new, discover a pre-loved option, or pass an item on when it is no longer needed.</p></div><Link className="text-link" href="/search">View all categories <ArrowRight size={16}/></Link></div>
@@ -90,7 +101,8 @@ function SellBanner() {
 
 export default async function HomePage() {
   const supabase = await createClient();
-  const { data: featuredProducts } = supabase ? await supabase.from("listings").select("id,title,category,condition,listing_type,price_kes,item_location,image_urls,item_variant").eq("status","active").order("created_at",{ascending:false}).limit(10) : { data: [] };
+  const { data: candidates } = supabase ? await supabase.from("listings").select("id,title,description,category,condition,listing_type,price_kes,item_location,image_urls,item_variant,created_at,seller_id").eq("status","active").order("created_at",{ascending:false}).limit(48) : { data: [] };
+  const featuredProducts = selectFeaturedProducts(candidates || [], 12);
   return <main><Header/><Hero/><MarketplaceSection/><FeaturedProductsCarousel products={featuredProducts || []}/><WaysToUse/><HowItWorks/><SellBanner/>
     <footer className="site-footer"><div className="page-wrap footer-main"><div className="footer-brand"><Brand/><p>The marketplace for learning essentials. Buy, sell, exchange and give school items a second life.</p><span>Made for Kenya&apos;s learning community.</span></div><div className="footer-column"><b>Marketplace</b><Link href="/search">Browse items</Link><Link href="/search">Categories</Link><Link href="/sell">Sell an item</Link></div><div className="footer-column"><b>Community</b><Link href="#how-it-works">How it works</Link><Link href="/safety">Safety centre</Link><Link href="/help">Help & support</Link></div><div className="footer-column"><b>Your account</b><Link href="/login">Log in</Link><Link href="/register">Create account</Link><Link href="/account">My EduSoko</Link></div></div><div className="footer-bottom"><div className="page-wrap"><span>© {new Date().getFullYear()} EduSoko. All rights reserved.</span><span>Pass value forward <HeartHandshake size={14}/></span></div></div></footer>
   </main>;
