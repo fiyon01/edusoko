@@ -58,3 +58,10 @@ The M-Pesa prompt response alone is not proof of payment. The app also checks th
 - Failed delivery payment: rider assignment remains blocked and buyer can retry.
 - Self-collection: remains available and does not trigger a delivery fee.
 - Product payment: remains a separate direct buyer-to-seller arrangement.
+
+
+## Delivery events versus payment webhooks
+
+Paystack only sends payment-provider events to `/api/paystack/webhook`. EduSoko verifies the signature and independently verifies successful charges before changing payment state. A successful charge never marks an item as paid or a package as ready.
+
+Quote issued/declined, seller package readiness, rider assignment and tracking updates are EduSoko application events. Their database functions save the state change and in-app notifications together, with the transaction page as the notification destination. They are not fabricated Paystack webhook events.
