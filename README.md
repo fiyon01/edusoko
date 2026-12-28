@@ -97,7 +97,7 @@ Before production launch, publish a privacy notice covering the controller/conta
 ## Seller workspace, giveaways and notifications
 
 The seller workspace includes:
-- A dashboard overview for active listings, reserved items, giveaway requests awaiting a decision, and completed sales/giveaways.
+- A seller overview for awaiting handovers, giveaway requests and completed handovers; product inventory remains on its own page.
 - Listing management and a dedicated giveaway request workspace.
 - A realtime in-app notification centre with unread counts, mark-read actions and notification preferences.
 - Loading skeletons for seller dashboard and giveaway pages to avoid a blank refresh state.
@@ -128,3 +128,24 @@ After applying the earlier authentication, seller identity and listing migration
 6. 20261227225000_enforce_giveaway_handover_integrity.sql
 
 The application code is committed to GitHub, but these migrations have not been applied to the connected Supabase project from this development session. Do not consider the live giveaway or notification workflow ready until the migrations have been applied and tested against that project.
+
+
+## Buyer and seller messaging
+
+The messaging module uses listing-specific private conversations:
+- A buyer starts one conversation per product with its seller; reopening the same product returns the existing conversation.
+- Conversation and message reads are restricted to the two participants by row-level security.
+- Message writes go through authenticated database RPCs, with input length validation, idempotency keys and a basic per-user rate limit.
+- Supabase Realtime streams new messages and conversation updates. Unread counts are tracked separately for buyer and seller.
+- New messages create in-app notifications. Opening the conversation marks its related message notifications as read.
+- Conversations remain accessible to their participants after a product is reserved or completed.
+- The first version supports text only. Attachments, typing indicators, presence, blocking and abuse reporting are not yet enabled. No phone numbers, email addresses or payment credentials are exposed through the chat.
+
+Apply these messaging migrations after the notification and giveaway migrations above:
+
+7. 20261227230000_listing_messaging.sql
+8. 20261227231000_messaging_safety_and_inactive_product_access.sql
+9. 20261227232000_message_inbox_performance.sql
+10. 20261227233000_sync_message_read_notifications.sql
+
+Messaging code is committed to GitHub, but the migrations have not been applied to the Supabase project in this development session. Test participant isolation, realtime delivery, retry/idempotency and notification read state after applying them.
