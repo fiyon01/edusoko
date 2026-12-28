@@ -18,7 +18,7 @@ export default async function SellOnboardingPage() {
 
   const [{ data: profile }, { data: seller }, { data: requests }, { data: identityRows }] = await Promise.all([
     supabase.from("profiles").select("full_name,phone").eq("id", user.id).maybeSingle(),
-    supabase.from("seller_profiles").select("display_name,seller_type,public_location,bio,pickup_available,delivery_available,status").eq("user_id", user.id).maybeSingle(),
+    supabase.from("seller_profiles").select("display_name,seller_type,public_location,bio,pickup_available,delivery_available,store_enabled,store_name,store_description,status").eq("user_id", user.id).maybeSingle(),
     supabase.from("verification_requests").select("verification_type,status").eq("user_id", user.id).order("submitted_at", { ascending: false }).limit(5),
     supabase.rpc("get_my_seller_identity_status"),
   ]);
@@ -36,6 +36,9 @@ export default async function SellOnboardingPage() {
       bio: seller?.bio || "",
       pickup: seller?.pickup_available ?? true,
       delivery: seller?.delivery_available ?? false,
+      storeEnabled: seller?.store_enabled ?? false,
+      storeName: seller?.store_name || "",
+      storeDescription: seller?.store_description || "",
       status: seller?.status || "draft",
       verificationStatus: requests?.[0]?.status || "not_requested",
       identityStatus: identityRows?.[0]?.status || "not_submitted",
