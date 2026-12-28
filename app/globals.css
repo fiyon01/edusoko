@@ -3223,3 +3223,20 @@ a { color: inherit; text-decoration: none; }
  .messages-row-menu,.messages-inbox-menu{flex-basis:30px;width:30px}
  .messages-menu-trigger{width:30px}
 }
+
+
+/* Conversation viewport: independent message scrolling, anchored composer. */
+.conversation-panel{min-height:0;}
+.conversation-messages{min-height:0;overscroll-behavior:contain;}
+.conversation-composer{position:sticky;bottom:0;z-index:5;flex:0 0 auto;background:rgba(255,255,255,.98);padding-bottom:max(10px,env(safe-area-inset-bottom));}
+.conversation-related-products{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 8px;}
+.conversation-related-products a{display:inline-flex;max-width:100%;padding:6px 9px;border:1px solid #e2eae3;border-radius:8px;color:#176b48;background:#fff;font-size:10px;font-weight:700;text-decoration:none;overflow-wrap:anywhere;}
+@media(max-width:700px){
+ .conversation-page-main{height:calc(100dvh - 125px - env(safe-area-inset-bottom));min-height:0;overflow:hidden;padding:0;}
+ .messages-split-workspace,.messages-split-chat{height:100%;min-height:0;}
+ .messages-split-chat>.conversation-panel{height:100%;min-height:0;max-height:none;display:flex;flex-direction:column;}
+ .messages-split-chat .conversation-header,.messages-split-chat .conversation-product-context{flex:0 0 auto;}
+ .messages-split-chat .conversation-messages{flex:1 1 auto;min-height:0;overflow-y:auto;padding-bottom:18px;}
+ .messages-split-chat .conversation-composer{position:sticky;bottom:0;flex:0 0 auto;padding:9px 10px max(10px,env(safe-area-inset-bottom));box-shadow:0 -5px 18px rgba(20,43,30,.06);}
+ .conversation-compose-box textarea{min-height:36px;max-height:96px;resize:none;}
+}
