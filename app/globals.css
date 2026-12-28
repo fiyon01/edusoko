@@ -1015,3 +1015,19 @@ a { color: inherit; text-decoration: none; }
 .auth-story .auth-brand .brand-word{color:#fff;font-size:27px}
 .auth-story .auth-brand .brand-word span{color:#d5e6d8}
 .auth-story .auth-brand .brand-symbol{background:var(--green)}
+
+/* Mobile correction: notifications stay in the top header beside the account control. */
+@media(max-width:760px){
+ .seller-workspace-header{position:sticky;top:0;z-index:60;height:60px;display:flex;align-items:center;padding:0 14px;gap:8px}
+ .seller-header-tools{display:flex;align-items:center;gap:7px;margin-left:auto}
+ .seller-header-tools .notification-center{position:relative;inset:auto;width:auto;height:auto;z-index:62;display:block;padding:0}
+ .seller-header-tools .notification-bell{position:relative;z-index:3;display:grid;width:38px;height:38px;place-items:center;gap:0;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--navy)}
+ .seller-header-tools .notification-bell::after{content:none}
+ .seller-header-tools .notification-bell>svg{width:18px;height:18px}
+ .seller-header-tools .notification-count{top:-5px;right:-5px}
+ .seller-header-tools .notification-dismiss-layer{position:fixed;inset:0;z-index:1}
+ .seller-header-tools .notification-popover{position:fixed;top:66px;right:8px;bottom:auto;z-index:2;width:min(390px,calc(100vw - 16px));max-height:min(70svh,560px);overflow:auto}
+ .seller-header-profile{position:relative;z-index:3;display:grid;width:38px;height:38px;place-items:center}
+ .seller-mobile-nav{grid-template-columns:repeat(5,minmax(0,1fr));z-index:55}
+ .seller-mobile-notification-slot{display:none}
+}
