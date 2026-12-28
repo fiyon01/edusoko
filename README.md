@@ -175,4 +175,4 @@ Apply `20261227235000_direct_sale_payment_and_handover.sql` after the messaging 
 
 ## Category-specific product details
 
-Product fields now adapt to the selected category. Curriculum, grade/form and subject are shown only for textbooks and revision materials. Maths & science items can be classified as calculators, geometry sets, laboratory equipment or science kits; other categories have relevant optional item types. Brand/model remains optional. Apply migration `20261227236000_category_specific_listing_fields.sql` after the existing marketplace migrations before publishing listings with item types.
+Product fields now adapt to the selected category. Curriculum, grade/form and subject are shown only for textbooks and revision materials. Calculators are a separate top-level category with optional types (scientific, basic, graphing or financial). Maths & science covers geometry sets, laboratory equipment and science kits; other categories have relevant optional item types. Brand/model remains optional. Apply migration `20261227236000_category_specific_listing_fields.sql` after the existing marketplace migrations before publishing listings with item types.
