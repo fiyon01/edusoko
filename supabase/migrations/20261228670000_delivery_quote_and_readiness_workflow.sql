@@ -17,6 +17,12 @@ alter table public.delivery_requests drop constraint if exists delivery_requests
 alter table public.delivery_requests add constraint delivery_requests_status_check
   check (status in ('requested','awaiting_quote','quote_offered','quote_declined','awaiting_payment','awaiting_seller_ready','ready_for_assignment','rider_assigned','picked_up','in_transit','delivered','cancelled','issue'));
 
+-- Older paid requests reached this state without an explicit seller readiness step.
+-- Move them back to the seller confirmation stage instead of treating payment as release consent.
+update public.delivery_requests set status='awaiting_seller_ready'
+where status='ready_for_assignment' and delivery_payment_status='paid'
+  and seller_package_ready_at is null;
+
 create table if not exists public.delivery_pricing_settings (
   singleton boolean primary key default true check (singleton),
   base_fee_kes integer not null default 0 check (base_fee_kes >= 0),
@@ -268,9 +274,12 @@ grant execute on function public.admin_assign_delivery_to_rider(uuid,uuid,text) 
 create or replace function public.guard_delivery_progress_requires_payment()
 returns trigger language plpgsql set search_path = '' as $$
 begin
-  if new.status in ('rider_assigned','picked_up','in_transit','delivered')
+  if new.status='rider_assigned'
      and (new.delivery_payment_status<>'paid' or new.seller_package_ready_at is null) then
-    raise exception 'Verified buyer delivery payment and seller package readiness are required before delivery can proceed.';
+    raise exception 'Verified buyer delivery payment and seller package readiness are required before rider assignment.';
+  end if;
+  if new.status in ('picked_up','in_transit','delivered') and new.delivery_payment_status<>'paid' then
+    raise exception 'The buyer delivery fee must be verified before package tracking can proceed.';
   end if;
   return new;
 end;
