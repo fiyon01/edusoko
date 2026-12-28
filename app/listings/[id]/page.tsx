@@ -4,6 +4,7 @@ import { ArrowLeft, MapPin, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import GiveawayRequestForm from "@/components/giveaway-request-form";
 import NotificationCenter from "@/components/notification-center";
+import BrandLogo from "@/components/brand-logo";
 
 export default async function ListingDetailPage({params}:{params:Promise<{id:string}>}){
  const {id}=await params;const supabase=await createClient();if(!supabase)notFound();
@@ -12,7 +13,7 @@ export default async function ListingDetailPage({params}:{params:Promise<{id:str
  if(error||!item||(item.status!=="active"&&item.seller_id!==user?.id))notFound();
  const {data:seller}=await supabase.from("seller_profiles").select("display_name,public_location,bio").eq("user_id",item.seller_id).maybeSingle();
  const typeLabel=item.listing_type==="sale"?"For sale":item.listing_type==="exchange"?"Exchange":"Giveaway";
- return <main className="listing-detail-page"><header className="listing-editor-header"><Link href="/" className="account-brand">edu<strong>soko</strong><i>.</i></Link><div className="listing-detail-header-actions">{user&&<NotificationCenter userId={user.id}/>}<Link href="/" className="seller-back-link"><ArrowLeft size={16}/> Marketplace</Link></div></header><div className="listing-detail-wrap">
+ return <main className="listing-detail-page"><header className="listing-editor-header"><BrandLogo/><div className="listing-detail-header-actions">{user&&<NotificationCenter userId={user.id}/>}<Link href="/" className="seller-back-link"><ArrowLeft size={16}/> Marketplace</Link></div></header><div className="listing-detail-wrap">
   <div className="listing-detail-gallery">{item.image_urls?.length?item.image_urls.map((url:string,i:number)=><img src={url} alt={`${item.title} photo ${i+1}`} key={url}/>):<div className="listing-detail-no-image">No photos available</div>}</div>
   <div className="listing-detail-content"><section className="listing-detail-main"><span className="seller-step-label">{typeLabel.toUpperCase()}</span><h1>{item.title}</h1><div className="listing-detail-price">{item.listing_type==="sale"?`KSh ${Number(item.price_kes).toLocaleString("en-KE")}`:item.listing_type==="exchange"?"Open to exchange":"Free"}</div>{item.negotiable&&<span className="listing-negotiable">Price negotiable</span>}
    <div className="listing-detail-facts"><span>{item.condition.replace("_"," ")}</span>{item.curriculum&&<span>{item.curriculum}</span>}{item.grade_level&&<span>{item.grade_level}</span>}{item.subject&&<span>{item.subject}</span>}</div>
