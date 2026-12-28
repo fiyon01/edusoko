@@ -78,7 +78,7 @@ export async function POST(request: Request) {
       if (delivery.status !== "awaiting_payment" || !delivery.quote_kes ||
           !delivery.buyer_quote_accepted_at) {
         if (delivery?.delivery_payment_status === "paid") return NextResponse.json({ paid: true });
-        return json("Both participants must accept the delivery quote before payment.");
+        return json("Accept the delivery quote before paying the delivery fee.");
       }
       if (delivery.delivery_payment_status === "pending" && delivery.delivery_payment_reference) {
         const { data: current } = await admin.from("platform_payment_attempts")
