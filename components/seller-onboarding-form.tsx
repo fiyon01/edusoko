@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, ShieldCheck, Store, UserRound, MapPin } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import BrandLogo from "@/components/brand-logo";
 
 type SellerType = "individual" | "parent_guardian" | "bookshop" | "school_supplier" | "registered_business";
 type SellerForm = { fullName:string; phone:string; displayName:string; sellerType:SellerType; location:string; bio:string; pickup:boolean; delivery:boolean };
@@ -43,7 +44,7 @@ export default function SellerOnboardingForm({userId,email,emailVerified,initial
  }
  const steps=[{number:1,title:"You",detail:"A few basics",icon:UserRound},{number:2,title:"Your details",detail:"Where you are",icon:Store},{number:3,title:"Verify",detail:"Keep the soko safe",icon:ShieldCheck}];
  return <main className="seller-onboarding-page seller-wizard-page">
-  <header className="seller-onboarding-header"><Link href="/" className="account-brand">edu<strong>soko</strong><i>.</i></Link><Link href="/account" className="seller-back-link"><ArrowLeft size={16}/> My account</Link></header>
+  <header className="seller-onboarding-header"><BrandLogo/><Link href="/account" className="seller-back-link"><ArrowLeft size={16}/> My account</Link></header>
   <div className="seller-wizard-wrap">
    <div className="seller-wizard-heading"><span className="seller-step-label">SELL SOMETHING ON EDUSOKO</span><h1>Ready to sell something?</h1><p>Whether it’s one textbook or a whole shop, getting started is simple. No business registration needed.</p><div className="seller-wizard-time"><span><CheckCircle2 size={15}/> About 2 minutes</span><span>·</span><span>Free to set up</span></div></div>
    <div className={`seller-email-status ${emailVerified ? "is-confirmed" : "is-unconfirmed"}`}><CheckCircle2 size={16}/><span><b>{emailVerified ? "Email confirmed" : "Email not confirmed"}</b><small>{emailVerified ? "Your email address is verified. No phone verification is needed." : "Confirm your email using the link we sent before continuing."}</small></span></div>
