@@ -200,8 +200,13 @@ create or replace function public.confirm_sale_handover(p_transaction_id uuid)
 returns text language plpgsql security definer set search_path = '' as $$
 declare
   t public.marketplace_transactions%rowtype;
-  next_status text;
+  item public.listings%rowtype;
+  target_listing_id uuid;
 begin
+  select listing_id into target_listing_id from public.marketplace_transactions where id = p_transaction_id;
+  if target_listing_id is null then raise exception 'Sale transaction not found.'; end if;
+  select * into item from public.listings where id = target_listing_id for update;
+  if not found then raise exception 'Sale item not found.'; end if;
   select * into t from public.marketplace_transactions where id = p_transaction_id for update;
   if not found or auth.uid() not in (t.buyer_id,t.seller_id) then
     raise exception 'Sale transaction not found.';
@@ -245,8 +250,12 @@ grant execute on function public.confirm_sale_handover(uuid) to authenticated;
 -- reported, cancellation is frozen and a support review is required.
 create or replace function public.cancel_sale_transaction(p_transaction_id uuid)
 returns void language plpgsql security definer set search_path = '' as $$
-declare t public.marketplace_transactions%rowtype;
+declare t public.marketplace_transactions%rowtype; item public.listings%rowtype; target_listing_id uuid;
 begin
+  select listing_id into target_listing_id from public.marketplace_transactions where id = p_transaction_id;
+  if target_listing_id is null then raise exception 'Sale transaction not found.'; end if;
+  select * into item from public.listings where id = target_listing_id for update;
+  if not found then raise exception 'Sale item not found.'; end if;
   select * into t from public.marketplace_transactions where id = p_transaction_id for update;
   if not found or auth.uid() not in (t.buyer_id,t.seller_id) then raise exception 'Sale transaction not found.'; end if;
   if t.status <> 'awaiting_payment' or t.payment_status <> 'awaiting_buyer' then
@@ -275,7 +284,7 @@ begin
   select * into t from public.marketplace_transactions where id = p_transaction_id for update;
   if not found or auth.uid() not in (t.buyer_id,t.seller_id) then raise exception 'Sale transaction not found.'; end if;
   if t.status in ('completed','cancelled','disputed') then raise exception 'This transaction cannot be disputed in its current state.'; end if;
-  if p_reason not in ('payment_not_received','item_not_received','item_different','other') then raise exception 'Choose a valid issue type.'; end if;
+  if p_reason is null or p_reason not in ('payment_not_received','item_not_received','item_different','other') then raise exception 'Choose a valid issue type.'; end if;
   if char_length(trim(coalesce(p_details,''))) > 1000 then raise exception 'Details must be 1,000 characters or fewer.'; end if;
   update public.marketplace_transactions set
     status = 'disputed',
