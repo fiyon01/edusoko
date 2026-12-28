@@ -23,27 +23,6 @@ export default function StartConversationButton({ listingId, signedIn, emailConf
     setBusy(true);
     setError("");
     try {
-      // Fast path: if this buyer already has a thread for this product,
-      // return to it instead of creating a second entry point from another shelf.
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        setError("Please sign in again to continue.");
-        return;
-      }
-      const { data: existing, error: lookupError } = await supabase
-        .from("conversations")
-        .select("id")
-        .eq("listing_id", listingId)
-        .eq("buyer_id", user.id)
-        .order("created_at", { ascending: true })
-        .limit(1)
-        .maybeSingle();
-
-      if (!lookupError && existing?.id) {
-        router.push("/account/messages/" + existing.id);
-        return;
-      }
-
       // The RPC remains authoritative: it serializes concurrent opens and
       // returns the existing buyer/listing conversation if one was created elsewhere.
       const { data: conversationId, error: rpcError } = await supabase.rpc("start_listing_conversation", { p_listing_id: listingId });
