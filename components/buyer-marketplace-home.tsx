@@ -24,7 +24,7 @@ function ProductCard({ item }: { item: RecommendationCandidate }) {
     <article className="buyer-market-card">
       <div className="buyer-market-card-image">
         <SaveListingButton listingId={item.id} compact/>
-        <Link href={"/listings/" + item.id} aria-label={"View " + item.title}>
+        <Link href={"/listings/" + item.id + "?from=account"} aria-label={"View " + item.title}>
           {item.image_urls?.[0] ? <img src={item.image_urls[0]} alt={item.title} loading="lazy" /> : <div className="buyer-market-image-placeholder"><Package size={30} /></div>}
         </Link>
         <span className={"buyer-market-kind buyer-market-kind-" + item.listing_type}>{kind}</span>
@@ -86,7 +86,7 @@ export default function BuyerMarketplaceHome({ products, recommendations, person
         </div>
         <div className="buyer-market-hero-poster" aria-label="A collage of three available school essentials">
           {heroProducts.length ? heroProducts.map((item, index) => (
-            <Link href={"/listings/" + item.id} key={item.id} className={"buyer-market-poster-tile buyer-market-poster-tile-" + index}>
+            <Link href={"/listings/" + item.id + "?from=account"} key={item.id} className={"buyer-market-poster-tile buyer-market-poster-tile-" + index}>
               <img src={item.image_urls![0]} alt={item.title} />
               <span>{item.title}</span>
             </Link>
