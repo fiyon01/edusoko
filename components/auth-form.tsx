@@ -26,7 +26,18 @@ export default function AuthForm({ mode }: { mode: Mode }) {
   const isSignup = mode === "signup";
   function confirmationRedirect(account: AccountType) {
     const configuredOrigin = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-    const origin = configuredOrigin ? (configuredOrigin.endsWith("/") ? configuredOrigin.slice(0, -1) : configuredOrigin) : window.location.origin;
+    const productionOrigin = "https://edusoko.vercel.app";
+    const isProductionSite = window.location.hostname === "edusoko.vercel.app";
+    let origin = isProductionSite ? productionOrigin : window.location.origin;
+    if (!isProductionSite && configuredOrigin) {
+      try {
+        const parsed = new URL(configuredOrigin);
+        const isLocalHost = parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1";
+        if (!isLocalHost || process.env.NODE_ENV !== "production") origin = parsed.origin;
+      } catch {
+        origin = window.location.origin;
+      }
+    }
     const next = account === "seller" ? "/sell/onboarding" : "/account";
     return new URL(`/auth/callback?next=${encodeURIComponent(next)}`, origin).toString();
   }
@@ -52,6 +63,11 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           },
         });
         if (authError) throw authError;
+        if (data.user && data.user.identities?.length === 0) {
+          setConfirmationPending(true);
+          setNotice("An account may already exist with this email address. If it is yours, resend the confirmation email or return to log in.");
+          return;
+        }
         if (data.session) {
           router.replace(accountType === "seller" ? "/sell/onboarding" : "/account");
           router.refresh();
@@ -93,7 +109,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
     try {
       const { error: resendError } = await supabase.auth.resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: confirmationRedirect(isSignup ? accountType : "buyer") } });
       if (resendError) throw resendError;
-      setNotice("A new confirmation email has been sent. Check your inbox and spam folder.");
+      setNotice("Supabase accepted the resend request. Check your inbox and spam folder; if no email arrives, the project’s SMTP or delivery limits need attention.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not resend the confirmation email. Please try again.");
     } finally {
