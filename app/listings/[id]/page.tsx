@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, MapPin, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
