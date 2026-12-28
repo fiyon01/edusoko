@@ -21,6 +21,7 @@ function adminClient() {
 export async function POST(request: Request) {
   let attemptId: string | null = null;
   let feePaymentId: string | null = null;
+  let deliveryRequestId: string | null = null;
   let purpose: string | null = null;
   try {
     const supabase = await createServerClient();
@@ -37,7 +38,6 @@ export async function POST(request: Request) {
 
     let amountKes = 0;
     let connectionPaymentId: string | null = null;
-    let deliveryRequestId: string | null = null;
 
     if (purpose === "connection_fee") {
       const conversationId = String(body.conversationId || "");
@@ -102,6 +102,7 @@ export async function POST(request: Request) {
     }).select("id").single();
     if (attemptError || !attempt) {
       if (feePaymentId) await admin.from("connection_fee_payments").update({ status: "failed" }).eq("id", feePaymentId);
+      if (deliveryRequestId) await admin.from("delivery_requests").update({ delivery_payment_status: "failed" }).eq("id", deliveryRequestId);
       return json("Could not prepare your M-Pesa payment. Please try again.", 500);
     }
     attemptId = attempt.id;
@@ -129,7 +130,7 @@ export async function POST(request: Request) {
       cache: "no-store"
     });
     const result = await response.json();
-    if (!response.ok || !result.status || !result.data?.reference) {
+    if (!response.ok || !result.status || String(result.data?.reference || "") !== reference) {
       const message = String(result.message || result.data?.message || "Paystack could not start the M-Pesa payment.");
       await admin.from("platform_payment_attempts").update({ status: "failed", provider_message: message, updated_at: new Date().toISOString() }).eq("id", attempt.id);
       if (feePaymentId) await admin.from("connection_fee_payments").update({ status: "failed", result_description: message }).eq("id", feePaymentId);
@@ -149,7 +150,10 @@ export async function POST(request: Request) {
       try { const admin = adminClient(); await admin.from("platform_payment_attempts").update({ status: "failed", provider_message: error instanceof Error ? error.message : "Payment initialisation failed.", updated_at: new Date().toISOString() }).eq("id", attemptId); } catch {}
     }
     if (feePaymentId) {
-      try { await adminClient().from("connection_fee_payments").update({ status: "failed" }).eq("id", feePaymentId); } catch {}
+      try { await adminClient().from("connection_fee_payments").update({ status: "failed" }).eq("id", feePaymentId).in("status", ["pending", "initiated"]); } catch {}
+    }
+    if (deliveryRequestId) {
+      try { await adminClient().from("delivery_requests").update({ delivery_payment_status: "failed" }).eq("id", deliveryRequestId).eq("delivery_payment_status", "pending"); } catch {}
     }
     return json(error instanceof Error ? error.message : "Could not start M-Pesa payment.", 500);
   }
