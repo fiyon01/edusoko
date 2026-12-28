@@ -2,7 +2,7 @@ import Link from "next/link";
 import {redirect} from "next/navigation";
 import {
   AlertCircle, ArrowRight, ArrowUpRight, ClipboardCheck, MessageSquareWarning,
-  PackageCheck, ShieldCheck, Truck, Users, Activity, CheckCircle2
+  PackageCheck, ShieldCheck, Truck, Users, Activity, CheckCircle2, WalletCards, Link2
 } from "lucide-react";
 import {createClient} from "@/lib/supabase/server";
 import AdminWorkspaceNav from "@/components/admin-workspace-nav";
@@ -11,9 +11,9 @@ export const metadata={title:"Admin overview | EduSoko"};
 
 export default async function AdminOverviewPage(){
   const db=await createClient();
-  if(!db)redirect("/login");
+  if(!db)redirect("/admin/login");
   const {data:{user}}=await db.auth.getUser();
-  if(!user)redirect("/login");
+  if(!user)redirect("/admin/login");
   const {data:isAdmin,error:adminError}=await db.rpc("is_app_admin");
   if(adminError||!isAdmin)redirect("/account");
 
@@ -26,6 +26,9 @@ export default async function AdminOverviewPage(){
     db.from("conversation_reports").select("id",{count:"exact",head:true}).eq("status","open"),
     db.from("verification_requests").select("id",{count:"exact",head:true}).eq("status","pending")
   ]);
+  const {data:financeData,error:financeError}=await db.rpc("admin_platform_financial_overview",{p_from:null,p_to:null});
+  const finance=financeData?.summary;
+  const formatKes=(value:number|string|undefined)=>financeError?"—":"KSh "+Number(value||0).toLocaleString("en-KE");
   const count=(index:number)=>results[index].count??0;
   const countsUnavailable=results.some(result=>!!result.error);
   const saleIssues=count(2),exchangeIssues=count(3),deliveryIssues=count(4);
@@ -83,6 +86,15 @@ export default async function AdminOverviewPage(){
         </div>
         <div className="admin-v2-health-grid">
           {healthItems.map(item=>{const Icon=item.icon;return <article key={item.label} className="admin-v2-health-card"><span><Icon size={17}/></span><div><small>{item.label}</small><b>{item.value.toLocaleString("en-KE")}</b></div></article>;})}
+        </div>
+      </section>
+
+      <section className="admin-v2-section admin-v2-finance-snapshot">
+        <div className="admin-v2-section-heading"><div><span className="admin-v2-eyebrow">PLATFORM COLLECTIONS</span><h2>Verified fees collected</h2><p>Verified platform-fee collections, including historical M-Pesa connection fees. Product payments made directly to sellers are excluded.</p></div><Link href="/admin/finance" className="admin-v2-primary-link">Open finance <ArrowRight size={15}/></Link></div>
+        <div className="admin-v2-finance-grid">
+          <article><span><WalletCards size={16}/> Total collected</span><b>{formatKes(finance?.total_collected_kes)}</b><small>{finance?.paid_count??"—"} successful payments</small></article>
+          <article><span><Link2 size={16}/> Connection unlocks</span><b>{formatKes(finance?.connection_collected_kes)}</b><small>{finance?.connection_paid_count??"—"} successful payments</small></article>
+          <article><span><Truck size={16}/> Delivery fees</span><b>{formatKes(finance?.delivery_collected_kes)}</b><small>{finance?.delivery_paid_count??"—"} successful payments · not profit</small></article>
         </div>
       </section>
 

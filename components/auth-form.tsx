@@ -10,7 +10,7 @@ import BrandLogo from "@/components/brand-logo";
 type Mode = "login" | "signup";
 type AccountType = "buyer" | "seller";
 
-export default function AuthForm({ mode }: { mode: Mode }) {
+export default function AuthForm({ mode, adminMode = false }: { mode: Mode; adminMode?: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
   const [name, setName] = useState("");
@@ -88,6 +88,16 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           password,
         });
         if (authError) throw authError;
+        if (adminMode) {
+          const { data: isAdmin, error: adminCheckError } = await supabase.rpc("is_app_admin");
+          if (adminCheckError || !isAdmin) {
+            await supabase.auth.signOut();
+            throw new Error("This account does not have administrator access.");
+          }
+          router.replace("/admin");
+          router.refresh();
+          return;
+        }
         try { const key="edusoko.remembered-accounts"; const saved=JSON.parse(window.localStorage.getItem(key)||"[]"); const list=Array.isArray(saved)?saved.filter((item):item is string=>typeof item==="string"):[]; const updated=[email.trim().toLowerCase(),...list.filter(item=>item.toLowerCase()!==email.trim().toLowerCase())].slice(0,4); window.localStorage.setItem(key,JSON.stringify(updated)); setRememberedEmails(updated); } catch { /* Account selection is a convenience, not required for sign-in. */ }
         const next = params.get("next");
         const [{ data: profile }, { data: seller }] = await Promise.all([
@@ -128,28 +138,28 @@ export default function AuthForm({ mode }: { mode: Mode }) {
 
   return (
     <>
-      {busy && <div className="auth-transition-loader" role="status" aria-live="polite"><div className="auth-transition-card"><BrandLogo/><span className="auth-transition-spinner"/><b>{isSignup ? "Creating your EduSoko account" : "Signing you in"}</b><small>Please wait while we prepare your marketplace.</small></div></div>}
+      {busy && <div className="auth-transition-loader" role="status" aria-live="polite"><div className="auth-transition-card"><BrandLogo/><span className="auth-transition-spinner"/><b>{isSignup ? "Creating your EduSoko account" : adminMode ? "Verifying administrator access" : "Signing you in"}</b><small>{adminMode ? "Please wait while we verify your administrator account." : "Please wait while we prepare your marketplace."}</small></div></div>}
       <main className="auth-page">
       <section className="auth-story">
         <BrandLogo className="auth-brand"/>
         <div className="auth-story-copy">
-          <span className="auth-eyebrow">THE MARKETPLACE FOR LEARNING ESSENTIALS</span>
-          <h1>{isSignup ? <>School essentials.<br/><em>One soko.</em></> : <>Welcome back.<br/><em>Let’s continue.</em></>}</h1>
-          <p>{isSignup ? "Buy, sell, exchange and give away textbooks, uniforms, stationery and other school essentials." : "Access your conversations, purchases and seller workspace."}</p>
+          <span className="auth-eyebrow">{adminMode ? "EDUSOKO ADMINISTRATION" : "THE MARKETPLACE FOR LEARNING ESSENTIALS"}</span>
+          <h1>{isSignup ? <>School essentials.<br/><em>One soko.</em></> : adminMode ? <>Administrator<br/><em>sign in.</em></> : <>Welcome back.<br/><em>Let’s continue.</em></>}</h1>
+          <p>{isSignup ? "Buy, sell, exchange and give away textbooks, uniforms, stationery and other school essentials." : adminMode ? "Secure access to EduSoko marketplace operations and administration." : "Access your conversations, purchases and seller workspace."}</p>
         </div>
-        <div className="auth-story-foot"><ShieldCheck size={17}/><span>One account. Choose Buyer or Seller when you join.</span></div>
+        <div className="auth-story-foot"><ShieldCheck size={17}/><span>{adminMode ? "Authorised administrators only. Access is verified securely." : "One account. Choose Buyer or Seller when you join."}</span></div>
         <div className="auth-decoration auth-decoration-one"/><div className="auth-decoration auth-decoration-two"/>
       </section>
 
       <section className="auth-panel">
-        <div className="auth-panel-top"><Link href="/" className="auth-back"><ArrowLeft size={16}/> Back to EduSoko</Link><span>{isSignup ? "Already a member?" : "New to EduSoko?"} <Link href={isSignup ? "/login" : "/signup"}>{isSignup ? "Log in" : "Create account"}</Link></span></div>
+        <div className="auth-panel-top"><Link href="/" className="auth-back"><ArrowLeft size={16}/> Back to EduSoko</Link>{!adminMode && <span>{isSignup ? "Already a member?" : "New to EduSoko?"} <Link href={isSignup ? "/login" : "/signup"}>{isSignup ? "Log in" : "Create account"}</Link></span>}</div>
         <div className="auth-form-wrap">
-          <span className="auth-form-kicker">{isSignup ? "JOIN THE COMMUNITY" : "YOUR EDU SOKO ACCOUNT"}</span>
-          <h2>{isSignup ? "Create your account" : "Sign in to EduSoko"}</h2>
-          <p className="auth-form-subtitle">{isSignup ? "Choose how you’ll use EduSoko. You can add the other role later." : "Enter your details to pick up where you left off."}</p>
+          <span className="auth-form-kicker">{adminMode ? "RESTRICTED ADMIN ACCESS" : isSignup ? "JOIN THE COMMUNITY" : "YOUR EDU SOKO ACCOUNT"}</span>
+          <h2>{isSignup ? "Create your account" : adminMode ? "Admin sign in" : "Sign in to EduSoko"}</h2>
+          <p className="auth-form-subtitle">{isSignup ? "Choose how you’ll use EduSoko. You can add the other role later." : adminMode ? "Use your authorised administrator account to continue." : "Enter your details to pick up where you left off."}</p>
           {params.get("message") === "confirm-email" && <p className="auth-message auth-success" role="status">Please confirm your email address before continuing. Open the link we sent you, then sign in again.</p>}
           {params.get("message") === "confirmation-failed" && <p className="auth-message auth-error" role="alert">That confirmation link could not be completed. Request a fresh email and try again.</p>}
-          {!isSignup && rememberedEmails.length>0 && <section className="remembered-accounts" aria-label="Previously used accounts"><span>CONTINUE WITH AN ACCOUNT</span><div>{rememberedEmails.map(account=><button type="button" key={account} onClick={()=>{setEmail(account);setPassword("");setError("");}} className={email.toLowerCase()===account.toLowerCase()?"is-selected":""}><span>{account.slice(0,1).toUpperCase()}</span><b>{account}</b></button>)}</div><small>Selecting an account fills its email only. Enter your password to sign in securely.</small></section>}
+          {!isSignup && !adminMode && rememberedEmails.length>0 && <section className="remembered-accounts" aria-label="Previously used accounts"><span>CONTINUE WITH AN ACCOUNT</span><div>{rememberedEmails.map(account=><button type="button" key={account} onClick={()=>{setEmail(account);setPassword("");setError("");}} className={email.toLowerCase()===account.toLowerCase()?"is-selected":""}><span>{account.slice(0,1).toUpperCase()}</span><b>{account}</b></button>)}</div><small>Selecting an account fills its email only. Enter your password to sign in securely.</small></section>}
           <form className="auth-form" onSubmit={handleSubmit}>
             {isSignup && <><label>Full name<input autoComplete="name" value={name} onChange={event=>setName(event.target.value)} placeholder="Your name" required minLength={2} maxLength={80}/></label><fieldset className="account-type-field"><legend>I want to join as</legend><div className="account-type-options"><button type="button" className={accountType === "buyer" ? "account-type-option selected" : "account-type-option"} onClick={() => setAccountType("buyer")} aria-pressed={accountType === "buyer"}><ShoppingBag size={19}/><span><b>Buyer</b><small>Find and buy school essentials</small></span><i/></button><button type="button" className={accountType === "seller" ? "account-type-option selected" : "account-type-option"} onClick={() => setAccountType("seller")} aria-pressed={accountType === "seller"}><Store size={19}/><span><b>Seller</b><small>Sell one item or many — your choice</small></span><i/></button></div><p className="account-type-help">{accountType === "seller" ? "Anyone can sell — even just one item. No shop or business registration is needed. We use email confirmation and marketplace safety measures to help protect members." : "Browse school essentials, contact sellers and track your purchases. You can start selling later without creating another account."}</p></fieldset></>}
             <label>Email address<input type="email" autoComplete="email" value={email} onChange={event=>setEmail(event.target.value)} placeholder="you@example.com" required maxLength={254}/></label>

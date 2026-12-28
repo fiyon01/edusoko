@@ -60,8 +60,10 @@ function Shelf({ title, href, items, emptyTitle, emptyCopy, featured = false }: 
   );
 }
 
-export default function BuyerMarketplaceHome({ products, recommendations, personalised }: {
-  products: RecommendationCandidate[]; recommendations: RecommendationCandidate[]; personalised: boolean;
+type HeroSettings={hero_image_url:string|null;hero_headline:string;hero_description:string;hero_cta_label:string;hero_cta_url:string};
+type OfferBanner={id:string;title:string;description:string;image_url:string;target_url:string};
+export default function BuyerMarketplaceHome({ products, recommendations, personalised, heroSettings, offerBanners }: {
+  products: RecommendationCandidate[]; recommendations: RecommendationCandidate[]; personalised: boolean; heroSettings:HeroSettings|null; offerBanners:OfferBanner[];
 }) {
   const fresh = products.slice(0, 10);
   const freeAndSwap = products.filter(x => x.listing_type === "giveaway" || x.listing_type === "exchange").slice(0, 8);
@@ -74,8 +76,8 @@ export default function BuyerMarketplaceHome({ products, recommendations, person
       <section className="buyer-market-hero">
         <div className="buyer-market-hero-copy">
           <span className="buyer-market-hero-kicker"><span /> SCHOOL ESSENTIALS, ALL IN ONE PLACE</span>
-          <h1>Find what they need.<br /><em>Make every school day easier.</em></h1>
-          <p>Shop textbooks, uniforms, calculators and more from sellers across Kenya.</p>
+          <h1>{heroSettings?.hero_headline&&heroSettings.hero_headline!=="Find what they need."?heroSettings.hero_headline:<>Find what they need.<br /><em>Make every school day easier.</em></>}</h1>
+          <p>{heroSettings?.hero_description||"Shop textbooks, uniforms, calculators and more from sellers across Kenya."}</p>
           <div className="buyer-market-hero-search">
             <MarketplaceSearch className="buyer-dashboard-search" placeholder="Search books, calculators, uniforms…" buttonLabel="Search" />
           </div>
@@ -83,9 +85,10 @@ export default function BuyerMarketplaceHome({ products, recommendations, person
             <span><Package size={14} /> Buy from local sellers</span><i />
             <span><ArrowRight size={13} /> Buy, swap or find free items</span>
           </div>
+          <Link href={heroSettings?.hero_cta_url||"/search"} className="buyer-market-hero-cta">{heroSettings?.hero_cta_label||"Explore listings"} <ArrowRight size={14}/></Link>
         </div>
-        <div className="buyer-market-hero-poster" aria-label="A collage of three available school essentials">
-          {heroProducts.length ? heroProducts.map((item, index) => (
+        <div className={"buyer-market-hero-poster"+(heroSettings?.hero_image_url?" has-managed-hero":"")} aria-label="EduSoko marketplace hero">
+          {heroSettings?.hero_image_url ? <img className="buyer-market-managed-hero-image" src={heroSettings.hero_image_url} alt="EduSoko marketplace promotion"/> : heroProducts.length ? heroProducts.map((item, index) => (
             <Link href={"/listings/" + item.id + "?from=account"} key={item.id} className={"buyer-market-poster-tile buyer-market-poster-tile-" + index}>
               <img src={item.image_urls![0]} alt={item.title} />
               <span>{item.title}</span>
@@ -93,13 +96,9 @@ export default function BuyerMarketplaceHome({ products, recommendations, person
           )) : (
             <div className="buyer-market-poster-empty"><BookOpen size={42} /><Calculator size={38} /><Backpack size={44} /></div>
           )}
-          <span className="buyer-market-poster-caption">REAL FINDS ON EDUSOKO</span>
+          <span className="buyer-market-poster-caption">{heroSettings?.hero_image_url?"EDUSOKO MARKETPLACE":"REAL FINDS ON EDUSOKO"}</span>
         </div>
       </section>
-
-
-
-
 
       <nav className="buyer-market-category-strip" aria-label="Shop by category">
         {categories.map(({ label, value, icon: Icon }) => (
@@ -107,6 +106,8 @@ export default function BuyerMarketplaceHome({ products, recommendations, person
         ))}
         <Link href="/search" className="buyer-market-all-categories">All categories <ArrowRight size={13} /></Link>
       </nav>
+
+      {offerBanners.length>0&&<section className="buyer-offer-banner-section" aria-label="Current offers"><div className="buyer-offer-banner-heading"><span>OFFERS & UPDATES</span><small>Promotions from the EduSoko marketplace</small></div><div className="buyer-offer-banner-grid">{offerBanners.slice(0,3).map(offer=><Link href={offer.target_url||"/search"} className="buyer-offer-banner" key={offer.id}><img src={offer.image_url} alt=""/><span className="buyer-offer-banner-copy"><b>{offer.title}</b>{offer.description&&<small>{offer.description}</small>}<em>Explore offer <ArrowRight size={13}/></em></span></Link>)}</div></section>}
 
       <Shelf title="Recently added" href="/search?sort=newest" items={fresh} emptyTitle="No listings yet" emptyCopy="New school essentials will appear here as sellers add them." featured />
       <Shelf title={personalised ? "Picked for you" : "Worth exploring"} href="/search" items={recommendations.slice(0, 8)} emptyTitle="Your recommendations will appear here" emptyCopy="Browse a few listings to help us understand what you’re looking for." />
