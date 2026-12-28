@@ -129,7 +129,7 @@ begin
 
   if p_message_id is not null and not exists (
     select 1 from public.messages
-    where id = p_message_id and conversation_id = p_conversation_id
+    where id = p_message_id and conversation_id = p_conversation_id and sender_id = target
   ) then raise exception 'The selected message does not belong to this conversation.'; end if;
 
   insert into public.conversation_reports(
