@@ -21,7 +21,9 @@ export default function SellerWorkspaceNav({userId,isSeller=true,active}:Props){
  ];
  const moreLinks=[
   {label:"Notifications",href:"/account/notifications",icon:Bell},
+  {label:"Giveaway requests",href:"/sell/giveaways",icon:Gift},
   {label:"Seller profile",href:"/sell/onboarding",icon:Store},
+  {label:"Notification settings",href:"/account/notifications",icon:Settings2},
   {label:"Marketplace",href:"/search",icon:PackagePlus},
   {label:"Help & safety",href:"/help",icon:CircleHelp},
  ];
