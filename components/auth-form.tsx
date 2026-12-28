@@ -24,6 +24,12 @@ export default function AuthForm({ mode }: { mode: Mode }) {
   const [resendBusy, setResendBusy] = useState(false);
   const [error, setError] = useState("");
   const isSignup = mode === "signup";
+  function confirmationRedirect(account: AccountType) {
+    const configuredOrigin = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\\/$/, "");
+    const origin = configuredOrigin || window.location.origin;
+    const next = account === "seller" ? "/sell/onboarding" : "/account";
+    return new URL(`/auth/callback?next=${encodeURIComponent(next)}`, origin).toString();
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -42,7 +48,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           password,
           options: {
             data: { full_name: name.trim(), account_type: accountType },
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=${accountType === "seller" ? "/sell/onboarding" : "/account"}`,
+            emailRedirectTo: confirmationRedirect(accountType),
           },
         });
         if (authError) throw authError;
@@ -51,7 +57,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           router.refresh();
         } else {
           setConfirmationPending(true);
-          setNotice("Your account is created, but your email must be confirmed before you can use seller and account features. Check your inbox and spam folder for the confirmation link.");
+          setNotice("Your account request was accepted. Check your inbox and spam folder for a confirmation link from EduSoko. If nothing arrives, use Resend confirmation email. You can sign in after confirming your address.");
         }
       } else {
         const { data: signInData, error: authError } = await supabase.auth.signInWithPassword({
@@ -85,7 +91,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
     setError("");
     setNotice("");
     try {
-      const { error: resendError } = await supabase.auth.resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=${isSignup && accountType === "seller" ? "/sell/onboarding" : "/account"}` } });
+      const { error: resendError } = await supabase.auth.resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: confirmationRedirect(isSignup ? accountType : "buyer") } });
       if (resendError) throw resendError;
       setNotice("A new confirmation email has been sent. Check your inbox and spam folder.");
     } catch (cause) {
