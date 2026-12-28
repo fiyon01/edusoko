@@ -110,7 +110,7 @@ grant execute on function public.admin_update_delivery_tracking(uuid,text,text,t
 
 
 create or replace function public.confirm_delivery_received(p_delivery_request_id uuid)
-returns void language plpgsql security definer set search_path = '' as $
+returns void language plpgsql security definer set search_path = '' as $$
 declare d public.delivery_requests%rowtype;
 begin
   select * into d from public.delivery_requests where id=p_delivery_request_id for update;
@@ -123,11 +123,11 @@ begin
   perform public.create_notification(d.seller_id,'system','Buyer confirmed delivery',
     'The buyer confirmed receipt of the delivered package.','/account/transactions','delivery_request',d.id,auth.uid());
 end;
-$;
+$$;
 revoke all on function public.confirm_delivery_received(uuid) from public,anon;
 grant execute on function public.confirm_delivery_received(uuid) to authenticated;
 
-do $
+do $$
 begin
   if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='delivery_tracking_events') then
     alter publication supabase_realtime add table public.delivery_tracking_events;
