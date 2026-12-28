@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import SellerWorkspaceNav from "@/components/seller-workspace-nav";
 import { createClient } from "@/lib/supabase/server";
