@@ -315,7 +315,7 @@ returns table(
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   if auth.uid() is null or not public.is_app_admin() then
     raise exception 'Administrator access required.';
@@ -333,7 +333,7 @@ begin
     where r.id = any(coalesce(p_report_ids, array[]::uuid[]))
     order by r.created_at desc, m.created_at asc;
 end;
-$;
+$$;
 revoke all on function public.get_conversation_report_evidence(uuid[]) from public, anon;
 grant execute on function public.get_conversation_report_evidence(uuid[]) to authenticated;
 
