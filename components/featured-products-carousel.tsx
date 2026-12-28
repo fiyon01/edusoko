@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { ArrowRight, MapPin, Package } from 'lucide-react';
 
 type Product = {id:string;title:string;category:string;condition:string;listing_type:string;price_kes:number|null;item_location:string;image_urls:string[]|null;item_variant?:string|null};
-const label=(value:string)=>value.replaceAll('_',' ').replace(/\\b\\w/g,c=>c.toUpperCase());
+const label=(value:string)=>value.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());
 function ProductCard({item}:{item:Product}) {
   return <Link href={'/listings/'+item.id} className='featured-product-card'><div className='featured-product-image'>{item.image_urls?.[0]?<img src={item.image_urls[0]} alt={item.title} loading='lazy'/>:<Package size={28}/>}<span>{item.listing_type==='sale'?'For sale':item.listing_type==='exchange'?'Exchange':'Giveaway'}</span></div><div className='featured-product-copy'><small>{label(item.category)}{item.item_variant?' · '+label(item.item_variant):''}</small><b>{item.title}</b><strong>{item.listing_type==='sale'?'KSh '+Number(item.price_kes).toLocaleString('en-KE'):item.listing_type==='exchange'?'Open to exchange':'Free'}</strong><span><MapPin size={12}/>{item.item_location}</span></div></Link>;
 }
