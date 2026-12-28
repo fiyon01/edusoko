@@ -3,7 +3,8 @@ import PublicSellerPage, { generateMetadata as sellerMetadata } from "@/app/sell
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata(props: Props) {
-  return sellerMetadata(props);
+  const [{ slug }, metadata] = await Promise.all([props.params, sellerMetadata(props)]);
+  return { ...metadata, alternates: { canonical: "/store/" + slug }, openGraph: { ...(metadata.openGraph || {}), url: "/store/" + slug } };
 }
 
 export default function StorePage(props: Props) {
