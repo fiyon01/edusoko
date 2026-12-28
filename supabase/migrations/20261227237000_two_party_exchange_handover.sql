@@ -139,3 +139,25 @@ end;
 $$;
 revoke all on function public.raise_exchange_issue(uuid,text,text) from public,anon;
 grant execute on function public.raise_exchange_issue(uuid,text,text) to authenticated;
+
+
+-- Exchange listings cannot be reopened or completed outside the two-party flow.
+create or replace function public.guard_exchange_listing_completion()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+ if new.listing_type='exchange' and new.status='active' and old.status='reserved'
+    and exists(select 1 from public.exchange_handoffs h where h.listing_id=new.id and h.status not in ('cancelled')) then
+  raise exception 'This exchange has an active handover. Cancel it through the exchange workflow before reopening the listing.';
+ end if;
+ if new.listing_type='exchange' and new.status='sold' and old.status is distinct from new.status
+    and not exists(select 1 from public.exchange_handoffs h where h.listing_id=new.id and h.status='completed'
+      and h.buyer_confirmed_at is not null and h.seller_confirmed_at is not null) then
+  raise exception 'An exchange can only be completed after both members confirm the handover.';
+ end if;
+ return new;
+end;
+$$;
+drop trigger if exists listings_guard_exchange_completion on public.listings;
+create trigger listings_guard_exchange_completion
+before update of status on public.listings
+for each row execute function public.guard_exchange_listing_completion();
