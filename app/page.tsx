@@ -17,7 +17,7 @@ const categories = [
   { name: "Learning technology", detail: "Laptops, tablets and digital tools", icon: Laptop, tone: "mint", visual: "tech", label: "GO DIGITAL" },
 ];
 
-function Brand() { return <BrandLogo className="brand-lockup"/>; }
+function Brand() { return <BrandLogo/>; }
 
 function Header() {
   return <>
