@@ -1,7 +1,7 @@
 "use client";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, LoaderCircle, MessageCircle, Send, ShieldCheck, Flag, Ban, X, LockKeyhole, CheckCircle2, BadgeCheck } from "lucide-react";
+import { ArrowLeft, Check, LoaderCircle, MessageCircle, Send, ShieldCheck, Flag, Ban, X, LockKeyhole, CheckCircle2, BadgeCheck, Store } from "lucide-react";
 import ConnectionFeeUnlock from "@/components/connection-fee-unlock";
 import { createClient } from "@/lib/supabase/client";
 type Message={id:string;conversation_id:string;sender_id:string;client_message_id:string;body:string;created_at:string};
