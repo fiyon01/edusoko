@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { Clock3, LoaderCircle, MapPin, Navigation, Radio, ShieldCheck, StopCircle, Trash2, X } from "lucide-react";
+import { ChevronDown, Clock3, LoaderCircle, MapPin, Navigation, Radio, ShieldCheck, StopCircle, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import LocationMapPicker from "@/components/location-map-picker";
 
@@ -22,9 +22,10 @@ function getPosition(): Promise<GeolocationPosition> {
   });
 }
 
-export default function ConversationLocationSharing({ conversationId, userId, otherUserId, otherName, isBuyer, unlocked, onUnlock }: {
-  conversationId: string; userId: string; otherUserId: string; otherName: string; isBuyer: boolean; unlocked: boolean; onUnlock: () => void;
+export default function ConversationLocationSharing({ conversationId, userId, otherUserId, otherName, isBuyer, unlocked }: {
+  conversationId: string; userId: string; otherUserId: string; otherName: string; isBuyer: boolean; unlocked: boolean;
 }) {
+  const [expanded, setExpanded] = useState(false);
   const [pins, setPins] = useState<Pin[]>([]);
   const [live, setLive] = useState<LiveLocation[]>([]);
   const [label, setLabel] = useState("");
@@ -182,12 +183,13 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
   const activeOther = live.find(item => item.user_id === otherUserId);
   const activeMine = live.find(item => item.user_id === userId);
   return <section className="conversation-location-sharing">
-    <div className="conversation-location-heading">
+    <button type="button" className="conversation-location-heading" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>
       <span className="conversation-location-icon"><MapPin size={18}/></span>
-      <div><b>Location sharing</b><p>Arrange collection without leaving your conversation. You can share a fixed pin or your live location.</p></div>
+      <span className="conversation-location-heading-copy"><b>Share contact or location</b><small>Phone, WhatsApp, pickup pins and temporary live location</small></span>
       <span className="conversation-location-private"><ShieldCheck size={13}/> Private</span>
-    </div>
-    {!unlocked ? <div className="conversation-location-locked"><div><b>Unlock private location sharing</b><span>The KSh 50 conversation unlock gives you access to private map and contact sharing.</span></div><button type="button" onClick={onUnlock}>Unlock for KSh 50</button></div> : <>
+      <ChevronDown className={expanded ? "is-expanded" : ""} size={18}/>
+    </button>
+    {unlocked && expanded && <>
       {isBuyer && <button type="button" className="conversation-location-ask" disabled={busy} onClick={() => void askForPickupLocation()}>{busy ? <LoaderCircle size={14}/> : <MapPin size={14}/>} Ask seller to share pickup location</button>}
       <form className="conversation-location-pin-form" onSubmit={sharePin}>
         <div className="conversation-location-form-title"><MapPin size={15}/><b>Share a pinned location</b></div>
