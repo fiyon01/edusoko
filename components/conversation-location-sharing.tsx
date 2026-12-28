@@ -1,0 +1,165 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Clock3, LoaderCircle, MapPin, Navigation, Radio, ShieldCheck, StopCircle, X } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+
+type Pin = { id: string; label: string; landmark: string; latitude: number; longitude: number; created_by: string; created_at: string };
+type LiveLocation = { conversation_id: string; user_id: string; latitude: number; longitude: number; expires_at: string; updated_at: string };
+
+function mapEmbed(latitude: number, longitude: number) {
+  const box = [longitude - 0.006, latitude - 0.006, longitude + 0.006, latitude + 0.006].join("%2C");
+  return "https://www.openstreetmap.org/export/embed.html?bbox=" + box + "&layer=mapnik&marker=" + latitude + "%2C" + longitude;
+}
+function mapLink(latitude: number, longitude: number) {
+  return "https://www.openstreetmap.org/?mlat=" + latitude + "&mlon=" + longitude + "#map=16/" + latitude + "/" + longitude;
+}
+function getPosition(): Promise<GeolocationPosition> {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) { reject(new Error("Location is not supported by this browser.")); return; }
+    navigator.geolocation.getCurrentPosition(resolve, () => reject(new Error("Could not get your location. Check your device location permission and try again.")), { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 });
+  });
+}
+
+export default function ConversationLocationSharing({ conversationId, userId, otherUserId, otherName, unlocked, onUnlock }: {
+  conversationId: string; userId: string; otherUserId: string; otherName: string; unlocked: boolean; onUnlock: () => void;
+}) {
+  const [pins, setPins] = useState<Pin[]>([]);
+  const [live, setLive] = useState<LiveLocation[]>([]);
+  const [label, setLabel] = useState("");
+  const [landmark, setLandmark] = useState("");
+  const [latitude, setLatitude] = useState("");
+  const [longitude, setLongitude] = useState("");
+  const [duration, setDuration] = useState("15");
+  const [busy, setBusy] = useState(false);
+  const [tracking, setTracking] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const watchId = useRef<number | null>(null);
+  const lastUpdate = useRef(0);
+
+  const loadLocations = useCallback(async () => {
+    const db = createClient();
+    if (!db) return;
+    const now = new Date().toISOString();
+    const [pinResult, liveResult] = await Promise.all([
+      db.from("conversation_location_pins").select("id,label,landmark,latitude,longitude,created_by,created_at").eq("conversation_id", conversationId).order("created_at", { ascending: false }).limit(20),
+      db.from("conversation_live_locations").select("conversation_id,user_id,latitude,longitude,expires_at,updated_at").eq("conversation_id", conversationId).gt("expires_at", now),
+    ]);
+    if (!pinResult.error && pinResult.data) setPins(pinResult.data as Pin[]);
+    if (!liveResult.error && liveResult.data) setLive(liveResult.data as LiveLocation[]);
+  }, [conversationId]);
+
+  useEffect(() => {
+    void loadLocations();
+    const db = createClient();
+    if (!db) return;
+    const channel = db.channel("edusoko-location-sharing:" + conversationId)
+      .on("postgres_changes", { event: "*", schema: "public", table: "conversation_location_pins", filter: "conversation_id=eq." + conversationId }, () => { void loadLocations(); })
+      .on("postgres_changes", { event: "*", schema: "public", table: "conversation_live_locations", filter: "conversation_id=eq." + conversationId }, () => { void loadLocations(); })
+      .subscribe();
+    const refresh = window.setInterval(() => { void loadLocations(); }, 15000);
+    return () => {
+      window.clearInterval(refresh);
+      void db.removeChannel(channel);
+      if (watchId.current !== null && navigator.geolocation) navigator.geolocation.clearWatch(watchId.current);
+    };
+  }, [conversationId, loadLocations]);
+
+  async function useMyLocation() {
+    setBusy(true); setError("");
+    try {
+      const position = await getPosition();
+      setLatitude(position.coords.latitude.toFixed(6));
+      setLongitude(position.coords.longitude.toFixed(6));
+      if (!label.trim()) setLabel("My current location");
+      setNotice("Your location is ready. Review the pin details before sharing.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to access your location."); }
+    finally { setBusy(false); }
+  }
+
+  async function sharePin(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const lat = Number(latitude), lng = Number(longitude);
+    if (label.trim().length < 3 || !Number.isFinite(lat) || !Number.isFinite(lng) || lat < -5.5 || lat > 5.5 || lng < 33 || lng > 42.5) {
+      setError("Enter a location name and valid Kenya map coordinates, or use your current location."); return;
+    }
+    const db = createClient(); if (!db) return;
+    setBusy(true); setError(""); setNotice("");
+    const { error: rpcError } = await db.rpc("share_conversation_location_pin", {
+      p_conversation_id: conversationId, p_label: label.trim(), p_landmark: landmark.trim(), p_latitude: lat, p_longitude: lng,
+    });
+    setBusy(false);
+    if (rpcError) { setError(rpcError.message); return; }
+    setLabel(""); setLandmark(""); setLatitude(""); setLongitude("");
+    setNotice("Pinned location shared in this conversation.");
+    await loadLocations();
+  }
+
+  async function startLiveLocation() {
+    const db = createClient(); if (!db) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const position = await getPosition();
+      const lat = position.coords.latitude, lng = position.coords.longitude;
+      const { error: rpcError } = await db.rpc("start_conversation_live_location", {
+        p_conversation_id: conversationId, p_latitude: lat, p_longitude: lng, p_duration_minutes: Number(duration),
+      });
+      if (rpcError) throw new Error(rpcError.message);
+      setTracking(true); lastUpdate.current = Date.now();
+      watchId.current = navigator.geolocation.watchPosition(async next => {
+        if (Date.now() - lastUpdate.current < 8000) return;
+        lastUpdate.current = Date.now();
+        const { error: updateError } = await db.rpc("update_conversation_live_location", {
+          p_conversation_id: conversationId, p_latitude: next.coords.latitude, p_longitude: next.coords.longitude,
+        });
+        if (updateError) setError("Live location updates paused: " + updateError.message);
+      }, () => setError("Your device stopped providing location updates. Check location permission."), { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+      setNotice("Live location is being shared with " + otherName + ". You can stop it at any time.");
+      await loadLocations();
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not start live location sharing."); }
+    finally { setBusy(false); }
+  }
+
+  async function stopLiveLocation() {
+    const db = createClient(); if (!db) return;
+    setBusy(true); setError("");
+    if (watchId.current !== null && navigator.geolocation) navigator.geolocation.clearWatch(watchId.current);
+    watchId.current = null;
+    const { error: rpcError } = await db.rpc("stop_conversation_live_location", { p_conversation_id: conversationId });
+    setBusy(false);
+    if (rpcError) { setError(rpcError.message); return; }
+    setTracking(false); setNotice("Live location sharing stopped."); await loadLocations();
+  }
+
+  const activeOther = live.find(item => item.user_id === otherUserId);
+  const activeMine = live.find(item => item.user_id === userId);
+  return <section className="conversation-location-sharing">
+    <div className="conversation-location-heading">
+      <span className="conversation-location-icon"><MapPin size={18}/></span>
+      <div><b>Location sharing</b><p>Arrange collection without leaving your conversation. You can share a fixed pin or your live location.</p></div>
+      <span className="conversation-location-private"><ShieldCheck size={13}/> Private</span>
+    </div>
+    {!unlocked ? <div className="conversation-location-locked"><div><b>Unlock private location sharing</b><span>The KSh 50 conversation unlock gives you access to private map and contact sharing.</span></div><button type="button" onClick={onUnlock}>Unlock for KSh 50</button></div> : <>
+      <form className="conversation-location-pin-form" onSubmit={sharePin}>
+        <div className="conversation-location-form-title"><MapPin size={15}/><b>Share a pinned location</b></div>
+        <label>Location name, estate or building<input value={label} onChange={e => setLabel(e.target.value)} maxLength={120} placeholder="e.g. South B, near Hazina Estate" required/></label>
+        <label>Landmark or directions <span>(optional)</span><input value={landmark} onChange={e => setLandmark(e.target.value)} maxLength={240} placeholder="e.g. Opposite the main gate"/></label>
+        <button type="button" className="conversation-location-current" disabled={busy} onClick={() => void useMyLocation()}>{busy ? <LoaderCircle size={15}/> : <Navigation size={15}/>} Use my current location</button>
+        <div className="conversation-location-coordinates"><label>Latitude<input inputMode="decimal" value={latitude} onChange={e => setLatitude(e.target.value)} placeholder="-1.2864" required/></label><label>Longitude<input inputMode="decimal" value={longitude} onChange={e => setLongitude(e.target.value)} placeholder="36.8172" required/></label></div>
+        {latitude && longitude && Number.isFinite(Number(latitude)) && Number.isFinite(Number(longitude)) && <div className="conversation-location-map"><iframe title="Pinned location preview" src={mapEmbed(Number(latitude), Number(longitude))} loading="lazy" referrerPolicy="no-referrer"/><a href={mapLink(Number(latitude), Number(longitude))} target="_blank" rel="noreferrer">Open larger map ↗</a></div>}
+        <button type="submit" className="conversation-location-share-button" disabled={busy || label.trim().length < 3 || !latitude || !longitude}>{busy ? <LoaderCircle size={15}/> : <MapPin size={15}/>} Share pinned location</button>
+      </form>
+      <div className="conversation-live-share">
+        <div className="conversation-location-form-title"><Radio size={15}/><b>Share live location</b></div>
+        <p>Share your moving location temporarily. It is visible only in this conversation and expires automatically.</p>
+        {activeMine || tracking ? <div className="conversation-live-active"><span><i/> Your live location is on</span><button type="button" disabled={busy} onClick={() => void stopLiveLocation()}><StopCircle size={15}/> Stop sharing</button></div> : <div className="conversation-live-controls"><label>Share for<select value={duration} onChange={e => setDuration(e.target.value)}><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option></select></label><button type="button" disabled={busy} onClick={() => void startLiveLocation()}>{busy ? <LoaderCircle size={15}/> : <Navigation size={15}/>} Start live sharing</button></div>}
+        {activeOther && <div className="conversation-live-other"><div><span><i/> {otherName} is sharing live location</span><small>Updated {new Date(activeOther.updated_at).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })} · expires {new Date(activeOther.expires_at).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}</small></div><div className="conversation-location-map"><iframe title={otherName + " live location"} src={mapEmbed(activeOther.latitude, activeOther.longitude)} loading="lazy" referrerPolicy="no-referrer"/><a href={mapLink(activeOther.latitude, activeOther.longitude)} target="_blank" rel="noreferrer">Open live location in map ↗</a></div></div>}
+        {activeMine && <small className="conversation-location-expiry"><Clock3 size={13}/> Sharing expires at {new Date(activeMine.expires_at).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}.</small>}
+      </div>
+      {pins.length > 0 && <div className="conversation-location-pins"><div className="conversation-location-form-title"><MapPin size={15}/><b>Shared locations</b></div>{pins.map(pin => <article key={pin.id}><div><b>{pin.label}</b>{pin.landmark && <span>{pin.landmark}</span>}<small>{pin.created_by === userId ? "Shared by you" : "Shared by " + otherName}</small></div><div className="conversation-location-map"><iframe title={pin.label + " map"} src={mapEmbed(pin.latitude, pin.longitude)} loading="lazy" referrerPolicy="no-referrer"/><a href={mapLink(pin.latitude, pin.longitude)} target="_blank" rel="noreferrer">Open directions in map ↗</a></div></article>)}</div>}
+    </>}
+    {notice && <p className="conversation-location-notice" role="status">{notice}</p>}
+    {error && <p className="conversation-location-error" role="alert">{error}<button type="button" onClick={() => setError("")} aria-label="Dismiss"><X size={13}/></button></p>}
+  </section>;
+}
