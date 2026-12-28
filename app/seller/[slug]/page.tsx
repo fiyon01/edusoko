@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, MapPin, ShieldCheck, Store, Package } from "lucide-react";
+import { ArrowLeft, MapPin, ShieldCheck, Store } from "lucide-react";
+import PublicSellerCatalogue from "@/components/public-seller-catalogue";
 import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}){
@@ -13,7 +14,7 @@ export default async function PublicSellerPage({params}:{params:Promise<{slug:st
  const {slug}=await params;const supabase=await createClient();if(!supabase)notFound();
  const {data:seller}=await supabase.from("seller_profiles").select("user_id,display_name,seller_type,public_location,bio,store_enabled,store_name,store_description").eq("public_slug",slug).eq("status","approved").maybeSingle();
  if(!seller)notFound();
- const {data:items}=await supabase.from("listings").select("id,title,category,condition,listing_type,price_kes,image_urls,created_at").eq("seller_id",seller.user_id).eq("status","active").order("created_at",{ascending:false}).limit(60);
+ const {data:items,count:total}=await supabase.from("listings").select("id,title,description,category,condition,listing_type,price_kes,item_variant,brand,image_urls,created_at",{count:"exact"}).eq("seller_id",seller.user_id).eq("status","active").order("created_at",{ascending:false}).range(0,11);
  const isStore=Boolean(seller.store_enabled);
  const name=isStore&&seller.store_name?seller.store_name:seller.display_name;
  return <main className="public-seller-page"><header className="public-seller-header"><Link href="/" className="public-seller-brand"><span>Edu<strong>Soko</strong></span></Link><Link href="/search" className="public-seller-market-link"><ArrowLeft size={15}/> Browse marketplace</Link></header>
