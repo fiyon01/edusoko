@@ -1,0 +1,150 @@
+import { NextResponse } from "next/server";
+import { randomBytes } from "node:crypto";
+import { createClient as createServerClient } from "@/lib/supabase/server";
+import { createClient as createAdminClient } from "@supabase/supabase-js";
+
+export const runtime = "nodejs";
+const json = (error: string, status = 400) => NextResponse.json({ error }, { status });
+function normalizePhone(value: string) {
+  const digits = value.replace(/\D/g, "");
+  if (/^0[17][0-9]{8}$/.test(digits)) return "254" + digits.slice(1);
+  if (/^254[17][0-9]{8}$/.test(digits)) return digits;
+  if (/^[17][0-9]{8}$/.test(digits)) return "254" + digits;
+  return null;
+}
+function adminClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error("Payment service is not configured.");
+  return createAdminClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+}
+export async function POST(request: Request) {
+  let attemptId: string | null = null;
+  let feePaymentId: string | null = null;
+  let purpose: string | null = null;
+  try {
+    const supabase = await createServerClient();
+    if (!supabase) return json("Account services are unavailable.", 503);
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return json("Sign in to continue.", 401);
+    if (!user.email) return json("Add an email address to your EduSoko account before paying.", 400);
+    const body = await request.json();
+    purpose = String(body.purpose || "");
+    const phone = normalizePhone(String(body.phone || ""));
+    if (!phone) return json("Enter a valid Safaricom number, e.g. 0712345678.");
+    if (purpose !== "connection_fee" && purpose !== "delivery_fee") return json("Choose a valid payment purpose.");
+    const admin = adminClient();
+
+    let amountKes = 0;
+    let connectionPaymentId: string | null = null;
+    let deliveryRequestId: string | null = null;
+
+    if (purpose === "connection_fee") {
+      const conversationId = String(body.conversationId || "");
+      if (!/^[0-9a-f-]{36}$/i.test(conversationId)) return json("Invalid conversation.");
+      const { data: conversation } = await supabase.from("conversations")
+        .select("id,listing_id,buyer_id,seller_id").eq("id", conversationId).maybeSingle();
+      if (!conversation || conversation.buyer_id !== user.id) return json("Only the buyer can pay the connection fee.", 403);
+      const { data: listing } = await supabase.from("listings").select("listing_type")
+        .eq("id", conversation.listing_id).maybeSingle();
+      if (!listing || !["sale", "exchange"].includes(listing.listing_type)) return json("This conversation does not require a connection fee.");
+      const { data: feeStatus } = await supabase.rpc("connection_fee_status", { p_conversation_id: conversationId });
+      if (feeStatus?.[0]?.is_unlocked) return NextResponse.json({ unlocked: true });
+      const { data: open } = await admin.from("connection_fee_payments")
+        .select("id,status,provider,created_at").eq("conversation_id", conversationId)
+        .eq("buyer_id", user.id).in("status", ["pending", "initiated"])
+        .order("created_at", { ascending: false }).limit(1).maybeSingle();
+      if (open) {
+        const age = Date.now() - new Date(open.created_at).getTime();
+        if (age < 180000) return NextResponse.json({ waiting: true, message: "A payment request is already active. Complete the M-Pesa prompt or wait for its status." });
+        await admin.from("connection_fee_payments").update({ status: "expired", result_description: "Payment request expired." }).eq("id", open.id);
+      }
+      const { data: fee, error: feeError } = await admin.from("connection_fee_payments").insert({
+        conversation_id: conversation.id, listing_id: conversation.listing_id,
+        buyer_id: user.id, seller_id: conversation.seller_id, amount_kes: 50,
+        provider: "paystack", phone_number: phone, status: "pending"
+      }).select("id").single();
+      if (feeError || !fee) return json("Could not prepare your connection payment. Please try again.", 500);
+      feePaymentId = fee.id;
+      connectionPaymentId = fee.id;
+      amountKes = 50;
+    } else {
+      const deliveryId = String(body.deliveryRequestId || "");
+      if (!/^[0-9a-f-]{36}$/i.test(deliveryId)) return json("Invalid delivery request.");
+      const { data: delivery } = await supabase.from("delivery_requests")
+        .select("id,buyer_id,status,quote_kes,buyer_quote_accepted_at,seller_quote_accepted_at,delivery_payment_status,delivery_payment_reference")
+        .eq("id", deliveryId).maybeSingle();
+      if (!delivery || delivery.buyer_id !== user.id) return json("Only the buyer can pay the delivery fee.", 403);
+      if (delivery.status !== "awaiting_payment" || !delivery.quote_kes ||
+          !delivery.buyer_quote_accepted_at || !delivery.seller_quote_accepted_at) {
+        if (delivery.delivery_payment_status === "paid") return NextResponse.json({ paid: true });
+        return json("Both participants must accept the delivery quote before payment.");
+      }
+      if (delivery.delivery_payment_status === "pending" && delivery.delivery_payment_reference) {
+        const { data: current } = await admin.from("platform_payment_attempts")
+          .select("id,status,created_at").eq("reference", delivery.delivery_payment_reference).maybeSingle();
+        if (current && ["pending", "initiated"].includes(current.status) &&
+            Date.now() - new Date(current.created_at).getTime() < 180000) {
+          return NextResponse.json({ waiting: true, message: "A delivery payment prompt is already active. Complete it on your phone." });
+        }
+        if (current && current.status !== "paid") await admin.from("platform_payment_attempts")
+          .update({ status: "failed", provider_message: "M-Pesa approval window expired.", updated_at: new Date().toISOString() }).eq("id", current.id);
+      }
+      deliveryRequestId = delivery.id;
+      amountKes = delivery.quote_kes;
+      await admin.from("delivery_requests").update({ delivery_payment_status: "pending" }).eq("id", delivery.id);
+    }
+
+    const reference = "ES" + randomBytes(16).toString("hex");
+    const { data: attempt, error: attemptError } = await admin.from("platform_payment_attempts").insert({
+      purpose, connection_fee_payment_id: connectionPaymentId, delivery_request_id: deliveryRequestId,
+      payer_id: user.id, amount_kes: amountKes, phone_number: phone, reference, status: "pending"
+    }).select("id").single();
+    if (attemptError || !attempt) {
+      if (feePaymentId) await admin.from("connection_fee_payments").update({ status: "failed" }).eq("id", feePaymentId);
+      return json("Could not prepare your M-Pesa payment. Please try again.", 500);
+    }
+    attemptId = attempt.id;
+
+    const secret = process.env.PAYSTACK_SECRET_KEY;
+    if (!secret) throw new Error("Paystack is not configured yet. Add PAYSTACK_SECRET_KEY to the server environment.");
+    const response = await fetch("https://api.paystack.co/charge", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + secret, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: user.email,
+        amount: amountKes * 100,
+        currency: "KES",
+        reference,
+        mobile_money: { phone: "+" + phone, provider: "mpesa" },
+        metadata: { purpose, payment_attempt_id: attempt.id }
+      }),
+      cache: "no-store"
+    });
+    const result = await response.json();
+    if (!response.ok || !result.status || !result.data?.reference) {
+      const message = String(result.message || result.data?.message || "Paystack could not start the M-Pesa payment.");
+      await admin.from("platform_payment_attempts").update({ status: "failed", provider_message: message, updated_at: new Date().toISOString() }).eq("id", attempt.id);
+      if (feePaymentId) await admin.from("connection_fee_payments").update({ status: "failed", result_description: message }).eq("id", feePaymentId);
+      if (deliveryRequestId) await admin.from("delivery_requests").update({ delivery_payment_status: "failed" }).eq("id", deliveryRequestId);
+      return json(message, 502);
+    }
+
+    await admin.from("platform_payment_attempts").update({ status: "initiated", provider_message: String(result.data.display_text || "M-Pesa prompt sent."), updated_at: new Date().toISOString() }).eq("id", attempt.id);
+    if (feePaymentId) await admin.from("connection_fee_payments").update({ status: "initiated", provider: "paystack", paystack_reference: reference, updated_at: new Date().toISOString() }).eq("id", feePaymentId);
+    if (deliveryRequestId) await admin.from("delivery_requests").update({ delivery_payment_status: "pending", delivery_payment_reference: reference }).eq("id", deliveryRequestId);
+
+    return NextResponse.json({
+      success: true, waiting: true, reference,
+      message: String(result.data.display_text || "Check your phone for the M-Pesa prompt and enter your PIN.")
+    });
+  } catch (error) {
+    if (attemptId) {
+      try { const admin = adminClient(); await admin.from("platform_payment_attempts").update({ status: "failed", provider_message: error instanceof Error ? error.message : "Payment initialisation failed.", updated_at: new Date().toISOString() }).eq("id", attemptId); } catch {}
+    }
+    if (feePaymentId) {
+      try { await adminClient().from("connection_fee_payments").update({ status: "failed" }).eq("id", feePaymentId); } catch {}
+    }
+    return json(error instanceof Error ? error.message : "Could not start M-Pesa payment.", 500);
+  }
+}
