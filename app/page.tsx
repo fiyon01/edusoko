@@ -6,18 +6,17 @@ import PopularSearches from "@/components/popular-searches";
 import { createClient } from "@/lib/supabase/server";
 import { selectFeaturedProducts } from "@/lib/featured-products";
 import {
-  ArrowRight, ArrowUpRight, Backpack, BookOpen, Calculator, GraduationCap, HeartHandshake, Laptop, Menu, Search,
-  ShieldCheck, Shirt, Tag, Users, PencilRuler,
+  ArrowRight, ArrowUpRight, GraduationCap, HeartHandshake, Menu, Search, ShieldCheck, Tag, Users,
 } from "lucide-react";
 
 const categories = [
-  { name: "Textbooks & revision", value: "textbooks", detail: "Course books, set texts and past papers", icon: BookOpen, tone: "sage", visual: "books", label: "LEARN" },
-  { name: "Uniforms & shoes", value: "uniforms", detail: "Uniform pieces, sportswear and shoes", icon: Shirt, tone: "peach", visual: "uniform", label: "SCHOOL WEAR" },
-  { name: "Bags & accessories", value: "bags", detail: "Backpacks, lunch bags and more", icon: Backpack, tone: "blue", visual: "bag", label: "EVERYDAY" },
-  { name: "Calculators", value: "calculators", detail: "Scientific, basic and graphing calculators", icon: Calculator, tone: "yellow", visual: "maths", label: "CALCULATE" },
-  { name: "Maths & science", value: "maths_science", detail: "Geometry sets, lab tools and science kits", icon: PencilRuler, tone: "lavender", visual: "maths", label: "GET EQUIPPED" },
-  { name: "Stationery", value: "stationery", detail: "Pens, notebooks and art supplies", icon: PencilRuler, tone: "lavender", visual: "stationery", label: "CREATE" },
-  { name: "Learning technology", value: "technology", detail: "Laptops, tablets and digital tools", icon: Laptop, tone: "mint", visual: "tech", label: "GO DIGITAL" },
+  { name: "Textbooks & revision", value: "textbooks", detail: "Course books, set texts and past papers", image: "textbooks", label: "LEARN" },
+  { name: "Uniforms & shoes", value: "uniforms", detail: "Uniform pieces, sportswear and shoes", image: "uniforms", label: "SCHOOL WEAR" },
+  { name: "Bags & accessories", value: "bags", detail: "Backpacks, lunch bags and more", image: "bags", label: "EVERYDAY" },
+  { name: "Calculators", value: "calculators", detail: "Scientific, basic and graphing calculators", image: "calculators", label: "CALCULATE" },
+  { name: "Maths & science", value: "maths_science", detail: "Geometry sets, lab tools and science kits", image: "maths-science", label: "GET EQUIPPED" },
+  { name: "Stationery", value: "stationery", detail: "Pens, notebooks and art supplies", image: "stationery", label: "CREATE" },
+  { name: "Learning technology", value: "technology", detail: "Laptops, tablets and digital tools", image: "technology", label: "GO DIGITAL" },
 ];
 
 function Brand() { return <BrandLogo/>; }
@@ -34,13 +33,6 @@ function Header() {
   </>;
 }
 
-function ProductVisual({ type }: { type: string }) {
-  const Icon = type === "books" ? BookOpen : type === "uniform" ? Shirt : type === "bag" ? Backpack : type === "maths" ? Calculator : type === "tech" ? Laptop : PencilRuler;
-  return <div className={`product-visual visual-${type}`} aria-hidden="true">
-    <span className="visual-orbit"/><span className="visual-object"><Icon size={66} strokeWidth={1.15}/></span>
-    <span className="visual-spark visual-spark-one"/><span className="visual-spark visual-spark-two"/>
-  </div>;
-}
 
 function Hero() {
   const actions = [
@@ -72,7 +64,7 @@ function MarketplaceSection() {
   return <section id="marketplace" className="marketplace-section section-pad"><div className="page-wrap">
     <div className="marketplace-intro"><div><span className="section-kicker">A MARKETPLACE BUILT AROUND SCHOOL LIFE</span><h2>What are you looking for?</h2><p>Explore the essentials learners use every day. Find something new, discover a pre-loved option, or pass an item on when it is no longer needed.</p></div><Link className="text-link" href="/search">View all categories <ArrowRight size={16}/></Link></div>
     <div className="product-grid">{categories.map((item,index)=>{return <Link className="product-card" href={`/search?category=${item.value}`} key={item.name}>
-      <ProductVisual type={item.visual}/><div className="product-card-body"><div className="product-card-meta"><span>{item.label}</span><span className="product-card-number">0{index+1}</span></div><h3>{item.name}</h3><p>{item.detail}</p><span className="product-card-link">Explore category <ArrowUpRight size={15}/></span></div>
+      <div className="product-visual"><img src={`/images/discover/${item.image}.webp`} alt={item.name + " school essentials"} loading="lazy" decoding="async"/></div><div className="product-card-body"><div className="product-card-meta"><span>{item.label}</span><span className="product-card-number">0{index+1}</span></div><h3>{item.name}</h3><p>{item.detail}</p><span className="product-card-link">Explore category <ArrowUpRight size={15}/></span></div>
     </Link>})}</div>
     <div className="marketplace-footnote"><ShieldCheck size={16}/><span>Listings are created by community members. Check item details and condition, ask questions, and agree on payment and handover directly.</span></div>
   </div></section>;
