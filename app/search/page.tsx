@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { SlidersHorizontal, ArrowLeft, ArrowRight, Package, MapPin } from 'lucide-react';
 import BrandLogo from '@/components/brand-logo';
 import MarketplaceSearch from '@/components/marketplace-search';
+import PopularSearches from '@/components/popular-searches';
 import { createClient } from '@/lib/supabase/server';
 import { marketplaceSearchFilter } from '@/lib/marketplace-search';
 
@@ -53,12 +54,11 @@ export default async function SearchPage({searchParams}:{searchParams:Promise<Se
     if(nextPage>1) next.set('page',String(nextPage));
     return '/search'+(next.size?'?'+next.toString():'');
   }
-  const suggestions = ['KCSE revision books','Scientific calculator','Grade 7 textbooks','School uniforms','Geometry set','Backpacks'];
   return <main className='market-search-page'>
     <header className='market-search-header'><Link href='/' aria-label='EduSoko home'><BrandLogo/></Link><nav><Link href='/'>Home</Link><Link href='#browse-categories'>Categories</Link><Link href='/sell'>Sell an item</Link><Link className='market-search-login' href='/login'>Log in</Link></nav></header>
     <section className='market-search-hero'><div className='market-search-wrap'><span className='market-search-kicker'>THE EDU SOKO MARKETPLACE</span><h1>Find what your learner needs.</h1><p>Search across school essentials listed by families, learners and education suppliers.</p>
       <MarketplaceSearch className="market-search-form" defaultValue={q} placeholder="Try “KCSE revision”, “calculator” or “uniform”…" buttonLabel="Search"/>
-      <div className='market-search-suggestions'><span>Popular searches</span>{suggestions.map(item=><Link href={'/search?q='+encodeURIComponent(item)} key={item}>{item}</Link>)}</div>
+      <PopularSearches query={q} className='market-search-suggestions'/>
     </div></section>
     <div className='market-search-wrap market-search-content'>
       <aside id='browse-categories' className='market-search-sidebar'><div className='market-search-side-title'><SlidersHorizontal size={16}/> Browse categories</div>{categories.map(([value,name])=><Link key={value} className={category===value?'active':''} href={value==='all'?href(1):'/search?'+new URLSearchParams({...((q)?{q}:{}),category:value}).toString()}>{name}</Link>)}</aside>
