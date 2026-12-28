@@ -56,6 +56,9 @@ using(
    where cl.listing_id=id and (select auth.uid()) in(c.buyer_id,c.seller_id))
 );
 
+-- The old per-listing uniqueness rule conflicts with one shared buyer/seller thread.
+alter table public.conversations drop constraint if exists conversations_one_buyer_per_listing;
+
 -- The shared buyer/seller thread must follow the product the buyer most
 -- recently selected. Keep the product context current when reusing the thread.
 create or replace function public.start_listing_conversation(p_listing_id uuid)
