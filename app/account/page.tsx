@@ -18,9 +18,11 @@ export default async function AccountPage(){
  if(!supabase)return <main className="account-page"><div className="account-card"><h1>Account setup pending</h1><p>Connect the Supabase project to activate account sessions.</p><Link href="/">Back to EduSoko</Link></div></main>;
  const {data:{user}}=await supabase.auth.getUser();
  if(!user)redirect("/login?next=/account");
- const [{data:profile},{data:seller},{data:salesSummaryRows},{count:giveawayRequestCount},{data:activity},{data:buyerConversationRows},{count:buyerPurchaseCount},{count:buyerGiveawayCount}]=await Promise.all([
+ const [{data:profile},{data:seller},{data:heroSettings},{data:offerBanners},{data:salesSummaryRows},{count:giveawayRequestCount},{data:activity},{data:buyerConversationRows},{count:buyerPurchaseCount},{count:buyerGiveawayCount}]=await Promise.all([
   supabase.from("profiles").select("full_name").eq("id",user.id).maybeSingle(),
   supabase.from("seller_profiles").select("display_name,seller_type,public_location,status,bio,pickup_available,delivery_available,public_slug,store_enabled,store_name").eq("user_id",user.id).maybeSingle(),
+  supabase.from("marketplace_homepage_settings").select("hero_image_url,hero_headline,hero_description,hero_cta_label,hero_cta_url").eq("id",true).maybeSingle(),
+  supabase.from("marketplace_offer_banners").select("id,title,description,image_url,target_url").order("sort_order").limit(3),
   supabase.rpc("seller_sales_summary"),
   supabase.from("giveaway_requests").select("id,listings!inner(seller_id)",{count:"exact",head:true}).eq("status","pending").eq("listings.seller_id",user.id),
   supabase.from("notifications").select("id,title,body,href,read_at,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(5),
@@ -55,7 +57,7 @@ export default async function AccountPage(){
   <SellerWorkspaceNav userId={user.id} isSeller={isSeller} active="overview"/>
   <div className="seller-dashboard-main seller-overview-main">
    {isSeller&&<div className="seller-overview-heading"><div><span className="seller-dashboard-eyebrow">YOUR SELLER WORKSPACE</span><h1>Good to see you, {name.split(" ")[0]}.</h1></div><div className="seller-overview-heading-actions">{seller?.public_slug&&<ShareSellerPageButton slug={seller.public_slug} storeEnabled={Boolean(seller.store_enabled)} />}<span className={sellerStatus==="suspended"?"seller-status-chip is-warning":"seller-status-chip"}><i/>{sellerStatus==="suspended"?"Account restricted":sellerStatus==="approved"?"Ready to sell":"Profile in progress"}</span></div></div>}
-   {!isSeller?<><BuyerMarketplaceHome products={buyerProducts} recommendations={recommendedProducts} personalised={hasPersonalSignals}/><MemberBadges badges={memberBadges}/></>:<>
+   {!isSeller?<><BuyerMarketplaceHome products={buyerProducts} recommendations={recommendedProducts} personalised={hasPersonalSignals} heroSettings={heroSettings||null} offerBanners={offerBanners||[]}/><MemberBadges badges={memberBadges}/></>:<>
     <MemberBadges badges={memberBadges}/><section className="seller-metrics-grid seller-overview-metrics" aria-label="Seller sales and activity">
      <article className="seller-metric seller-metric-earnings"><span><WalletCards size={15}/> Confirmed sales value</span><b>{salesSummary?"KSh "+Number(salesSummary.confirmed_sales_total).toLocaleString("en-KE"):"—"}</b><small>{salesSummary?.confirmed_sales_count??"—"} sales · payment receipt confirmed by seller</small><Link href="/account/transactions">View transactions <ArrowRight size={13}/></Link></article>
      <article className="seller-metric seller-metric-attention"><span><Clock3 size={15}/> Payment to confirm</span><b>{salesSummary?.awaiting_payment_count??"—"}</b><small>Awaiting buyer payment report or seller receipt confirmation</small><Link href="/account/transactions">Review payments <ArrowRight size={13}/></Link></article>
