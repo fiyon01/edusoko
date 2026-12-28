@@ -29,7 +29,7 @@ function ProductCard({ item }: { item: RecommendationCandidate }) {
         </Link>
         <span className={"buyer-market-kind buyer-market-kind-" + item.listing_type}>{kind}</span>
       </div>
-      <Link href={"/listings/" + item.id} className="buyer-market-card-copy">
+      <Link href={"/listings/" + item.id + "?from=account"} className="buyer-market-card-copy">
         <small>{item.category.replaceAll("_", " ")}{item.item_variant ? " · " + item.item_variant.replaceAll("_", " ") : ""}</small>
         <b>{item.title}</b>
         {item.brand && <span className="buyer-market-brand">{item.brand}</span>}
