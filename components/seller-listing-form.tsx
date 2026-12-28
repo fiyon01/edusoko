@@ -2,7 +2,7 @@
 import { useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, CheckCircle2, ImagePlus, LoaderCircle, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ImagePlus, LoaderCircle, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import BrandLogo from "@/components/brand-logo";
 
