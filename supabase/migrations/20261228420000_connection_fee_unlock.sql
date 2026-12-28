@@ -13,6 +13,7 @@ create table if not exists public.connection_fee_payments (
   phone_number text not null check (phone_number ~ '^254[17][0-9]{8}$'),
   merchant_request_id text,
   checkout_request_id text unique,
+  mpesa_timestamp text,
   mpesa_receipt_number text unique,
   result_code text,
   result_description text,
@@ -24,6 +25,8 @@ create table if not exists public.connection_fee_payments (
 );
 create unique index if not exists connection_fee_one_paid_per_buyer_conversation
   on public.connection_fee_payments(buyer_id,conversation_id) where status='paid';
+create unique index if not exists connection_fee_one_open_attempt_per_conversation
+  on public.connection_fee_payments(buyer_id,conversation_id) where status in ('pending','initiated');
 create index if not exists connection_fee_payment_lookup
   on public.connection_fee_payments(conversation_id,buyer_id,created_at desc);
 alter table public.connection_fee_payments enable row level security;
@@ -72,7 +75,7 @@ begin
      where p.conversation_id=conv.id and p.buyer_id=conv.buyer_id and p.status='paid')
    and (
      new.body ~* '(https?://|www\\.)'
-     or new.body ~* '([+]254|254|0)(7|1)[0-9][[:space:]-]?[0-9]{3}[[:space:]-]?[0-9]{3}'
+     or new.body ~* '(([+]254|254)(7|1)[0-9]{8}|0(7|1)[0-9]{8})'
      or new.body ~* '(whatsapp|wa\\.me|call me|text me|my number|pin location|share location|google maps|maps\\.app)'
      or new.body ~* '(-?[0-9]{1,2}\\.[0-9]{4,}[,[:space:]]+-?[0-9]{1,3}\\.[0-9]{4,})'
    ) then
