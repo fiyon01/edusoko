@@ -50,7 +50,7 @@ export default function AdminSellerDirectory({ initialSellers }: { initialSeller
         <div className="admin-seller-scope" role="group" aria-label="Seller type">
           <button className={scope === "all" ? "active" : ""} onClick={() => setScope("all")}>All sellers</button>
           <button className={scope === "stores" ? "active" : ""} onClick={() => setScope("stores")}>Store owners</button>
-          <button className={scope === "individuals" ? "active" : ""} onClick={() => setScope("individuals")}>Individual sellers</button>
+          <button className={scope === "individuals" ? "active" : ""} onClick={() => setScope("individuals")}>No store</button>
         </div>
         <label className="admin-seller-status-filter"><span className="sr-only">Profile status</span><select value={status} onChange={(event) => setStatus(event.target.value)}>
           <option value="all">All profile statuses</option><option value="draft">Setup started</option><option value="pending_review">Pending review</option><option value="approved">Approved</option><option value="suspended">Suspended</option>
