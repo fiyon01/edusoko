@@ -161,24 +161,78 @@ export async function POST(request: Request) {
 
     const secret = process.env.PAYSTACK_SECRET_KEY;
     if (!secret) throw new Error("Paystack is not configured yet. Add PAYSTACK_SECRET_KEY to the server environment.");
-    const response = await fetch("https://api.paystack.co/charge", {
-      method: "POST",
-      headers: { Authorization: "Bearer " + secret, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: user.email,
-        amount: amountKes * 100,
-        currency: "KES",
-        reference,
-        mobile_money: { phone: "+" + phone, provider: "mpesa" },
-        metadata: { purpose, payment_attempt_id: attempt.id }
-      }),
-      cache: "no-store"
-    });
-    const result = await response.json();
-    if (!response.ok || !result.status || String(result.data?.reference || "") !== reference) {
-      const providerMessage = String(result.message || result.data?.message || "Paystack could not start the M-Pesa payment.");
+    let response: Response;
+    let result: { status?: boolean; message?: string; data?: { reference?: string; status?: string; display_text?: string; message?: string } };
+    try {
+      response = await fetch("https://api.paystack.co/charge", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + secret, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: user.email,
+          amount: amountKes * 100,
+          currency: "KES",
+          reference,
+          mobile_money: { phone: "+" + phone, provider: "mpesa" },
+          metadata: { purpose, payment_attempt_id: attempt.id }
+        }),
+        cache: "no-store"
+      });
+      const responseText = await response.text();
+      try {
+        result = JSON.parse(responseText);
+      } catch {
+        result = {};
+      }
+    } catch (providerError) {
+      // A timeout/network failure is ambiguous: Paystack may have accepted the
+      // charge even though this server never received its response. Keep the
+      // reference alive and let the status endpoint verify it before any retry.
+      console.error("[paystack/charge] Provider request outcome is uncertain:", {
+        error: providerError instanceof Error ? providerError.message : "Unknown network error",
+        attemptId: attempt.id,
+        purpose,
+      });
+      const message = "We sent the payment request but could not confirm Paystack's response. Do not start another payment yet; keep this window open while we check its status.";
+      await admin.from("platform_payment_attempts").update({
+        status: "initiated", provider_message: message, updated_at: new Date().toISOString()
+      }).eq("id", attempt.id).eq("status", "pending");
+      if (feePaymentId) await admin.from("connection_fee_payments")
+        .update({ status: "initiated", result_description: message, updated_at: new Date().toISOString() })
+        .eq("id", feePaymentId).eq("status", "pending");
+      return NextResponse.json({ success: true, waiting: true, reference, message });
+    }
+
+    const referenceMatches = String(result.data?.reference || "") === reference;
+    const providerAccepted = response.ok && result.status === true && referenceMatches;
+    if (!providerAccepted) {
+      const providerMessage = String(result.message || result.data?.message || "Paystack did not confirm the charge request.");
+      const isAmbiguous = response.status >= 500 || response.status === 408 || response.status === 429 ||
+        (response.ok && result.status === true && !referenceMatches);
+      console.error("[paystack/charge] Charge response diagnostic:", {
+        httpStatus: response.status,
+        providerStatus: result.status ?? null,
+        providerChargeStatus: result.data?.status ?? null,
+        referenceMatches,
+        providerMessage,
+        attemptId: attempt.id,
+        purpose,
+      });
+
+      if (isAmbiguous) {
+        // Do not mark a potentially accepted charge as failed. The status route
+        // will verify this exact reference and settle the ledger if successful.
+        const message = "Paystack's response was interrupted. We are checking whether the M-Pesa request was received. Please do not retry yet.";
+        await admin.from("platform_payment_attempts").update({
+          status: "initiated", provider_message: message, updated_at: new Date().toISOString()
+        }).eq("id", attempt.id).eq("status", "pending");
+        if (feePaymentId) await admin.from("connection_fee_payments")
+          .update({ status: "initiated", result_description: message, updated_at: new Date().toISOString() })
+          .eq("id", feePaymentId).eq("status", "pending");
+        return NextResponse.json({ success: true, waiting: true, reference, message });
+      }
+
       const message = /payment method not configured|mobile money.*not enabled|mpesa.*not enabled/i.test(providerMessage)
-        ? "M-Pesa is not enabled for this Paystack account. In Paystack Dashboard, open Preferences and enable Mobile Money, then retry. If it is already enabled, confirm this deployment is using the matching test or live secret key."
+        ? "M-Pesa is not enabled for this Paystack account. In Paystack Dashboard, open Preferences and enable M-Pesa, then confirm this deployment uses the matching test or live secret key."
         : providerMessage;
       await admin.from("platform_payment_attempts").update({ status: "failed", provider_message: message, updated_at: new Date().toISOString() }).eq("id", attempt.id).in("status", ["pending", "initiated"]);
       if (feePaymentId) await admin.from("connection_fee_payments").update({ status: "failed", result_description: message }).eq("id", feePaymentId);
@@ -186,7 +240,11 @@ export async function POST(request: Request) {
       return json(message, 502);
     }
 
-    await admin.from("platform_payment_attempts").update({ status: "initiated", provider_message: String(result.data.display_text || "M-Pesa prompt sent."), updated_at: new Date().toISOString() }).eq("id", attempt.id).eq("status", "pending");
+    await admin.from("platform_payment_attempts").update({
+      status: "initiated",
+      provider_message: String(result.data?.display_text || "M-Pesa prompt sent."),
+      updated_at: new Date().toISOString()
+    }).eq("id", attempt.id).eq("status", "pending");
     if (feePaymentId) await admin.from("connection_fee_payments").update({ status: "initiated", updated_at: new Date().toISOString() }).eq("id", feePaymentId).eq("status", "pending");
 
     return NextResponse.json({
