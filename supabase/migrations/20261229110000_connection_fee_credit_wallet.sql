@@ -172,7 +172,7 @@ begin
         and source_payment.conversation_id = p_conversation_id
     )
   order by created_at, id
-  for update skip locked
+  for update
   limit 1;
   if not found then return false; end if;
 
