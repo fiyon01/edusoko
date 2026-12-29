@@ -212,7 +212,7 @@ export async function POST(request: Request) {
           amount: amountKes * 100,
           currency: "KES",
           reference,
-          mobile_money: { phone, provider: "mpesa" },
+          mobile_money: { phone: "+" + phone, provider: "mpesa" },
           metadata: { purpose, payment_attempt_id: attempt.id }
         }),
         cache: "no-store"
@@ -258,6 +258,9 @@ export async function POST(request: Request) {
         providerNextStep: result.meta?.nextStep ?? result.meta?.next_step ?? null,
         referenceMatches,
         providerMessage,
+        phoneLength: phone.length,
+        phoneCountryCode: phone.startsWith("254"),
+        phonePrefix: phone.slice(0, 5),
         attemptId: attempt.id,
         purpose,
       });
