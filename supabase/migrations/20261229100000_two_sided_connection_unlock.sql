@@ -518,3 +518,19 @@ where not (
       )
   )
   and public.message_contains_contact_or_location(c.last_message_preview);
+
+
+-- The storage bucket has its own read policy, separate from messages RLS.
+-- Gate image objects as well so an uploaded file cannot be fetched directly.
+drop policy if exists "Gate conversation image reads until unlocked" on storage.objects;
+create policy "Gate conversation image reads until unlocked"
+  on storage.objects as restrictive for select to authenticated
+  using (
+    bucket_id <> 'conversation-images'
+    or public.is_app_admin()
+    or exists (
+      select 1 from public.conversations c
+      where c.id::text = (storage.foldername(name))[1]
+        and public.conversation_connection_unlocked(c.id)
+    )
+  );
