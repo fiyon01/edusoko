@@ -487,7 +487,25 @@ create policy "Hide pre-unlock contact-bearing messages"
 -- Redact legacy previews that would otherwise bypass the message read policy.
 update public.conversations c
 set last_message_preview = 'Contact details are hidden until both members unlock this connection.'
-where not public.conversation_connection_unlocked(c.id)
+where not (
+    exists (
+      select 1 from public.connection_fee_payments p
+      where p.conversation_id = c.id and p.buyer_id = c.buyer_id
+        and p.amount_kes = 50 and p.status = 'paid'
+    )
+    or (
+      exists (
+        select 1 from public.connection_fee_payments p
+        where p.conversation_id = c.id and p.payer_id = c.buyer_id
+          and p.amount_kes = 35 and p.status = 'paid'
+      )
+      and exists (
+        select 1 from public.connection_fee_payments p
+        where p.conversation_id = c.id and p.payer_id = c.seller_id
+          and p.amount_kes = 35 and p.status = 'paid'
+      )
+    )
+  )
   and exists (
     select 1 from public.listings l
     where l.listing_type in ('sale','exchange')
