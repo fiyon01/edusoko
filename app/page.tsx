@@ -87,8 +87,30 @@ function MarketplaceSection() {
 
 
 function HowItWorks() {
-  return <section id="how-it-works" className="how-section section-pad"><div className="page-wrap how-layout"><div className="how-heading"><span className="section-kicker">SIMPLE BY DESIGN</span><h2>From finding an item to getting it home.</h2><p>No complicated checkout. Connect with the person listing the item, ask what you need to know, then agree on a safe collection or delivery.</p><Link href="/safety" className="text-link">Read safe-trading tips <ArrowRight size={16}/></Link></div>
-    <div className="how-steps"><div className="how-step"><span>01</span><div><h3>Discover</h3><p>Search by item, category, curriculum or learning need.</p></div></div><div className="how-step"><span>02</span><div><h3>Talk and agree</h3><p>Contact the lister, confirm condition, price or exchange terms.</p></div></div><div className="how-step"><span>03</span><div><h3>Meet and hand over</h3><p>Arrange collection or delivery and confirm the item is as agreed.</p></div></div></div>
+  return <section id="how-it-works" className="how-section section-pad"><div className="page-wrap">
+    <div className="journey-intro"><span className="section-kicker">TWO SIDES. ONE CLEAR PROCESS.</span><h2>Know what happens before you buy or list.</h2><p>EduSoko helps people find the right school essentials, agree directly, and organise the handover. Here is what each side does.</p></div>
+    <div className="journey-columns">
+      <article className="journey-panel journey-buyer"><header><span className="journey-icon"><Search size={20}/></span><div><span className="journey-label">FOR BUYERS</span><h3>From search to handover</h3></div></header>
+        <ol className="journey-list">
+          <li><b>Find the right listing</b><p>Search by name, category or learning need. Open a listing to check photos, condition, price, location and the seller’s description.</p></li>
+          <li><b>Ask before you commit</b><p>Start a conversation with the seller. Ask about edition, condition, availability and price. You can compare options and discuss exchange or giveaway listings too.</p></li>
+          <li><b>Unlock direct contact when ready</b><p>When you are ready to arrange the next step, either you or the seller can request an unlock. You each pay KSh35. Once both payments are confirmed, the seller’s number, WhatsApp option and private location pins become available.</p></li>
+          <li><b>Choose how to connect and collect</b><p>Call or open WhatsApp with a message prepared for you to send. Share or receive a pickup pin, then agree on a meeting. Self-collection is available; motorcycle delivery is optional.</p></li>
+          <li><b>Complete the arrangement</b><p>For a sale, pay the seller directly and have them confirm receipt. For an exchange or giveaway, agree on the handover. Both sides confirm the handover in EduSoko.</p></li>
+        </ol>
+      </article>
+      <article className="journey-panel journey-seller"><header><span className="journey-icon"><Tag size={20}/></span><div><span className="journey-label">FOR SELLERS</span><h3>From listing to completion</h3></div></header>
+        <ol className="journey-list">
+          <li><b>Create a useful listing</b><p>Add clear photos, an accurate title, category, condition, description, price where applicable, and item location. Choose whether to sell, exchange or give it away.</p></li>
+          <li><b>Respond and answer questions</b><p>Buyers can message you through EduSoko. Clarify the item’s condition, edition, availability and terms so both sides know what is being offered.</p></li>
+          <li><b>Accept the connection request</b><p>Either person can initiate the unlock. You and the buyer each pay KSh35. Direct contact and private location sharing open only after both payments are verified.</p></li>
+          <li><b>Arrange the handover</b><p>Share a pickup pin and choose a meeting plan together. The buyer may choose self-collection or request optional motorcycle delivery.</p></li>
+          <li><b>Confirm and close</b><p>For a sale, check your own M-Pesa or bank account and confirm when payment arrives. Then both parties confirm the handover in EduSoko.</p></li>
+        </ol>
+      </article>
+    </div>
+    <div className="journey-delivery"><span className="journey-delivery-icon"><ShieldCheck size={19}/></span><div><b>Choosing motorcycle delivery?</b><p>Delivery is optional. If requested, EduSoko coordinates a delivery quote; both buyer and seller accept it, the buyer pays the quoted delivery fee, and an approved rider is assigned. You can follow the delivery and confirm receipt. The item’s purchase price is still paid directly to the seller.</p></div></div>
+    <div className="journey-bottom"><span>Questions before you proceed?</span><Link href="/safety">Read how to trade safely <ArrowRight size={15}/></Link><Link href="/help">Visit help & support <ArrowRight size={15}/></Link></div>
   </div></section>;
 }
 
