@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { randomBytes } from "node:crypto";
 import { createClient as createServerClient } from "@/lib/supabase/server";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
+import type { User } from "@supabase/supabase-js";
 
 export const runtime = "nodejs";
 const json = (error: string, status = 400) => NextResponse.json({ error }, { status });
@@ -24,9 +25,34 @@ export async function POST(request: Request) {
   let deliveryRequestId: string | null = null;
   let purpose: string | null = null;
   try {
-    const supabase = await createServerClient();
-    if (!supabase) return json("Account services are unavailable.", 503);
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    const authorization = request.headers.get("authorization");
+    const bearerMatch = authorization?.match(/^Bearer\\s+(.+)$/i);
+    let supabase: NonNullable<Awaited<ReturnType<typeof createServerClient>>>;
+    let user: User | null = null;
+    let authError: { name?: string; message: string; status?: number; code?: string } | null = null;
+
+    if (bearerMatch) {
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      if (!url || !key) return json("Account services are unavailable.", 503);
+      const token = bearerMatch[1].trim();
+      const bearerClient = createAdminClient(url, key, {
+        auth: { persistSession: false, autoRefreshToken: false },
+        global: { headers: { Authorization: "Bearer " + token } },
+      });
+      const result = await bearerClient.auth.getUser(token);
+      user = result.data.user;
+      authError = result.error;
+      supabase = bearerClient;
+    } else {
+      const cookieClient = await createServerClient();
+      if (!cookieClient) return json("Account services are unavailable.", 503);
+      supabase = cookieClient;
+      const result = await cookieClient.auth.getUser();
+      user = result.data.user;
+      authError = result.error;
+    }
+
     if (authError) {
       // Log only safe Auth error metadata; never log request cookies or tokens.
       console.error("[paystack/charge] Supabase getUser failed:", {
