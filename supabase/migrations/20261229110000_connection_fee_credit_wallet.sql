@@ -305,3 +305,156 @@ grant execute on function public.connection_fee_status(uuid) to authenticated;
 
 comment on table public.connection_fee_credits is
   'Reusable KSh 35 EduSoko connection credits created when only one member pays and the 24-hour connection window expires. Each credit can be redeemed once.';
+
+
+create index if not exists conversations_connection_unlock_expiry
+  on public.conversations(connection_unlock_requested_at)
+  where connection_unlock_requested_at is not null;
+
+-- Process old requests before starting a fresh 24-hour window.
+create or replace function public.request_connection_unlock(p_conversation_id uuid)
+returns text
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  conv public.conversations%rowtype;
+  recipient uuid;
+  first_request boolean := false;
+begin
+  if auth.uid() is null then raise exception 'Sign in is required.'; end if;
+  perform public.process_expired_connection_unlocks();
+  select * into conv from public.conversations where id = p_conversation_id for update;
+  if not found or auth.uid() not in (conv.buyer_id, conv.seller_id) then
+    raise exception 'Conversation not found.';
+  end if;
+  if not exists (
+    select 1 from public.listings l
+    where l.listing_type in ('sale','exchange')
+      and (
+        l.id = conv.listing_id
+        or exists (
+          select 1 from public.conversation_listings cl
+          where cl.conversation_id = conv.id and cl.listing_id = l.id
+        )
+      )
+  ) then return 'not_required'; end if;
+  if public.conversation_connection_unlocked(conv.id) then return 'unlocked'; end if;
+  if exists (
+    select 1 from public.user_blocks b
+    where (b.blocker_id = conv.buyer_id and b.blocked_user_id = conv.seller_id)
+       or (b.blocker_id = conv.seller_id and b.blocked_user_id = conv.buyer_id)
+  ) then
+    raise exception 'Connection unlock is unavailable while either member has blocked the other.';
+  end if;
+
+  recipient := case when auth.uid() = conv.buyer_id then conv.seller_id else conv.buyer_id end;
+  first_request := conv.connection_unlock_requested_at is null;
+  update public.conversations
+  set connection_unlock_requested_at = coalesce(connection_unlock_requested_at, now()),
+      connection_unlock_requested_by = coalesce(connection_unlock_requested_by, auth.uid())
+  where id = conv.id;
+
+  if first_request then
+    perform public.create_notification(
+      recipient, 'system', 'Connection request',
+      'A member wants to connect outside EduSoko. Each of you pays KSh 35 to unlock phone, optional WhatsApp contact and private location sharing. Access opens after both payments are verified.',
+      '/account/messages/' || conv.id::text,
+      'connection_unlock', conv.id, auth.uid()
+    );
+  end if;
+  return 'requested';
+end;
+$$;
+revoke all on function public.request_connection_unlock(uuid) from public, anon;
+grant execute on function public.request_connection_unlock(uuid) to authenticated;
+
+-- Status refreshes also process expired requests, so credits become visible
+-- even if a participant does not immediately start another connection.
+create or replace function public.connection_fee_status(p_conversation_id uuid)
+returns table(
+  is_unlocked boolean,
+  payment_status text,
+  paid_at timestamptz,
+  buyer_paid boolean,
+  seller_paid boolean,
+  current_user_paid boolean,
+  unlock_requested boolean,
+  credit_balance_kes integer
+)
+language plpgsql volatile security definer set search_path = ''
+as $$
+declare
+  actor uuid := auth.uid();
+  conv public.conversations%rowtype;
+  legacy_paid boolean := false;
+  buyer_has_paid boolean := false;
+  seller_has_paid boolean := false;
+  actor_has_paid boolean := false;
+  credit_balance integer := 0;
+begin
+  if actor is null then raise exception 'Sign in is required.'; end if;
+  perform public.process_expired_connection_unlocks();
+  select * into conv from public.conversations where id = p_conversation_id;
+  if not found or actor not in (conv.buyer_id, conv.seller_id) then
+    raise exception 'Conversation not found.';
+  end if;
+
+  select coalesce(sum(amount_kes), 0)::integer into credit_balance
+  from public.connection_fee_credits
+  where user_id = actor and consumed_at is null;
+
+  if not exists (
+    select 1 from public.listings l
+    where l.listing_type in ('sale','exchange')
+      and (
+        l.id = conv.listing_id
+        or exists (
+          select 1 from public.conversation_listings cl
+          where cl.conversation_id = conv.id and cl.listing_id = l.id
+        )
+      )
+  ) then
+    return query select true, 'not_required'::text, null::timestamptz,
+      true, true, true, false, credit_balance;
+    return;
+  end if;
+
+  select exists (select 1 from public.connection_fee_payments p
+    where p.conversation_id = conv.id and p.buyer_id = conv.buyer_id
+      and p.amount_kes = 50 and p.status = 'paid') into legacy_paid;
+  select exists (select 1 from public.connection_fee_payments p
+    where p.conversation_id = conv.id and p.payer_id = conv.buyer_id
+      and p.amount_kes = 35 and p.status = 'paid') into buyer_has_paid;
+  select exists (select 1 from public.connection_fee_payments p
+    where p.conversation_id = conv.id and p.payer_id = conv.seller_id
+      and p.amount_kes = 35 and p.status = 'paid') into seller_has_paid;
+  actor_has_paid := case when actor = conv.buyer_id then buyer_has_paid else seller_has_paid end;
+
+  return query select
+    legacy_paid or (buyer_has_paid and seller_has_paid),
+    case
+      when legacy_paid or (buyer_has_paid and seller_has_paid) then 'paid'
+      when actor_has_paid then 'waiting_for_other_party'
+      else coalesce((
+        select p.status from public.connection_fee_payments p
+        where p.conversation_id = conv.id and p.payer_id = actor
+        order by p.created_at desc limit 1
+      ), 'unpaid')
+    end,
+    case when legacy_paid then (
+      select p.paid_at from public.connection_fee_payments p
+      where p.conversation_id = conv.id and p.amount_kes = 50 and p.status = 'paid'
+      order by p.paid_at desc limit 1
+    ) else (
+      select max(p.paid_at) from public.connection_fee_payments p
+      where p.conversation_id = conv.id and p.amount_kes = 35 and p.status = 'paid'
+    ) end,
+    legacy_paid or buyer_has_paid,
+    legacy_paid or seller_has_paid,
+    legacy_paid or actor_has_paid,
+    conv.connection_unlock_requested_at is not null,
+    credit_balance;
+end;
+$$;
+revoke all on function public.connection_fee_status(uuid) from public, anon;
+grant execute on function public.connection_fee_status(uuid) to authenticated;
