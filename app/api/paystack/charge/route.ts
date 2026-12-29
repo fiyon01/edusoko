@@ -41,8 +41,8 @@ export async function POST(request: Request) {
     const body = await request.json();
     purpose = String(body.purpose || "");
     const phone = normalizePhone(String(body.phone || ""));
-    if (!phone) return json("Enter a valid Safaricom number, e.g. 0712345678.");
     if (purpose !== "connection_fee" && purpose !== "delivery_fee") return json("Choose a valid payment purpose.");
+    if (purpose === "delivery_fee" && !phone) return json("Enter a valid Safaricom number, e.g. 0712345678.");
     const admin = adminClient();
 
     let amountKes = 0;
@@ -75,6 +75,16 @@ export async function POST(request: Request) {
       }
       if (feeStatus[0].is_unlocked) return NextResponse.json({ unlocked: true });
       if (feeStatus[0].current_user_paid) return NextResponse.json({ waiting: true, message: "Your KSh 35 payment is confirmed. Access will open when the other member's KSh 35 payment is verified." });
+
+      const { data: creditApplied, error: creditError } = await supabase.rpc(
+        "apply_connection_fee_credit", { p_conversation_id: conversationId }
+      );
+      if (creditError) {
+        console.error("[paystack/charge] Could not apply connection credit:", { code: creditError.code, message: creditError.message });
+        return json("Could not apply your connection credit. Please refresh and try again.", 503);
+      }
+      if (creditApplied) return NextResponse.json({ success: true, credited: true, message: "Your KSh 35 connection credit has been applied. No M-Pesa payment is needed." });
+      if (!phone) return json("Enter a valid Safaricom number, e.g. 0712345678.");
 
       // Store the actual fee-eligible listing, not a different listing that may
       // currently be selected as the shared conversation's display context.
