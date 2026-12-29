@@ -33,7 +33,7 @@ In Supabase Dashboard → Authentication → Email Templates → Confirm signup:
 3. Save the template and send a fresh signup test.
 4. Keep `{{ .ConfirmationURL }}` as the confirmation link. Do not replace it with `{{ .SiteURL }}`.
 
-The design uses EduSoko's navy, green and orange palette, a text-based wordmark that works without external image loading, a clear confirmation button, a fallback link and a short security note. The app requests `/auth/callback`; that route exchanges the confirmation code for a session and redirects to the buyer or seller destination.
+The design uses EduSoko's navy, green and orange palette and the same shopping-cart/book symbol and wordmark used by the site header. The logo is served from `https://edusoko.vercel.app/edusoko-email-logo.svg`; deploy the branch before testing the email so that this asset is publicly available. Some email clients block remote images until the recipient allows them, so the image includes `EduSoko` alt text. The template also includes a clear confirmation button, fallback link and short security note. The app requests `/auth/callback`; that route exchanges the confirmation code for a session and redirects to the buyer or seller destination.
 
 ## 4. Make the sender name say EduSoko
 
