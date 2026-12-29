@@ -119,7 +119,7 @@ export default function ConnectionFeeUnlock({
             <div className="connection-unlock-copy">
               <span className="connection-unlock-eyebrow">BUYER + SELLER CONNECTION</span>
               <h2 id="connection-unlock-title">Connect directly when ready</h2>
-              <p id="connection-unlock-description">Each person pays KSh 35 once. We verify both payments before contact details and private location sharing open. Your product questions and negotiation stay free.</p>
+              <p id="connection-unlock-description">Each person pays KSh 35 once. The fee helps fund EduSoko's secure messaging, payment checks and handover tools. We verify both payments before contact and private locations open. Product questions and negotiation stay free.</p>
             </div>
 
             <div className="connection-unlock-price">
