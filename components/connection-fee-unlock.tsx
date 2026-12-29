@@ -49,11 +49,11 @@ export default function ConnectionFeeUnlock({
   }, [conversationId, onUnlocked]);
 
   useEffect(() => {
-    if (!open || state?.is_unlocked || (!waiting && !state?.current_user_paid)) return;
+    if (!open || state?.is_unlocked) return;
     void refresh();
     const timer = window.setInterval(() => void refresh(), 3000);
     return () => window.clearInterval(timer);
-  }, [open, waiting, state?.is_unlocked, state?.current_user_paid, refresh]);
+  }, [open, state?.is_unlocked, refresh]);
 
   useEffect(() => {
     if (!open) return;
