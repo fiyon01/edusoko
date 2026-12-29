@@ -53,7 +53,10 @@ export async function POST(request: Request) {
       if (!/^[0-9a-f-]{36}$/i.test(conversationId)) return json("Invalid conversation.");
       const { data: conversation } = await supabase.from("conversations")
         .select("id,listing_id,buyer_id,seller_id").eq("id", conversationId).maybeSingle();
-      if (!conversation || conversation.buyer_id !== user.id) return json("Only the buyer can pay the connection fee.", 403);
+      if (!conversation || ![conversation.buyer_id, conversation.seller_id].includes(user.id)) return json("Only conversation participants can pay the connection fee.", 403);
+      const { data: requestState, error: requestError } = await supabase.rpc("request_connection_unlock", { p_conversation_id: conversationId });
+      if (requestError) return json("Could not start the connection request. Refresh and try again.", 503);
+      if (requestState === "unlocked") return NextResponse.json({ unlocked: true });
       // Eligibility is conversation-wide because one buyer/seller thread can contain
       // several listings. The database RPC is the single source of truth.
       const { data: feeStatus, error: feeStatusError } = await supabase.rpc(
@@ -71,6 +74,7 @@ export async function POST(request: Request) {
         return json("This conversation does not require a connection fee.");
       }
       if (feeStatus[0].is_unlocked) return NextResponse.json({ unlocked: true });
+      if (feeStatus[0].current_user_paid) return NextResponse.json({ waiting: true, message: "Your KSh 35 payment is confirmed. Access will open when the other member's KSh 35 payment is verified." });
 
       // Store the actual fee-eligible listing, not a different listing that may
       // currently be selected as the shared conversation's display context.
@@ -91,7 +95,7 @@ export async function POST(request: Request) {
       if (!feeListingId) return json("This conversation does not require a connection fee.");
       const { data: open } = await admin.from("connection_fee_payments")
         .select("id,status,provider,created_at").eq("conversation_id", conversationId)
-        .eq("buyer_id", user.id).in("status", ["pending", "initiated"])
+        .eq("payer_id", user.id).in("status", ["pending", "initiated"])
         .order("created_at", { ascending: false }).limit(1).maybeSingle();
       if (open) {
         const age = Date.now() - new Date(open.created_at).getTime();
@@ -100,13 +104,13 @@ export async function POST(request: Request) {
       }
       const { data: fee, error: feeError } = await admin.from("connection_fee_payments").insert({
         conversation_id: conversation.id, listing_id: feeListingId,
-        buyer_id: user.id, seller_id: conversation.seller_id, amount_kes: 50,
+        buyer_id: conversation.buyer_id, seller_id: conversation.seller_id, payer_id: user.id, amount_kes: 35,
         provider: "paystack", phone_number: phone, status: "pending"
       }).select("id").single();
       if (feeError || !fee) return json("Could not prepare your connection payment. Please try again.", 500);
       feePaymentId = fee.id;
       connectionPaymentId = fee.id;
-      amountKes = 50;
+      amountKes = 35;
     } else {
       const deliveryId = String(body.deliveryRequestId || "");
       if (!/^[0-9a-f-]{36}$/i.test(deliveryId)) return json("Invalid delivery request.");
