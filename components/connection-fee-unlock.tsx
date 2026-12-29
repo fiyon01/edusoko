@@ -43,6 +43,9 @@ export default function ConnectionFeeUnlock({
       onUnlocked();
     } else if (data.state.current_user_paid) {
       setMessage("Your KSh 35 payment is confirmed. Access will open when the other member's payment is verified.");
+    } else if (data.state.payment_status === "credited") {
+      setWaiting(false);
+      setMessage("Your earlier KSh 35 payment has become reusable connection credit. It can be used on a different connection.");
     } else if (data.paymentStatus === "failed" || data.state.payment_status === "failed" || data.state.payment_status === "expired") {
       setWaiting(false);
       setError("The payment was not completed. You can safely try again.");
