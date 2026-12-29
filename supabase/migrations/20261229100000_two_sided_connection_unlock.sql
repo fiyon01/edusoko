@@ -481,3 +481,22 @@ create policy "Hide pre-unlock contact-bearing messages"
       and not public.message_contains_contact_or_location(body)
     )
   );
+
+
+-- Inbox previews are stored on conversations separately from message rows.
+-- Redact legacy previews that would otherwise bypass the message read policy.
+update public.conversations c
+set last_message_preview = 'Contact details are hidden until both members unlock this connection.'
+where not public.conversation_connection_unlocked(c.id)
+  and exists (
+    select 1 from public.listings l
+    where l.listing_type in ('sale','exchange')
+      and (
+        l.id = c.listing_id
+        or exists (
+          select 1 from public.conversation_listings cl
+          where cl.conversation_id = c.id and cl.listing_id = l.id
+        )
+      )
+  )
+  and public.message_contains_contact_or_location(c.last_message_preview);
