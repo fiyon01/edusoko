@@ -172,8 +172,8 @@ begin
         and source_payment.conversation_id = p_conversation_id
     )
   order by created_at, id
-  for update
-  limit 1;
+  limit 1
+  for update;
   if not found then return false; end if;
 
   insert into public.connection_fee_payments(
