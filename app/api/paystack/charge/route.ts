@@ -258,9 +258,9 @@ export async function POST(request: Request) {
         providerNextStep: result.meta?.nextStep ?? result.meta?.next_step ?? null,
         referenceMatches,
         providerMessage,
-        phoneLength: phone.length,
-        phoneCountryCode: phone.startsWith("254"),
-        phonePrefix: phone.slice(0, 5),
+        phoneLength: phone?.length ?? 0,
+        phoneCountryCode: phone?.startsWith("254") ?? false,
+        phonePrefix: phone?.slice(0, 5) ?? null,
         attemptId: attempt.id,
         purpose,
       });
