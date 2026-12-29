@@ -15,6 +15,13 @@ function mapEmbed(latitude: number, longitude: number) {
 function mapLink(latitude: number, longitude: number) {
   return "https://www.openstreetmap.org/?mlat=" + latitude + "&mlon=" + longitude + "#map=16/" + latitude + "/" + longitude;
 }
+function whatsappPhone(value: string) {
+  const digits = value.replace(/\D/g, "");
+  if (/^0[17][0-9]{8}$/.test(digits)) return "254" + digits.slice(1);
+  if (/^254[17][0-9]{8}$/.test(digits)) return digits;
+  if (/^[17][0-9]{8}$/.test(digits)) return "254" + digits;
+  return null;
+}
 function getPosition(): Promise<GeolocationPosition> {
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation) { reject(new Error("Location is not supported by this browser.")); return; }
@@ -180,6 +187,7 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
     setTracking(false); setNotice("Live location sharing stopped."); await loadLocations();
   }
 
+  const sellerWhatsapp = sellerPhone ? whatsappPhone(sellerPhone) : null;
   const activeOther = live.find(item => item.user_id === otherUserId);
   const activeMine = live.find(item => item.user_id === userId);
   return <section className="conversation-location-sharing">
