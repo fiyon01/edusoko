@@ -425,3 +425,11 @@ end;
 $$;
 revoke all on function public.notify_whatsapp_contact_opened(uuid) from public, anon;
 grant execute on function public.notify_whatsapp_contact_opened(uuid) to authenticated;
+
+
+-- Each participant may inspect only their own payment record. The status RPC
+-- exposes the other member's paid/unpaid state without exposing their M-Pesa number.
+drop policy if exists "Connection participants can view own fee payment" on public.connection_fee_payments;
+create policy "Payers can view their own connection fee payment"
+  on public.connection_fee_payments for select to authenticated
+  using (payer_id = auth.uid() or public.is_app_admin());
