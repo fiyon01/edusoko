@@ -3,10 +3,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, LockKeyhole, LoaderCircle, MapPin, Phone, ShieldCheck, Smartphone, X } from "lucide-react";
 
-type FeeState = { is_unlocked: boolean; payment_status: string; paid_at: string | null };
+type FeeState = {
+  is_unlocked: boolean;
+  payment_status: string;
+  paid_at: string | null;
+  buyer_paid: boolean;
+  seller_paid: boolean;
+  current_user_paid: boolean;
+  unlock_requested: boolean;
+};
 
 export default function ConnectionFeeUnlock({
-  conversationId, isBuyer, initialState, open, onClose, onUnlocked,
+  conversationId, initialState, open, onClose, onUnlocked,
 }: {
   conversationId: string;
   isBuyer: boolean;
@@ -30,8 +38,10 @@ export default function ConnectionFeeUnlock({
     setState(data.state);
     if (data.paid || data.state.is_unlocked) {
       setWaiting(false);
-      setMessage("Payment received. Contact and location sharing are now available.");
+      setMessage("Both payments are confirmed. Contact and private location sharing are now available.");
       onUnlocked();
+    } else if (data.state.current_user_paid) {
+      setMessage("Your KSh 35 payment is confirmed. Access will open when the other member's payment is verified.");
     } else if (data.paymentStatus === "failed" || data.state.payment_status === "failed" || data.state.payment_status === "expired") {
       setWaiting(false);
       setError("The payment was not completed. You can safely try again.");
@@ -80,13 +90,17 @@ export default function ConnectionFeeUnlock({
 
   if (!open) return null;
 
+  const buyerPaid = Boolean(state?.buyer_paid);
+  const sellerPaid = Boolean(state?.seller_paid);
+  const currentPaid = Boolean(state?.current_user_paid);
+
   return (
     <div className="connection-unlock-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
       <section className="connection-unlock-dialog" role="dialog" aria-modal="true" aria-labelledby="connection-unlock-title" aria-describedby="connection-unlock-description">
         <header className="connection-unlock-header">
           <div className="connection-unlock-brand">
             <span className="connection-unlock-brand-icon"><LockKeyhole size={17} /></span>
-            <span><b>EDUSOKO</b><small>SECURE CHECKOUT</small></span>
+            <span><b>EDUSOKO</b><small>SECURE CONNECTION</small></span>
           </div>
           <button type="button" onClick={onClose} aria-label="Close payment window"><X size={19} /></button>
         </header>
@@ -94,30 +108,37 @@ export default function ConnectionFeeUnlock({
         {state?.is_unlocked ? (
           <div className="connection-unlock-success">
             <span className="connection-unlock-success-icon"><CheckCircle2 size={30} /></span>
-            <span className="connection-unlock-eyebrow">PAYMENT CONFIRMED</span>
+            <span className="connection-unlock-eyebrow">BOTH PAYMENTS CONFIRMED</span>
             <h2 id="connection-unlock-title">You&apos;re connected</h2>
-            <p>Contact details and private location sharing are now available in this conversation.</p>
+            <p>Phone contact, optional WhatsApp and private location sharing are now available in this conversation.</p>
             <button type="button" onClick={onClose}>Continue to conversation</button>
           </div>
         ) : (
           <>
             <div className="connection-unlock-copy">
-              <span className="connection-unlock-eyebrow">CONNECT WITH THE SELLER</span>
-              <h2 id="connection-unlock-title">Make the handover easier</h2>
-              <p id="connection-unlock-description">Unlock direct contact and private location sharing when you&apos;re ready. You can keep messaging for free.</p>
+              <span className="connection-unlock-eyebrow">BUYER + SELLER CONNECTION</span>
+              <h2 id="connection-unlock-title">Connect directly when ready</h2>
+              <p id="connection-unlock-description">Each person pays KSh 35 once. We verify both payments before contact details and private location sharing open. Your product questions and negotiation stay free.</p>
             </div>
 
             <div className="connection-unlock-price">
-              <div><small>ONE-TIME CONNECTION FEE</small><strong>KSh 50</strong></div>
-              <span><ShieldCheck size={16} /> Secure payment</span>
+              <div><small>YOUR ONE-TIME CONTRIBUTION</small><strong>KSh 35</strong></div>
+              <span><ShieldCheck size={16} /> Secure M-Pesa payment</span>
             </div>
 
             <div className="connection-unlock-benefits">
-              <div><Phone size={17} /><span><b>Share contact details</b><small>Phone number and WhatsApp</small></span></div>
-              <div><MapPin size={17} /><span><b>Share private locations</b><small>Agree on a safe pickup point</small></span></div>
+              <div><Phone size={17} /><span><b>Direct contact</b><small>Seller&apos;s phone number and optional WhatsApp</small></span></div>
+              <div><MapPin size={17} /><span><b>Private locations</b><small>Share pickup pins and temporary live location</small></span></div>
             </div>
 
-            {isBuyer ? (
+            <div className="connection-unlock-progress" aria-label="Payment progress">
+              <div className={buyerPaid ? "is-paid" : ""}><span>{buyerPaid ? <CheckCircle2 size={15} /> : <LockKeyhole size={15} />}</span><b>Buyer</b><small>{buyerPaid ? "KSh 35 confirmed" : "KSh 35 pending"}</small></div>
+              <div className={sellerPaid ? "is-paid" : ""}><span>{sellerPaid ? <CheckCircle2 size={15} /> : <LockKeyhole size={15} />}</span><b>Seller</b><small>{sellerPaid ? "KSh 35 confirmed" : "KSh 35 pending"}</small></div>
+            </div>
+
+            {currentPaid ? (
+              <div className="connection-unlock-seller-note"><CheckCircle2 size={16} /><span>Your payment is confirmed. The contact and location features will open automatically after the other member&apos;s payment is verified.</span></div>
+            ) : (
               <div className="connection-unlock-form">
                 <label htmlFor="connection-unlock-phone">M-Pesa phone number</label>
                 <div className="connection-unlock-phone-field">
@@ -132,23 +153,21 @@ export default function ConnectionFeeUnlock({
                     aria-describedby="connection-unlock-phone-help"
                   />
                 </div>
-                <small id="connection-unlock-phone-help">Use the Safaricom number that should receive the payment prompt.</small>
+                <small id="connection-unlock-phone-help">Use the Safaricom number that should receive your payment prompt.</small>
                 <button className="connection-unlock-pay" type="button" onClick={() => void pay()} disabled={busy || waiting || !phone.trim()}>
                   {busy || waiting ? <LoaderCircle size={17} className="connection-unlock-spinner" /> : <LockKeyhole size={16} />}
-                  {waiting ? "Waiting for M-Pesa confirmation" : busy ? "Starting secure payment…" : "Pay KSh 50"}
+                  {waiting ? "Waiting for M-Pesa confirmation" : busy ? "Starting secure payment…" : "Pay KSh 35"}
                 </button>
               </div>
-            ) : (
-              <div className="connection-unlock-seller-note"><LockKeyhole size={16} /><span>The buyer pays this one-time fee. You do not need to pay to receive contact-sharing access.</span></div>
             )}
 
-            {waiting && <div className="connection-unlock-status" role="status"><LoaderCircle size={16} /><span><b>Check your phone</b><small>Approve the M-Pesa prompt. Keep this window open while we confirm your payment.</small></span></div>}
+            {waiting && <div className="connection-unlock-status" role="status"><LoaderCircle size={16} /><span><b>Check your phone</b><small>Approve the M-Pesa prompt. We will verify your payment and wait for the other member&apos;s payment.</small></span></div>}
             {error && <p className="connection-unlock-error" role="alert">{error}</p>}
             {message && !waiting && <p className="connection-unlock-message" role="status">{message}</p>}
 
             <footer className="connection-unlock-footer">
               <ShieldCheck size={15} />
-              <span>Payment is verified before access is unlocked. Item payment remains directly between buyer and seller.</span>
+              <span>EduSoko verifies both KSh 35 payments. Product payment remains directly between buyer and seller.</span>
             </footer>
           </>
         )}
