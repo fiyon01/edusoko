@@ -422,12 +422,22 @@ begin
   if not public.conversation_connection_unlocked(conv.id) then
     raise exception 'Complete both connection payments before opening WhatsApp.';
   end if;
-  perform public.create_notification(
-    conv.seller_id, 'system', 'Buyer opened your WhatsApp contact',
-    'A buyer you connected with through EduSoko has opened your WhatsApp contact to continue discussing the product. Please check your WhatsApp.',
-    '/account/messages/' || conv.id::text,
-    'connection', conv.id, conv.buyer_id
-  );
+  if not exists (
+    select 1 from public.notifications n
+    where n.user_id = conv.seller_id
+      and n.actor_id = conv.buyer_id
+      and n.entity_type = 'connection'
+      and n.entity_id = conv.id
+      and n.title = 'Buyer opened your WhatsApp contact'
+      and n.created_at > now() - interval '10 minutes'
+  ) then
+    perform public.create_notification(
+      conv.seller_id, 'system', 'Buyer opened your WhatsApp contact',
+      'A buyer you connected with through EduSoko has opened your WhatsApp contact to continue discussing the product. Please check your WhatsApp.',
+      '/account/messages/' || conv.id::text,
+      'connection', conv.id, conv.buyer_id
+    );
+  end if;
 end;
 $$;
 revoke all on function public.notify_whatsapp_contact_opened(uuid) from public, anon;
