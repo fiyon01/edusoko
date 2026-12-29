@@ -29,7 +29,7 @@ function getPosition(): Promise<GeolocationPosition> {
   });
 }
 
-export default function ConversationLocationSharing({ conversationId, userId, otherUserId, otherName, isBuyer, unlocked }: {
+export default function ConversationLocationSharing({ conversationId, userId, otherUserId, otherName, isBuyer, unlocked, sellerPhone }: {
   conversationId: string; userId: string; otherUserId: string; otherName: string; isBuyer: boolean; unlocked: boolean; sellerPhone: string | null;
 }) {
   const [expanded, setExpanded] = useState(false);
