@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { ChevronDown, Clock3, LoaderCircle, MapPin, Navigation, Radio, ShieldCheck, StopCircle, Trash2, X } from "lucide-react";
+import { ChevronDown, Clock3, LoaderCircle, MapPin, Navigation, Phone, Radio, ShieldCheck, StopCircle, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import LocationMapPicker from "@/components/location-map-picker";
 
@@ -23,7 +23,7 @@ function getPosition(): Promise<GeolocationPosition> {
 }
 
 export default function ConversationLocationSharing({ conversationId, userId, otherUserId, otherName, isBuyer, unlocked }: {
-  conversationId: string; userId: string; otherUserId: string; otherName: string; isBuyer: boolean; unlocked: boolean;
+  conversationId: string; userId: string; otherUserId: string; otherName: string; isBuyer: boolean; unlocked: boolean; sellerPhone: string | null;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [pins, setPins] = useState<Pin[]>([]);
@@ -190,6 +190,11 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
       <ChevronDown className={expanded ? "is-expanded" : ""} size={18}/>
     </button>
     {unlocked && expanded && <>
+      <div className="conversation-contact-card">
+        <div><span className="conversation-contact-icon"><Phone size={16}/></span><span><b>Seller phone number</b><small>{sellerPhone || "The seller has not added a phone number."}</small></span></div>
+        {sellerPhone && <a href={"tel:" + sellerPhone}>Call seller</a>}
+        {isBuyer && sellerPhone && <a href={"https://wa.me/" + sellerPhone.replace(/\\D/g, "").replace(/^0/, "254") + "?text=" + encodeURIComponent("Hi, I found your listing on EduSoko. I'd like to discuss the item and arrange collection.")} target="_blank" rel="noopener noreferrer" onClick={() => { const db = createClient(); if (db) void db.rpc("notify_whatsapp_contact_opened", { p_conversation_id: conversationId }); }}>Open WhatsApp</a>}
+      </div>
       {isBuyer && <button type="button" className="conversation-location-ask" disabled={busy} onClick={() => void askForPickupLocation()}>{busy ? <LoaderCircle size={14}/> : <MapPin size={14}/>} Ask seller to share pickup location</button>}
       <form className="conversation-location-pin-form" onSubmit={sharePin}>
         <div className="conversation-location-form-title"><MapPin size={15}/><b>Share a pinned location</b></div>
