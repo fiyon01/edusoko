@@ -186,7 +186,7 @@ export async function POST(request: Request) {
           amount: amountKes * 100,
           currency: "KES",
           reference,
-          mobile_money: { phone: "+" + phone, provider: "mpesa" },
+          mobile_money: { phone, provider: "mpesa" },
           metadata: { purpose, payment_attempt_id: attempt.id }
         }),
         cache: "no-store"
