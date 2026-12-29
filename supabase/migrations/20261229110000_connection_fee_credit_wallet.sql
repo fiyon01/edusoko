@@ -380,6 +380,7 @@ grant execute on function public.request_connection_unlock(uuid) to authenticate
 
 -- Status refreshes also process expired requests, so credits become visible
 -- even if a participant does not immediately start another connection.
+drop function if exists public.connection_fee_status(uuid);
 create or replace function public.connection_fee_status(p_conversation_id uuid)
 returns table(
   is_unlocked boolean,
