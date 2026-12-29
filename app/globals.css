@@ -3785,3 +3785,64 @@ a { color: inherit; text-decoration: none; }
 .sale-transaction-controls{margin-top:16px;border-radius:14px}
 .sale-transaction-controls .seller-section-heading h2{font-size:18px}
 @media(max-width:700px){.sale-simple-guide{padding:15px}.sale-simple-guide ol{grid-template-columns:1fr;gap:13px}.sale-simple-guide li{align-items:flex-start}.sale-transaction-summary{grid-template-columns:1fr 1fr}.sale-transaction-summary>div:last-child{grid-column:1/-1}}
+
+
+/* Buyer and seller journeys */
+.journey-intro{max-width:720px;margin:0 auto 38px;text-align:center}
+.journey-intro h2{margin:12px 0 0;color:var(--navy);font-size:clamp(30px,4vw,46px);line-height:1.12;letter-spacing:-.045em}
+.journey-intro>p{max-width:610px;margin:13px auto 0;color:#78867e;font-size:14px;line-height:1.75}
+.journey-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
+.journey-panel{padding:27px 29px 24px;border:1px solid #e5ebe5;border-radius:15px;background:#fff}
+.journey-panel header{display:flex;align-items:center;gap:13px;padding-bottom:20px;border-bottom:1px solid #e9eee9}
+.journey-icon{display:grid;place-items:center;width:46px;height:46px;flex:0 0 auto;border-radius:13px;color:var(--green);background:#eaf2eb}
+.journey-label{color:#829087;font-size:9px;font-weight:850;letter-spacing:.14em}
+.journey-panel header h3{margin:4px 0 0;color:var(--navy);font-size:21px;letter-spacing:-.025em}
+.journey-list{display:grid;gap:0;margin:0;padding:0;list-style:none;counter-reset:journey}
+.journey-list li{position:relative;min-height:88px;padding:18px 0 17px 43px;border-bottom:1px solid #edf0ed;counter-increment:journey}
+.journey-list li:last-child{border-bottom:0;padding-bottom:3px}
+.journey-list li:before{content:counter(journey,decimal-leading-zero);position:absolute;left:0;top:19px;color:var(--green);font-size:10px;font-weight:850;letter-spacing:.04em}
+.journey-list b{display:block;color:var(--navy);font-size:14px}
+.journey-list p{margin:6px 0 0;color:#78867e;font-size:12px;line-height:1.7}
+.journey-delivery{display:flex;align-items:flex-start;gap:14px;margin-top:18px;padding:20px 23px;border:1px solid #e6ece6;border-radius:13px;background:#f7f9f6}
+.journey-delivery-icon{display:grid;place-items:center;width:39px;height:39px;flex:0 0 auto;border-radius:11px;color:var(--green);background:#e6efe6}
+.journey-delivery b{color:var(--navy);font-size:13px}
+.journey-delivery p{margin:5px 0 0;color:#78867e;font-size:11px;line-height:1.7}
+.journey-bottom{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 23px;margin-top:23px;color:#7c8981;font-size:11px}
+.journey-bottom a{display:inline-flex;align-items:center;gap:6px;color:var(--green);font-weight:750}
+@media(max-width:760px){
+ .journey-intro{margin-bottom:25px;text-align:left}.journey-intro h2{font-size:31px}.journey-intro>p{margin-left:0;font-size:12px}
+ .journey-columns{grid-template-columns:1fr;gap:12px}.journey-panel{padding:20px 18px}
+ .journey-panel header h3{font-size:19px}.journey-list li{min-height:0;padding:16px 0 15px 38px}
+ .journey-list li:before{top:17px}.journey-list p{font-size:11px}
+ .journey-delivery{padding:16px;gap:11px}.journey-bottom{justify-content:flex-start;gap:12px 17px}
+}
+
+
+/* Verified seller contact, shown only after both connection payments settle. */
+.conversation-contact-card{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:12px 13px;border:1px solid #dce9df;border-radius:12px;background:#f8fbf8}
+.conversation-contact-card>div{display:flex;align-items:center;gap:9px;flex:1 1 180px;min-width:0}
+.conversation-contact-icon{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#e6f1e8;color:#176b48}
+.conversation-contact-card>div>span:last-child{display:grid;gap:2px;min-width:0}
+.conversation-contact-card b{font-size:12px;color:#203b2c}
+.conversation-contact-card small{font-size:11px;color:#64766a;overflow-wrap:anywhere}
+.conversation-contact-card>a{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 11px;border:1px solid #d9e5dc;border-radius:8px;background:#fff;color:#176b48;font-size:11px;font-weight:750;text-decoration:none;white-space:nowrap}
+.conversation-contact-card>a:last-child{border-color:#176b48;background:#176b48;color:#fff}
+@media(max-width:560px){.conversation-contact-card{gap:7px}.conversation-contact-card>div{flex-basis:100%}.conversation-contact-card>a{flex:1}}
+
+
+.connection-unlock-progress{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:15px 0}
+.connection-unlock-progress>div{display:grid;grid-template-columns:26px 1fr;align-items:center;column-gap:7px;padding:10px;border:1px solid #e5eae5;border-radius:10px;background:#fafcfa}
+.connection-unlock-progress>div>span{grid-row:1 / span 2;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#edf1ed;color:#748177}
+.connection-unlock-progress>div>b{font-size:11px;color:#263b2d}
+.connection-unlock-progress>div>small{font-size:10px;color:#77847a}
+.connection-unlock-progress>div.is-paid{border-color:#c9e2ce;background:#f4faf5}
+.connection-unlock-progress>div.is-paid>span{background:#dff0e2;color:#176b48}
+
+.conversation-whatsapp-note{flex-basis:100%;font-size:10px;color:#65776a;line-height:1.45}
+
+
+.connection-unlock-credit-note{display:flex;align-items:flex-start;gap:9px;margin:0 0 14px;padding:11px 12px;border:1px solid #c9e2ce;border-radius:10px;background:#f3faf4;color:#176b48}
+.connection-unlock-credit-note>svg{flex:0 0 auto;margin-top:1px}
+.connection-unlock-credit-note>span{display:grid;gap:3px}
+.connection-unlock-credit-note b{font-size:12px}
+.connection-unlock-credit-note small{font-size:11px;line-height:1.45;color:#536d59}

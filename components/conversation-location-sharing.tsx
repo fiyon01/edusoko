@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { ChevronDown, Clock3, LoaderCircle, MapPin, Navigation, Radio, ShieldCheck, StopCircle, Trash2, X } from "lucide-react";
+import { ChevronDown, Clock3, LoaderCircle, MapPin, Navigation, Phone, Radio, ShieldCheck, StopCircle, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import LocationMapPicker from "@/components/location-map-picker";
 
@@ -15,6 +15,13 @@ function mapEmbed(latitude: number, longitude: number) {
 function mapLink(latitude: number, longitude: number) {
   return "https://www.openstreetmap.org/?mlat=" + latitude + "&mlon=" + longitude + "#map=16/" + latitude + "/" + longitude;
 }
+function whatsappPhone(value: string) {
+  const digits = value.replace(/\D/g, "");
+  if (/^0[17][0-9]{8}$/.test(digits)) return "254" + digits.slice(1);
+  if (/^254[17][0-9]{8}$/.test(digits)) return digits;
+  if (/^[17][0-9]{8}$/.test(digits)) return "254" + digits;
+  return null;
+}
 function getPosition(): Promise<GeolocationPosition> {
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation) { reject(new Error("Location is not supported by this browser.")); return; }
@@ -22,8 +29,8 @@ function getPosition(): Promise<GeolocationPosition> {
   });
 }
 
-export default function ConversationLocationSharing({ conversationId, userId, otherUserId, otherName, isBuyer, unlocked }: {
-  conversationId: string; userId: string; otherUserId: string; otherName: string; isBuyer: boolean; unlocked: boolean;
+export default function ConversationLocationSharing({ conversationId, userId, otherUserId, otherName, isBuyer, unlocked, sellerPhone }: {
+  conversationId: string; userId: string; otherUserId: string; otherName: string; isBuyer: boolean; unlocked: boolean; sellerPhone: string | null;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [pins, setPins] = useState<Pin[]>([]);
@@ -180,6 +187,7 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
     setTracking(false); setNotice("Live location sharing stopped."); await loadLocations();
   }
 
+  const sellerWhatsapp = sellerPhone ? whatsappPhone(sellerPhone) : null;
   const activeOther = live.find(item => item.user_id === otherUserId);
   const activeMine = live.find(item => item.user_id === userId);
   return <section className="conversation-location-sharing">
@@ -190,6 +198,12 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
       <ChevronDown className={expanded ? "is-expanded" : ""} size={18}/>
     </button>
     {unlocked && expanded && <>
+      <div className="conversation-contact-card">
+        <div><span className="conversation-contact-icon"><Phone size={16}/></span><span><b>Seller phone number</b><small>{sellerPhone || "The seller has not added a phone number."}</small></span></div>
+        {sellerPhone && <a href={"tel:" + sellerPhone}>Call seller</a>}
+        {isBuyer && sellerWhatsapp && <a href={"https://wa.me/" + sellerWhatsapp + "?text=" + encodeURIComponent("Hi, I found your listing on EduSoko. I would like to discuss the item and arrange collection.")} target="_blank" rel="noopener noreferrer" onClick={() => { const db = createClient(); if (db) void db.rpc("notify_whatsapp_contact_opened", { p_conversation_id: conversationId }); }}>Open WhatsApp</a>}
+        {isBuyer && sellerWhatsapp && <small className="conversation-whatsapp-note">WhatsApp opens a prefilled draft. Review it and press Send in WhatsApp yourself.</small>}
+      </div>
       {isBuyer && <button type="button" className="conversation-location-ask" disabled={busy} onClick={() => void askForPickupLocation()}>{busy ? <LoaderCircle size={14}/> : <MapPin size={14}/>} Ask seller to share pickup location</button>}
       <form className="conversation-location-pin-form" onSubmit={sharePin}>
         <div className="conversation-location-form-title"><MapPin size={15}/><b>Share a pinned location</b></div>
