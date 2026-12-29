@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircle2, LockKeyhole, LoaderCircle, MapPin, Phone, ShieldCheck, Smartphone, X } from "lucide-react";
 
 type FeeState = {
@@ -30,6 +30,7 @@ export default function ConnectionFeeUnlock({
   const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const hasAttemptedPayment = useRef(false);
 
   const refresh = useCallback(async () => {
     const response = await fetch("/api/paystack/status?purpose=connection_fee&id=" + encodeURIComponent(conversationId), { cache: "no-store" });
@@ -48,12 +49,21 @@ export default function ConnectionFeeUnlock({
       setMessage("Your earlier KSh 35 payment has become reusable connection credit. It can be used on a different connection.");
     } else if (data.paymentStatus === "failed" || data.state.payment_status === "failed" || data.state.payment_status === "expired") {
       setWaiting(false);
-      setError("The payment was not completed. You can safely try again.");
+      if (hasAttemptedPayment.current) {
+        setError("The payment was not completed. You can safely try again.");
+      } else {
+        // A previous failed attempt is historical state, not an error from
+        // opening the modal. Keep it informational until the user retries.
+        setMessage("A previous payment attempt was not completed. Enter your M-Pesa number when you're ready to try again.");
+      }
     }
   }, [conversationId, onUnlocked]);
 
   useEffect(() => {
-    if (!open || state?.is_unlocked) return;
+    if (!open) return;
+    hasAttemptedPayment.current = false;
+    setError("");
+    if (state?.is_unlocked) return;
     void refresh();
     const timer = window.setInterval(() => void refresh(), 3000);
     return () => window.clearInterval(timer);
@@ -69,6 +79,7 @@ export default function ConnectionFeeUnlock({
   }, [open, onClose]);
 
   async function pay() {
+    hasAttemptedPayment.current = true;
     setBusy(true);
     setError("");
     setMessage("");
