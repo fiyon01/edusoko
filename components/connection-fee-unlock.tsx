@@ -80,6 +80,11 @@ export default function ConnectionFeeUnlock({
 
   async function pay() {
     hasAttemptedPayment.current = true;
+    const subscriberNumber = phone.replace(/\D/g, "");
+    if (!/^[17]\d{8}$/.test(subscriberNumber)) {
+      setError("Enter the 9 digits after +254, e.g. 798987625.");
+      return;
+    }
     setBusy(true);
     setError("");
     setMessage("");
@@ -87,7 +92,7 @@ export default function ConnectionFeeUnlock({
       const response = await fetch("/api/paystack/charge", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ purpose: "connection_fee", conversationId, phone }),
+        body: JSON.stringify({ purpose: "connection_fee", conversationId, phone: subscriberNumber }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not start payment.");
@@ -176,14 +181,25 @@ export default function ConnectionFeeUnlock({
                     <input
                       id="connection-unlock-phone"
                       value={phone}
-                      onChange={e => setPhone(e.target.value)}
+                      onChange={e => {
+                        const digits = e.target.value.replace(/\D/g, "");
+                        if (/^254[17]\d{8}$/.test(digits)) {
+                          setPhone(digits.slice(3));
+                        } else if (/^0[17]\d{8}$/.test(digits)) {
+                          setPhone(digits.slice(1));
+                        } else {
+                          setPhone(digits.slice(0, 10));
+                        }
+                      }}
                       placeholder="7XX XXX XXX"
-                      inputMode="tel"
-                      autoComplete="tel"
+                      inputMode="numeric"
+                      autoComplete="tel-national"
                       aria-describedby="connection-unlock-phone-help"
+                      aria-invalid={phone.length > 0 && !/^[17]\d{8}$/.test(phone)}
+                      maxLength={12}
                     />
                   </div>
-                  <small id="connection-unlock-phone-help">Use the Safaricom number that should receive your payment prompt.</small>
+                  <small id="connection-unlock-phone-help">Enter 9 digits after +254. You can also paste a number beginning with 07, 01 or +254.</small>
                 </>}
                 <button className="connection-unlock-pay" type="button" onClick={() => void pay()} disabled={busy || waiting || (!phone.trim() && (state?.credit_balance_kes || 0) < 35)}>
                   {busy || waiting ? <LoaderCircle size={17} className="connection-unlock-spinner" /> : <LockKeyhole size={16} />}
