@@ -40,6 +40,7 @@ as $$
     select 1
     from public.conversations c
     where c.id = p_conversation_id
+      and auth.uid() in (c.buyer_id, c.seller_id)
       and (
         -- Preserve the original KSh 50 buyer-paid unlocks.
         exists (
@@ -171,6 +172,7 @@ as $$
 declare
   conv public.conversations%rowtype;
   recipient uuid;
+  first_request boolean := false;
 begin
   if auth.uid() is null then raise exception 'Sign in is required.'; end if;
   select * into conv from public.conversations where id = p_conversation_id for update;
@@ -194,17 +196,20 @@ begin
   if public.conversation_connection_unlocked(conv.id) then return 'unlocked'; end if;
 
   recipient := case when auth.uid() = conv.buyer_id then conv.seller_id else conv.buyer_id end;
+  first_request := conv.connection_unlock_requested_at is null;
   update public.conversations
   set connection_unlock_requested_at = coalesce(connection_unlock_requested_at, now()),
       connection_unlock_requested_by = coalesce(connection_unlock_requested_by, auth.uid())
   where id = conv.id;
 
-  perform public.create_notification(
-    recipient, 'system', 'Connection request',
-    'A member wants to connect outside EduSoko. Each of you pays KSh 35 to unlock phone, optional WhatsApp contact and private location sharing. Access opens after both payments are verified.',
-    '/account/messages/' || conv.id::text,
-    'connection_unlock', conv.id, auth.uid()
-  );
+  if first_request then
+    perform public.create_notification(
+      recipient, 'system', 'Connection request',
+      'A member wants to connect outside EduSoko. Each of you pays KSh 35 to unlock phone, optional WhatsApp contact and private location sharing. Access opens after both payments are verified.',
+      '/account/messages/' || conv.id::text,
+      'connection_unlock', conv.id, auth.uid()
+    );
+  end if;
 
   return 'requested';
 end;
