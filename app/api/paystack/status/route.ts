@@ -1,14 +1,36 @@
 import { NextResponse } from "next/server";
 import { createClient as createServerClient } from "@/lib/supabase/server";
-import { createClient as createAdminClient } from "@supabase/supabase-js";
+import { createClient as createSupabaseClient, type User } from "@supabase/supabase-js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
-  const supabase = await createServerClient();
-  if (!supabase) return NextResponse.json({ error: "Unavailable" }, { status: 503 });
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+  const authorization = request.headers.get("authorization");
+  const bearerMatch = authorization?.match(/^Bearer\\s+(.+)$/i);
+  let supabase: NonNullable<Awaited<ReturnType<typeof createServerClient>>>;
+  let user: User | null = null;
+
+  if (bearerMatch) {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!url || !anonKey) return NextResponse.json({ error: "Account services unavailable" }, { status: 503 });
+    const token = bearerMatch[1].trim();
+    const bearerClient = createSupabaseClient(url, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: "Bearer " + token } },
+    });
+    const { data, error } = await bearerClient.auth.getUser(token);
+    if (error || !data.user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+    supabase = bearerClient;
+    user = data.user;
+  } else {
+    const cookieClient = await createServerClient();
+    if (!cookieClient) return NextResponse.json({ error: "Unavailable" }, { status: 503 });
+    const { data, error } = await cookieClient.auth.getUser();
+    if (error || !data.user) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+    supabase = cookieClient;
+    user = data.user;
+  }
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return NextResponse.json({ error: "Payment service unavailable" }, { status: 503 });
   const admin = createAdminClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
