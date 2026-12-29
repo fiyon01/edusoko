@@ -202,6 +202,7 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
         <div><span className="conversation-contact-icon"><Phone size={16}/></span><span><b>Seller phone number</b><small>{sellerPhone || "The seller has not added a phone number."}</small></span></div>
         {sellerPhone && <a href={"tel:" + sellerPhone}>Call seller</a>}
         {isBuyer && sellerWhatsapp && <a href={"https://wa.me/" + sellerWhatsapp + "?text=" + encodeURIComponent("Hi, I found your listing on EduSoko. I would like to discuss the item and arrange collection.")} target="_blank" rel="noopener noreferrer" onClick={() => { const db = createClient(); if (db) void db.rpc("notify_whatsapp_contact_opened", { p_conversation_id: conversationId }); }}>Open WhatsApp</a>}
+        {isBuyer && sellerWhatsapp && <small className="conversation-whatsapp-note">WhatsApp opens a prefilled draft. Review it and press Send in WhatsApp yourself.</small>}
       </div>
       {isBuyer && <button type="button" className="conversation-location-ask" disabled={busy} onClick={() => void askForPickupLocation()}>{busy ? <LoaderCircle size={14}/> : <MapPin size={14}/>} Ask seller to share pickup location</button>}
       <form className="conversation-location-pin-form" onSubmit={sharePin}>
