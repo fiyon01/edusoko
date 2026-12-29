@@ -3837,3 +3837,5 @@ a { color: inherit; text-decoration: none; }
 .connection-unlock-progress>div>small{font-size:10px;color:#77847a}
 .connection-unlock-progress>div.is-paid{border-color:#c9e2ce;background:#f4faf5}
 .connection-unlock-progress>div.is-paid>span{background:#dff0e2;color:#176b48}
+
+.conversation-whatsapp-note{flex-basis:100%;font-size:10px;color:#65776a;line-height:1.45}
