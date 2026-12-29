@@ -11,7 +11,7 @@ In Supabase Dashboard → Authentication → URL Configuration:
 - Add `http://localhost:3000/auth/callback` only for local development.
 - Do not use localhost as the production Site URL.
 
-Set `NEXT_PUBLIC_SITE_URL=https://edusoko.vercel.app` in the Vercel Production environment (and Preview only if you want preview deployments to send confirmation links to their own origin). The signup page pins the production callback to `https://edusoko.vercel.app` and uses the browser origin for local/preview development. Redeploy after changing environment variables. Redeploy after changing environment variables.
+Set `NEXT_PUBLIC_SITE_URL=https://edusoko.vercel.app` in the Vercel Production environment (and Preview only if you want preview deployments to send confirmation links to their own origin). The signup page pins the production callback to `https://edusoko.vercel.app` and uses the browser origin for local/preview development. Redeploy after changing environment variables.
 
 ## 2. Configure actual email delivery
 
@@ -22,17 +22,31 @@ In Supabase Dashboard → Project Settings → Auth / SMTP Settings (menu labels
 - Check provider credentials, sender verification, quotas, suppression/bounce lists and delivery logs.
 - Supabase's built-in email service is intended for development/testing and has restrictive delivery limits; it is not a dependable production mail service.
 
-## 3. Check the confirmation template
+## 3. Install the branded confirmation template
 
-In Authentication → Email Templates → Confirm signup:
+The ready-to-paste HTML is in `supabase/email-templates/confirm-signup.html`.
 
-- Keep the confirmation action URL based on `{{ .ConfirmationURL }}`.
-- If using a custom template that redirects directly, use `{{ .RedirectTo }}` only as the redirect destination after verification; do not replace the confirmation endpoint with `{{ .SiteURL }}`.
-- Remove any hardcoded localhost URL.
+In Supabase Dashboard → Authentication → Email Templates → Confirm signup:
 
-The app requests `/auth/callback`; that route exchanges the confirmation code for a session and redirects to the buyer or seller destination.
+1. Set the subject to `Confirm your EduSoko email address`.
+2. Replace the message body with the complete contents of that HTML file.
+3. Save the template and send a fresh signup test.
+4. Keep `{{ .ConfirmationURL }}` as the confirmation link. Do not replace it with `{{ .SiteURL }}`.
 
-## 4. Diagnose a test signup
+The design uses EduSoko's navy, green and orange palette, a text-based wordmark that works without external image loading, a clear confirmation button, a fallback link and a short security note. The app requests `/auth/callback`; that route exchanges the confirmation code for a session and redirects to the buyer or seller destination.
+
+## 4. Make the sender name say EduSoko
+
+In Supabase Dashboard → Project Settings → Auth / SMTP Settings:
+
+- Configure a production SMTP provider.
+- Use a sender name of `EduSoko` and a sender address on a domain verified with that provider.
+- Complete the provider's domain authentication steps (typically SPF and DKIM).
+- Send a test email and check the visible From name and inbox placement.
+
+The HTML template changes the email's appearance, not the sender identity. Supabase's built-in email service may continue to display a Supabase-related sender name and is rate-limited; a verified custom SMTP sender is needed for a branded production From identity.
+
+## 5. Diagnose a test signup
 
 1. Use a fresh email address that has never registered on this Supabase project.
 2. Submit signup and check Supabase Auth logs and email provider logs.
@@ -41,7 +55,7 @@ The app requests `/auth/callback`; that route exchanges the confirmation code fo
 5. Open the link and confirm it lands on the deployed EduSoko domain, not localhost.
 6. If the user already exists, use the app's resend confirmation action.
 
-## 5. Important behaviour
+## 6. Important behaviour
 
 - Existing accounts are not automatically re-confirmed by a code change.
 - Notification preference settings do not themselves deliver email. Automated message/giveaway email notifications need a configured email provider and a server-side delivery job.
