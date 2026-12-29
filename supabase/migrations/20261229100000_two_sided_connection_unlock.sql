@@ -207,6 +207,13 @@ begin
   ) then return 'not_required'; end if;
 
   if public.conversation_connection_unlocked(conv.id) then return 'unlocked'; end if;
+  if exists (
+    select 1 from public.user_blocks b
+    where (b.blocker_id = conv.buyer_id and b.blocked_user_id = conv.seller_id)
+       or (b.blocker_id = conv.seller_id and b.blocked_user_id = conv.buyer_id)
+  ) then
+    raise exception 'Connection unlock is unavailable while either member has blocked the other.';
+  end if;
 
   recipient := case when auth.uid() = conv.buyer_id then conv.seller_id else conv.buyer_id end;
   first_request := conv.connection_unlock_requested_at is null;
@@ -271,7 +278,7 @@ begin
     or candidate ~* '(^|[^a-z0-9])@[a-z0-9._]{2,}'
     or candidate ~* '([[:alnum:]_.+-]+[[:space:]]+at[[:space:]]+[[:alnum:]_-]+[[:space:]]+dot[[:space:]]+[[:alpha:]]{2,})'
     or candidate ~* '((zero|oh|one|two|three|four|five|six|seven|eight|nine)([[:space:]-]+(zero|oh|one|two|three|four|five|six|seven|eight|nine)){6,})'
-    or candidate ~* '(dot[[:space:]]+(com|net|org|co[[:space:]]+ke|me|app|io)|at[[:space:]]+(gmail|yahoo|outlook|hotmail))'
+    or candidate ~* '(dot[[:space:]]+([[:alpha:]]{2,})|at[[:space:]]+(gmail|yahoo|outlook|hotmail)|https?[[:space:]]+colon[[:space:]]+slash|www[[:space:]]+dot)'
     or candidate ~* '(whats[[:space:]]*app|wa[.]me|instagram|insta([[:space:]]*gram)?|tiktok|tik[[:space:]]*tok|facebook|telegram|snapchat|signal|twitter|x[.]com|dm[[:space:]]*me|inbox[[:space:]]*me|call[[:space:]]*me|text[[:space:]]*me|my[[:space:]]*(number|email|contact|address)|share[[:space:]]*(your[[:space:]]*)?(number|contact|email|location|pin|address)|send[[:space:]]*(me[[:space:]]*)?(your[[:space:]]*)?(number|contact|email|location|pin|address)|pickup[[:space:]]+address|collection[[:space:]]+address|home[[:space:]]+address|my[[:space:]]+place|meet[[:space:]]+at)'
     or candidate ~* '(-?[0-9]{1,2}[.][0-9]{4,}[,[:space:]]+-?[0-9]{1,3}[.][0-9]{4,})'
   then
