@@ -256,7 +256,10 @@ begin
     or candidate ~* '((https?://|www[.])|[a-z0-9-]+[.](com|net|org|co[.]ke|me|app|io)(/|[[:space:]]|$))'
     or candidate ~* '((\+?254|0)[[:space:].()_-]*[17]([[:space:].()_-]*[0-9]){8})'
     or candidate ~* '(^|[^a-z0-9])@[a-z0-9._]{2,}'
-    or candidate ~* '(whats[[:space:]]*app|wa[.]me|instagram|insta[[:space:]]*gram|tiktok|tik[[:space:]]*tok|facebook|telegram|snapchat|signal|twitter|x[.]com|dm[[:space:]]*me|inbox[[:space:]]*me|call[[:space:]]*me|text[[:space:]]*me|my[[:space:]]*(number|email|contact)|share[[:space:]]*(your[[:space:]]*)?(number|contact|email|location|pin)|send[[:space:]]*(me[[:space:]]*)?(your[[:space:]]*)?(number|contact|email|location|pin))'
+    or candidate ~* '([[:alnum:]_.+-]+[[:space:]]+at[[:space:]]+[[:alnum:]_-]+[[:space:]]+dot[[:space:]]+[[:alpha:]]{2,})'
+    or candidate ~* '((zero|oh|one|two|three|four|five|six|seven|eight|nine)([[:space:]-]+(zero|oh|one|two|three|four|five|six|seven|eight|nine)){6,})'
+    or candidate ~* '(dot[[:space:]]+(com|net|org|co[[:space:]]+ke|me|app|io)|at[[:space:]]+(gmail|yahoo|outlook|hotmail))'
+    or candidate ~* '(whats[[:space:]]*app|wa[.]me|instagram|insta([[:space:]]*gram)?|tiktok|tik[[:space:]]*tok|facebook|telegram|snapchat|signal|twitter|x[.]com|dm[[:space:]]*me|inbox[[:space:]]*me|call[[:space:]]*me|text[[:space:]]*me|my[[:space:]]*(number|email|contact|address)|share[[:space:]]*(your[[:space:]]*)?(number|contact|email|location|pin|address)|send[[:space:]]*(me[[:space:]]*)?(your[[:space:]]*)?(number|contact|email|location|pin|address)|pickup[[:space:]]+address|collection[[:space:]]+address|home[[:space:]]+address|my[[:space:]]+place|meet[[:space:]]+at)'
     or candidate ~* '(-?[0-9]{1,2}[.][0-9]{4,}[,[:space:]]+-?[0-9]{1,3}[.][0-9]{4,})'
   then
     raise exception 'Keep contact details, social handles, links, map pins and images inside EduSoko until both members complete the KSh 35 connection unlock.';
