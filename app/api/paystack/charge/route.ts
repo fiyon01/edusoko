@@ -253,7 +253,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true, waiting: true, reference,
-      message: String(result.data.display_text || "Check your phone for the M-Pesa prompt and enter your PIN.")
+      message: String(result.data?.display_text || "Check your phone for the M-Pesa prompt and enter your PIN.")
     });
   } catch (error) {
     if (attemptId) {
