@@ -166,6 +166,11 @@ begin
   select * into credit
   from public.connection_fee_credits
   where user_id = actor and consumed_at is null
+    and not exists (
+      select 1 from public.connection_fee_payments source_payment
+      where source_payment.id = connection_fee_credits.source_payment_id
+        and source_payment.conversation_id = p_conversation_id
+    )
   order by created_at, id
   for update skip locked
   limit 1;
@@ -239,7 +244,12 @@ begin
 
   select coalesce(sum(amount_kes), 0)::integer into credit_balance
   from public.connection_fee_credits
-  where user_id = actor and consumed_at is null;
+  where user_id = actor and consumed_at is null
+    and not exists (
+      select 1 from public.connection_fee_payments source_payment
+      where source_payment.id = connection_fee_credits.source_payment_id
+        and source_payment.conversation_id = p_conversation_id
+    );
 
   if not exists (
     select 1 from public.listings l
