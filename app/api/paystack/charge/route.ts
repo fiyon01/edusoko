@@ -162,7 +162,7 @@ export async function POST(request: Request) {
     const secret = process.env.PAYSTACK_SECRET_KEY;
     if (!secret) throw new Error("Paystack is not configured yet. Add PAYSTACK_SECRET_KEY to the server environment.");
     let response: Response;
-    let result: { status?: boolean; message?: string; data?: { reference?: string; status?: string; display_text?: string; message?: string } };
+    let result: { status?: boolean; message?: string; type?: string; code?: string; meta?: { nextStep?: string; next_step?: string }; data?: { reference?: string; status?: string; display_text?: string; message?: string } };
     try {
       response = await fetch("https://api.paystack.co/charge", {
         method: "POST",
@@ -205,13 +205,17 @@ export async function POST(request: Request) {
     const referenceMatches = String(result.data?.reference || "") === reference;
     const providerAccepted = response.ok && result.status === true && referenceMatches;
     if (!providerAccepted) {
-      const providerMessage = String(result.message || result.data?.message || "Paystack did not confirm the charge request.");
+      const providerMessage = String(result.data?.message || result.message || "Paystack did not confirm the charge request.");
       const isAmbiguous = response.status >= 500 || response.status === 408 || response.status === 429 ||
         (response.ok && result.status === true && !referenceMatches);
       console.error("[paystack/charge] Charge response diagnostic:", {
         httpStatus: response.status,
         providerStatus: result.status ?? null,
         providerChargeStatus: result.data?.status ?? null,
+        providerDataMessage: result.data?.message ?? null,
+        providerType: result.type ?? null,
+        providerCode: result.code ?? null,
+        providerNextStep: result.meta?.nextStep ?? result.meta?.next_step ?? null,
         referenceMatches,
         providerMessage,
         attemptId: attempt.id,
