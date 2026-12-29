@@ -450,3 +450,34 @@ drop policy if exists "Connection participants can view own fee payment" on publ
 create policy "Payers can view their own connection fee payment"
   on public.connection_fee_payments for select to authenticated
   using (payer_id = auth.uid() or public.is_app_admin());
+
+
+-- Hide legacy contact-bearing messages too, not only messages created after this migration.
+create or replace function public.message_contains_contact_or_location(p_body text)
+returns boolean
+language sql immutable set search_path = ''
+as $$
+  select coalesce(p_body, '') ~* '([a-z0-9._%+-]+[[:space:]]*@[[:space:]]*[a-z0-9.-]+[[:space:]]*[.][[:space:]]*[a-z]{2,})'
+    or coalesce(p_body, '') ~* '((https?://|www[.])|[a-z0-9-]+[.](com|net|org|co[.]ke|me|app|io)(/|[[:space:]]|$))'
+    or coalesce(p_body, '') ~* '((\+?254|0)[[:space:].()_-]*[17]([[:space:].()_-]*[0-9]){8})'
+    or coalesce(p_body, '') ~* '(^|[^a-z0-9])@[a-z0-9._]{2,}'
+    or coalesce(p_body, '') ~* '([[:alnum:]_.+-]+[[:space:]]+at[[:space:]]+[[:alnum:]_-]+[[:space:]]+dot[[:space:]]+[[:alpha:]]{2,})'
+    or coalesce(p_body, '') ~* '((zero|oh|one|two|three|four|five|six|seven|eight|nine)([[:space:]-]+(zero|oh|one|two|three|four|five|six|seven|eight|nine)){6,})'
+    or coalesce(p_body, '') ~* '(dot[[:space:]]+([[:alpha:]]{2,})|at[[:space:]]+(gmail|yahoo|outlook|hotmail)|https?[[:space:]]+colon[[:space:]]+slash|www[[:space:]]+dot)'
+    or coalesce(p_body, '') ~* '(whats[[:space:]]*app|wa[.]me|instagram|insta([[:space:]]*gram)?|tiktok|tik[[:space:]]*tok|facebook|telegram|snapchat|signal|twitter|x[.]com|dm[[:space:]]*me|inbox[[:space:]]*me|call[[:space:]]*me|text[[:space:]]*me|my[[:space:]]*(number|email|contact|address)|share[[:space:]]*(your[[:space:]]*)?(number|contact|email|location|pin|address)|send[[:space:]]*(me[[:space:]]*)?(your[[:space:]]*)?(number|contact|email|location|pin|address)|pickup[[:space:]]+address|collection[[:space:]]+address|home[[:space:]]+address|my[[:space:]]+place|meet[[:space:]]+at)'
+    or coalesce(p_body, '') ~* '(-?[0-9]{1,2}[.][0-9]{4,}[,[:space:]]+-?[0-9]{1,3}[.][0-9]{4,})';
+$$;
+revoke all on function public.message_contains_contact_or_location(text) from public, anon;
+grant execute on function public.message_contains_contact_or_location(text) to authenticated;
+
+drop policy if exists "Hide pre-unlock contact-bearing messages" on public.messages;
+create policy "Hide pre-unlock contact-bearing messages"
+  on public.messages as restrictive for select to authenticated
+  using (
+    public.is_app_admin()
+    or public.conversation_connection_unlocked(conversation_id)
+    or (
+      coalesce(attachment_path, '') = ''
+      and not public.message_contains_contact_or_location(body)
+    )
+  );
