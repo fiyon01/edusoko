@@ -359,3 +359,53 @@ comment on table public.connection_fee_payments is
   'EduSoko connection-fee ledger. New connections require KSh 35 from each participant; legacy verified KSh 50 buyer-paid unlocks remain valid. Item payments are never stored here.';
 comment on function public.connection_fee_status(uuid) is
   'Returns each participant payment state and unlock status for a shared buyer/seller conversation.';
+
+
+-- Return the seller's private phone only to members of a fully unlocked thread.
+create or replace function public.get_unlocked_seller_contact(p_conversation_id uuid)
+returns text
+language plpgsql stable security definer set search_path = ''
+as $$
+declare conv public.conversations%rowtype; seller_phone text;
+begin
+  if auth.uid() is null then raise exception 'Sign in is required.'; end if;
+  select * into conv from public.conversations where id = p_conversation_id;
+  if not found or auth.uid() not in (conv.buyer_id, conv.seller_id) then
+    raise exception 'Conversation not found.';
+  end if;
+  if not public.conversation_connection_unlocked(conv.id) then
+    raise exception 'Both members must complete the connection unlock first.';
+  end if;
+  select p.phone into seller_phone from public.profiles p where p.id = conv.seller_id;
+  return seller_phone;
+end;
+$$;
+revoke all on function public.get_unlocked_seller_contact(uuid) from public, anon;
+grant execute on function public.get_unlocked_seller_contact(uuid) to authenticated;
+
+-- Notify the seller only that the buyer opened the WhatsApp contact.
+-- EduSoko does not send WhatsApp messages on the buyer's behalf.
+create or replace function public.notify_whatsapp_contact_opened(p_conversation_id uuid)
+returns void
+language plpgsql security definer set search_path = ''
+as $$
+declare conv public.conversations%rowtype;
+begin
+  if auth.uid() is null then raise exception 'Sign in is required.'; end if;
+  select * into conv from public.conversations where id = p_conversation_id;
+  if not found or auth.uid() <> conv.buyer_id then
+    raise exception 'Only the buyer in this conversation can open the seller WhatsApp contact.';
+  end if;
+  if not public.conversation_connection_unlocked(conv.id) then
+    raise exception 'Complete both connection payments before opening WhatsApp.';
+  end if;
+  perform public.create_notification(
+    conv.seller_id, 'system', 'Buyer opened your WhatsApp contact',
+    'A buyer you connected with through EduSoko has opened your WhatsApp contact to continue discussing the product. Please check your WhatsApp.',
+    '/account/messages/' || conv.id::text,
+    'connection', conv.id, conv.buyer_id
+  );
+end;
+$$;
+revoke all on function public.notify_whatsapp_contact_opened(uuid) from public, anon;
+grant execute on function public.notify_whatsapp_contact_opened(uuid) to authenticated;
