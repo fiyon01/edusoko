@@ -42,6 +42,19 @@ as $$
     where c.id = p_conversation_id
       and auth.uid() in (c.buyer_id, c.seller_id)
       and (
+        -- Giveaways and other no-fee conversations remain contact-accessible.
+        not exists (
+          select 1 from public.listings l
+          where l.listing_type in ('sale','exchange')
+            and (
+              l.id = c.listing_id
+              or exists (
+                select 1 from public.conversation_listings cl
+                where cl.conversation_id = c.id and cl.listing_id = l.id
+              )
+            )
+        )
+        or
         -- Preserve the original KSh 50 buyer-paid unlocks.
         exists (
           select 1 from public.connection_fee_payments p
