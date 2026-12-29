@@ -80,8 +80,8 @@ export default function ConnectionFeeUnlock({
 
   async function pay() {
     hasAttemptedPayment.current = true;
-    const subscriberNumber = phone.replace(/\\D/g, "");
-    if (!/^[17]\\d{8}$/.test(subscriberNumber)) {
+    const subscriberNumber = phone.replace(/\D/g, "");
+    if (!/^[17]\d{8}$/.test(subscriberNumber)) {
       setError("Enter the 9 digits after +254, e.g. 798987625.");
       return;
     }
@@ -182,10 +182,10 @@ export default function ConnectionFeeUnlock({
                       id="connection-unlock-phone"
                       value={phone}
                       onChange={e => {
-                        const digits = e.target.value.replace(/\\D/g, "");
-                        if (/^254[17]\\d{8}$/.test(digits)) {
+                        const digits = e.target.value.replace(/\D/g, "");
+                        if (/^254[17]\d{8}$/.test(digits)) {
                           setPhone(digits.slice(3));
-                        } else if (/^0[17]\\d{8}$/.test(digits)) {
+                        } else if (/^0[17]\d{8}$/.test(digits)) {
                           setPhone(digits.slice(1));
                         } else {
                           setPhone(digits.slice(0, 10));
@@ -195,7 +195,7 @@ export default function ConnectionFeeUnlock({
                       inputMode="numeric"
                       autoComplete="tel-national"
                       aria-describedby="connection-unlock-phone-help"
-                      aria-invalid={phone.length > 0 && !/^[17]\\d{8}$/.test(phone)}
+                      aria-invalid={phone.length > 0 && !/^[17]\d{8}$/.test(phone)}
                       maxLength={12}
                     />
                   </div>
