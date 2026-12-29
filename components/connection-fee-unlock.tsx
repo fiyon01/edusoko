@@ -11,6 +11,7 @@ type FeeState = {
   seller_paid: boolean;
   current_user_paid: boolean;
   unlock_requested: boolean;
+  credit_balance_kes: number;
 };
 
 export default function ConnectionFeeUnlock({
@@ -80,6 +81,12 @@ export default function ConnectionFeeUnlock({
         await refresh();
         return;
       }
+      if (data.credited) {
+        setWaiting(false);
+        await refresh();
+        setMessage("Your KSh 35 connection credit has been applied. No M-Pesa payment was needed; access opens when the other member pays.");
+        return;
+      }
       setWaiting(true);
       setMessage(data.message || "Check your phone for the M-Pesa prompt.");
     } catch (e) {
@@ -127,6 +134,13 @@ export default function ConnectionFeeUnlock({
               <span><ShieldCheck size={16} /> Secure M-Pesa payment</span>
             </div>
 
+            {(state?.credit_balance_kes || 0) >= 35 && (
+              <div className="connection-unlock-credit-note">
+                <CheckCircle2 size={16} />
+                <span><b>KSh {state?.credit_balance_kes} connection credit available</b><small>Your credit will be applied automatically. You will not need an M-Pesa prompt.</small></span>
+              </div>
+            )}
+
             <div className="connection-unlock-benefits">
               <div><Phone size={17} /><span><b>Direct contact</b><small>Seller&apos;s phone number and optional WhatsApp</small></span></div>
               <div><MapPin size={17} /><span><b>Private locations</b><small>Share pickup pins and temporary live location</small></span></div>
@@ -155,9 +169,9 @@ export default function ConnectionFeeUnlock({
                   />
                 </div>
                 <small id="connection-unlock-phone-help">Use the Safaricom number that should receive your payment prompt.</small>
-                <button className="connection-unlock-pay" type="button" onClick={() => void pay()} disabled={busy || waiting || !phone.trim()}>
+                <button className="connection-unlock-pay" type="button" onClick={() => void pay()} disabled={busy || waiting || (!phone.trim() && (state?.credit_balance_kes || 0) < 35)}>
                   {busy || waiting ? <LoaderCircle size={17} className="connection-unlock-spinner" /> : <LockKeyhole size={16} />}
-                  {waiting ? "Waiting for M-Pesa confirmation" : busy ? "Starting secure payment…" : "Pay KSh 35"}
+                  {waiting ? "Waiting for M-Pesa confirmation" : busy ? "Applying payment…" : (state?.credit_balance_kes || 0) >= 35 ? "Use KSh 35 connection credit" : "Pay KSh 35"}
                 </button>
               </div>
             )}
