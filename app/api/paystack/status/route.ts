@@ -20,7 +20,7 @@ export async function GET(request: Request) {
   let targetId = id;
   if (purpose === "connection_fee") {
     const { data: fee } = await admin.from("connection_fee_payments").select("id")
-      .eq("conversation_id", id).eq("buyer_id", user.id)
+      .eq("conversation_id", id).eq("payer_id", user.id)
       .order("created_at", { ascending: false }).limit(1).maybeSingle();
     if (!fee) {
       const { data: state } = await supabase.rpc("connection_fee_status", { p_conversation_id: id });
