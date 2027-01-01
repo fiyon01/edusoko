@@ -176,7 +176,14 @@ export async function POST(request: Request) {
       }
       deliveryRequestId = delivery.id;
       amountKes = delivery.quote_kes;
-      await admin.from("delivery_requests").update({ delivery_payment_status: "pending" }).eq("id", delivery.id);
+      const { data: claimedDelivery, error: claimError } = await admin.from("delivery_requests")
+        .update({ delivery_payment_status: "pending" })
+        .eq("id", delivery.id).eq("status", "awaiting_payment")
+        .eq("delivery_payment_status", delivery.delivery_payment_status)
+        .select("id").maybeSingle();
+      if (claimError || !claimedDelivery) {
+        return json("The delivery payment state has changed. Refresh the transaction before trying again.", 409);
+      }
     }
 
     const reference = "ES" + randomBytes(16).toString("hex");
