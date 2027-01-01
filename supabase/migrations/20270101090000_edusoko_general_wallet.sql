@@ -97,7 +97,7 @@ begin
   elsif a.purpose='delivery_fee' then
     update public.delivery_requests
       set delivery_payment_status='paid',delivery_payment_reference=a.reference,
-          delivery_payment_paid_at=now(),status='ready_for_assignment',updated_at=now()
+          delivery_payment_paid_at=now(),status=case when seller_package_ready_at is not null then 'ready_for_assignment' else 'awaiting_seller_ready' end,updated_at=now()
       where id=a.delivery_request_id and status='awaiting_payment'
         and quote_kes=a.amount_kes and buyer_quote_accepted_at is not null
         and seller_quote_accepted_at is not null and buyer_id=a.payer_id;
@@ -184,7 +184,7 @@ begin
     end if;
     update public.delivery_requests set delivery_payment_status='paid',
       delivery_payment_reference='WALLET-'||p_target_id::text,
-      delivery_payment_paid_at=now(),status='ready_for_assignment',updated_at=now()
+      delivery_payment_paid_at=now(),status=case when seller_package_ready_at is not null then 'ready_for_assignment' else 'awaiting_seller_ready' end,updated_at=now()
       where id=p_target_id;
     ledger_ref:='delivery:'||p_target_id::text;
   end if;
