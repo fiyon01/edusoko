@@ -3895,3 +3895,27 @@ a { color: inherit; text-decoration: none; }
 .edu-wallet-service-choice{margin:10px 0}
 .edu-wallet-service-choice a,.delivery-waiting-note a,.connection-unlock-message a{color:#176b48;font-weight:800}
 @media(max-width:760px){.edu-wallet-layout{grid-template-columns:1fr}.edu-wallet-history{grid-column:auto}.edu-wallet-dashboard-link{align-items:flex-start;flex-direction:column}.seller-header-wallet{min-height:32px;padding:0 7px}.seller-header-wallet span{max-width:90px;overflow:hidden;text-overflow:ellipsis}.edu-wallet-deposit-card,.edu-wallet-history{padding:16px}}
+
+/* Keep the expanded contact/location tools independently scrollable inside chat. */
+.conversation-location-sharing.is-expanded{
+  position:relative;
+  z-index:2;
+  flex:0 1 auto;
+  min-height:0;
+  max-height:min(54vh,560px);
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-gutter:stable;
+}
+.conversation-location-sharing.is-expanded .conversation-location-heading{
+  position:sticky;
+  top:0;
+  z-index:3;
+}
+@media(max-width:700px){
+  body:has(.messages-split-chat) .conversation-location-sharing.is-expanded{
+    max-height:min(48dvh,440px);
+  }
+}
