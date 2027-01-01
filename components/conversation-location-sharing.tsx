@@ -190,7 +190,7 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
   const sellerWhatsapp = sellerPhone ? whatsappPhone(sellerPhone) : null;
   const activeOther = live.find(item => item.user_id === otherUserId);
   const activeMine = live.find(item => item.user_id === userId);
-  return <section className="conversation-location-sharing">
+  return <section className={"conversation-location-sharing" + (expanded ? " is-expanded" : "")}>
     <button type="button" className="conversation-location-heading" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>
       <span className="conversation-location-icon"><MapPin size={18}/></span>
       <span className="conversation-location-heading-copy"><b>Share contact or location</b><small>Phone, WhatsApp, pickup pins and temporary live location</small></span>
