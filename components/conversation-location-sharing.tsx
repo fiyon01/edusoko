@@ -25,8 +25,26 @@ function whatsappPhone(value: string) {
 }
 function getPosition(): Promise<GeolocationPosition> {
   return new Promise((resolve, reject) => {
-    if (!navigator.geolocation) { reject(new Error("Location is not supported by this browser.")); return; }
-    navigator.geolocation.getCurrentPosition(resolve, () => reject(new Error("Could not get your location. Check your device location permission and try again.")), { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 });
+    if (!window.isSecureContext) {
+      reject(new Error("Location access requires a secure HTTPS connection. Open EduSoko using its https:// address."));
+      return;
+    }
+    if (!("geolocation" in navigator)) {
+      reject(new Error("This browser does not support GPS location. Try a recent version of Chrome, Firefox or Safari."));
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      resolve,
+      positionError => {
+        const message = positionError.code === positionError.PERMISSION_DENIED
+          ? "Location permission was denied. Allow location access for EduSoko in your browser's site settings, then try again."
+          : positionError.code === positionError.POSITION_UNAVAILABLE
+            ? "Your device could not determine its location. Turn on device location services and check your GPS signal."
+            : "Finding your location timed out. Move somewhere with a clearer GPS signal and try again.";
+        reject(new Error(message));
+      },
+      { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 }
+    );
   });
 }
 
