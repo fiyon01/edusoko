@@ -55,6 +55,14 @@ alter table public.connection_fee_payments
 alter table public.connection_fee_payments
   add constraint connection_fee_payments_provider_check check (provider in ('mpesa','paystack','wallet'));
 
+-- One participant can have only one active or settled fee per conversation,
+-- including when wallet and direct M-Pesa requests race.
+drop index if exists public.connection_fee_one_paid_per_payer_conversation;
+drop index if exists public.connection_fee_one_open_attempt_per_payer_conversation;
+create unique index if not exists connection_fee_one_active_or_paid_per_payer_conversation
+  on public.connection_fee_payments(payer_id,conversation_id)
+  where status in ('pending','initiated','paid');
+
 -- Keep Paystack confirmation server-only. Wallet deposits are credited exactly once
 -- in the same transaction that marks the verified attempt paid.
 create or replace function public.confirm_paystack_platform_payment(
