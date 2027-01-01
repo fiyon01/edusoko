@@ -80,8 +80,9 @@ export default function ConnectionFeeUnlock({
 
   async function pay() {
     hasAttemptedPayment.current = true;
+    const hasConnectionCredit = (state?.credit_balance_kes || 0) >= 35;
     const subscriberNumber = phone.replace(/\D/g, "");
-    if (!/^[17]\d{8}$/.test(subscriberNumber)) {
+    if (!hasConnectionCredit && !/^[17]\d{8}$/.test(subscriberNumber)) {
       setError("Enter the 9 digits after +254, e.g. 798987625.");
       return;
     }
@@ -92,7 +93,11 @@ export default function ConnectionFeeUnlock({
       const response = await fetch("/api/paystack/charge", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ purpose: "connection_fee", conversationId, phone: subscriberNumber }),
+        body: JSON.stringify({
+          purpose: "connection_fee",
+          conversationId,
+          ...(hasConnectionCredit ? {} : { phone: subscriberNumber }),
+        }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not start payment.");
