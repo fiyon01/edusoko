@@ -16,7 +16,8 @@ type Props={userId:string;isSeller?:boolean;active:"overview"|"products"|"giveaw
 export default function SellerWorkspaceNav({userId,isSeller=true,active}:Props){
  const pathname=usePathname();
  const [moreOpen,setMoreOpen]=useState(false);
- const [unreadMessages,setUnreadMessages]=useState(0);\n const [walletBalance,setWalletBalance]=useState<number|null>(null);
+ const [unreadMessages,setUnreadMessages]=useState(0);
+ const [walletBalance,setWalletBalance]=useState<number|null>(null);
  useEffect(()=>{const supabase=createClient();if(!supabase)return;let alive=true;const refresh=async()=>{const {data}=await supabase.from("conversations").select("buyer_id,seller_id,buyer_last_read_at,seller_last_read_at,last_message_at,last_message_sender_id").or("buyer_id.eq."+userId+",seller_id.eq."+userId).limit(100);if(!alive||!data)return;setUnreadMessages(data.filter(c=>{const readAt=c.buyer_id===userId?c.buyer_last_read_at:c.seller_last_read_at;return Boolean(c.last_message_at&&c.last_message_sender_id!==userId&&(!readAt||new Date(c.last_message_at)>new Date(readAt)));}).length);};void refresh();const channel=supabase.channel("message-badges-"+userId).on("postgres_changes",{event:"UPDATE",schema:"public",table:"conversations",filter:"buyer_id=eq."+userId},()=>void refresh()).on("postgres_changes",{event:"UPDATE",schema:"public",table:"conversations",filter:"seller_id=eq."+userId},()=>void refresh()).subscribe();return()=>{alive=false;void supabase.removeChannel(channel);};},[userId]);
  useEffect(()=>{const supabase=createClient();if(!supabase)return;let alive=true;const refresh=async()=>{const {data}=await supabase.rpc("edu_wallet_balance");if(alive)setWalletBalance(Number(data||0));};void refresh();const channel=supabase.channel("wallet-balance-"+userId).on("postgres_changes",{event:"*",schema:"public",table:"wallet_accounts",filter:"user_id=eq."+userId},()=>void refresh()).subscribe();return()=>{alive=false;void supabase.removeChannel(channel);};},[userId]);
  const links=[
@@ -29,7 +30,8 @@ export default function SellerWorkspaceNav({userId,isSeller=true,active}:Props){
  ];
  const moreLinks=[
   ...(!isSeller?[{label:"Explore marketplace",href:"/search",icon:PackagePlus},{label:"Saved items",href:"/account/saved",icon:Bookmark}]:[]),
-  {label:"EduSoko Wallet",href:"/account/wallet",icon:WalletCards},\n  {label:"Transactions",href:"/account/transactions",icon:ReceiptText},
+  {label:"EduSoko Wallet",href:"/account/wallet",icon:WalletCards},
+  {label:"Transactions",href:"/account/transactions",icon:ReceiptText},
   {label:"My deliveries",href:"/account/deliveries",icon:Truck},
   {label:"Notifications",href:"/account/notifications",icon:Bell},
   {label:"My giveaway requests",href:"/account/giveaways",icon:Gift},
@@ -44,7 +46,8 @@ export default function SellerWorkspaceNav({userId,isSeller=true,active}:Props){
     {links.filter(link=>isSeller||link.key==="overview"||link.key==="messages"||link.key==="transactions"||link.key==="deliveries").map(link=>{const Icon=link.icon;return <Link key={link.key} href={link.href} className={active===link.key?"is-active":""}><Icon size={16}/>{link.label}{link.key==="messages"&&unreadMessages>0&&<span className="seller-nav-unread">{unreadMessages>99?"99+":unreadMessages}</span>}</Link>;})}
    </nav>
    <div className="seller-header-tools">
-    <Link href="/account/wallet" className={active==="wallet"?"seller-header-wallet is-active":"seller-header-wallet"} aria-label="EduSoko Wallet"><WalletCards size={17}/><span>{walletBalance===null?"Wallet":"KSh "+walletBalance.toLocaleString("en-KE")}</span></Link>\n    <NotificationCenter userId={userId}/>
+    <Link href="/account/wallet" className={active==="wallet"?"seller-header-wallet is-active":"seller-header-wallet"} aria-label="EduSoko Wallet"><WalletCards size={17}/><span>{walletBalance===null?"Wallet":"KSh "+walletBalance.toLocaleString("en-KE")}</span></Link>
+    <NotificationCenter userId={userId}/>
     <Link href="/account/settings" className={pathname.startsWith("/account/settings")?"seller-header-profile is-active":"seller-header-profile"} aria-label="Settings"><UserRound size={17}/></Link><SignOutButton/>
    </div>
   </header>
