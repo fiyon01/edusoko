@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown, Clock3, LoaderCircle, MapPin, MessageCircle, Navigation, Phone, Radio, ShieldCheck, StopCircle, Trash2, X } from "lucide-react";
+import { ChevronDown, Clock3, LoaderCircle, MapPin, MessageCircle, Navigation, Phone, Radio, StopCircle, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import LocationMapPicker from "@/components/location-map-picker";
 
@@ -217,7 +217,7 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
             <div className="conversation-share-section-heading"><MapPin size={16}/><b>Share a pickup location</b></div>
             {isBuyer && <button type="button" className="conversation-location-ask" disabled={busy} onClick={() => void askForPickupLocation()}>{busy ? <LoaderCircle size={14}/> : <MessageCircle size={14}/>} Ask seller for their pickup pin</button>}
             <form className="conversation-location-pin-form" onSubmit={sharePin}>
-              <p className="conversation-share-helper">The easiest way is to share where you are now. You can check the pin, add directions and share it when you're ready.</p>
+              <p className="conversation-share-helper">The easiest way is to share where you are now. You can check the pin, add directions and share it when you&apos;re ready.</p>
               <button type="button" className="conversation-location-current conversation-location-current-primary" disabled={busy} onClick={() => void getMyLocation()}>{busy ? <LoaderCircle size={18}/> : <Navigation size={18}/>} <span><b>Use my current location</b><small>Find your position with GPS</small></span></button>
               <label>Location name<input value={label} onChange={e => setLabel(e.target.value)} maxLength={120} placeholder="e.g. South B, near Hazina Estate" required/></label>
               <label>Landmark or directions <span>(optional)</span><input value={landmark} onChange={e => setLandmark(e.target.value)} maxLength={240} placeholder="e.g. Opposite the main gate"/></label>
