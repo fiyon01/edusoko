@@ -2,11 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown, Clock3, LoaderCircle, MapPin, MessageCircle, Navigation, Phone, Radio, StopCircle, Trash2, X } from "lucide-react";
+import { ChevronDown, Clock3, LoaderCircle, MapPin, MessageCircle, Navigation, Phone, Radio, StopCircle, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import LocationMapPicker from "@/components/location-map-picker";
 
-type Pin = { id: string; label: string; landmark: string; latitude: number; longitude: number; created_by: string; created_at: string };
 type LiveLocation = { conversation_id: string; user_id: string; latitude: number; longitude: number; expires_at: string; updated_at: string };
 
 function mapEmbed(latitude: number, longitude: number) {
@@ -52,7 +51,6 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
   conversationId: string; userId: string; otherUserId: string; otherName: string; isBuyer: boolean; unlocked: boolean; sellerPhone: string | null;
 }) {
   const [expanded, setExpanded] = useState(false);
-  const [pins, setPins] = useState<Pin[]>([]);
   const [live, setLive] = useState<LiveLocation[]>([]);
   const [label, setLabel] = useState("");
   const [landmark, setLandmark] = useState("");
@@ -71,12 +69,10 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
     const db = createClient();
     if (!db) return;
     const now = new Date().toISOString();
-    const [pinResult, liveResult] = await Promise.all([
-      db.from("conversation_location_pins").select("id,label,landmark,latitude,longitude,created_by,created_at").eq("conversation_id", conversationId).order("created_at", { ascending: false }).limit(20),
-      db.from("conversation_live_locations").select("conversation_id,user_id,latitude,longitude,expires_at,updated_at").eq("conversation_id", conversationId).gt("expires_at", now),
-    ]);
-    if (!pinResult.error && pinResult.data) setPins(pinResult.data as Pin[]);
-    if (!liveResult.error && liveResult.data) setLive(liveResult.data as LiveLocation[]);
+    const { data, error: liveError } = await db.from("conversation_live_locations")
+      .select("conversation_id,user_id,latitude,longitude,expires_at,updated_at")
+      .eq("conversation_id", conversationId).gt("expires_at", now);
+    if (!liveError && data) setLive(data as LiveLocation[]);
   }, [conversationId]);
 
   useEffect(() => {
@@ -85,7 +81,6 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
     const db = createClient();
     if (!db) return;
     const channel = db.channel("edusoko-location-sharing:" + conversationId)
-      .on("postgres_changes", { event: "*", schema: "public", table: "conversation_location_pins", filter: "conversation_id=eq." + conversationId }, () => { void loadLocations(); })
       .on("postgres_changes", { event: "*", schema: "public", table: "conversation_live_locations", filter: "conversation_id=eq." + conversationId }, () => { void loadLocations(); })
       .subscribe();
     const refresh = window.setInterval(() => { void loadLocations(); }, 15000);
@@ -139,13 +134,20 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
     }
     const db = createClient(); if (!db) return;
     setBusy(true); setError(""); setNotice("");
-    const { error: rpcError } = await db.rpc("share_conversation_location_pin", {
-      p_conversation_id: conversationId, p_label: label.trim(), p_landmark: landmark.trim(), p_latitude: lat, p_longitude: lng,
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 15) | 64;
+    bytes[8] = (bytes[8] & 63) | 128;
+    const hex = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
+    const clientMessageId = hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" + hex.slice(12, 16) + "-" + hex.slice(16, 20) + "-" + hex.slice(20);
+    const { error: rpcError } = await db.rpc("share_conversation_location_pin_and_message", {
+      p_conversation_id: conversationId, p_label: label.trim(), p_landmark: landmark.trim(),
+      p_latitude: lat, p_longitude: lng, p_client_message_id: clientMessageId,
     });
     setBusy(false);
     if (rpcError) { setError(rpcError.message); return; }
     setLabel(""); setLandmark(""); setLatitude(""); setLongitude("");
-    setNotice("Pinned location shared in this conversation.");
+    setExpanded(false);
     await loadLocations();
   }
 
@@ -159,6 +161,18 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
         p_conversation_id: conversationId, p_latitude: lat, p_longitude: lng, p_duration_minutes: Number(duration),
       });
       if (rpcError) throw new Error(rpcError.message);
+      const messageBytes = new Uint8Array(16);
+      crypto.getRandomValues(messageBytes);
+      messageBytes[6] = (messageBytes[6] & 15) | 64;
+      messageBytes[8] = (messageBytes[8] & 63) | 128;
+      const messageHex = Array.from(messageBytes, value => value.toString(16).padStart(2, "0")).join("");
+      const clientMessageId = messageHex.slice(0, 8) + "-" + messageHex.slice(8, 12) + "-" + messageHex.slice(12, 16) + "-" + messageHex.slice(16, 20) + "-" + messageHex.slice(20);
+      const { error: messageError } = await db.rpc("send_conversation_message", {
+        p_conversation_id: conversationId,
+        p_body: "📍 I'm sharing my live location for " + duration + " minutes. Open the live location card in this conversation to follow my updates.",
+        p_client_message_id: clientMessageId,
+      });
+      if (messageError) setError("Live location is active, but the chat notification could not be sent. The other person can still see it when they open this conversation.");
       setTracking(true); lastUpdate.current = Date.now();
       if (expiryTimer.current !== null) window.clearTimeout(expiryTimer.current);
       expiryTimer.current = window.setTimeout(() => {
@@ -182,16 +196,6 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
     finally { setBusy(false); }
   }
 
-  async function removePin(pinId: string) {
-    const db = createClient(); if (!db) return;
-    if (!window.confirm("Remove this pinned location from the conversation?")) return;
-    setBusy(true); setError("");
-    const { error: rpcError } = await db.rpc("delete_conversation_location_pin", { p_pin_id: pinId });
-    setBusy(false);
-    if (rpcError) { setError(rpcError.message); return; }
-    setPins(current => current.filter(pin => pin.id !== pinId));
-    setNotice("Pinned location removed.");
-  }
 
   async function stopLiveLocation() {
     const db = createClient(); if (!db) return;
@@ -209,12 +213,22 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
   const sellerWhatsapp = sellerPhone ? whatsappPhone(sellerPhone) : null;
   const activeOther = live.find(item => item.user_id === otherUserId);
   const activeMine = live.find(item => item.user_id === userId);
+  const otherLocationStale = Boolean(activeOther && Date.now() - new Date(activeOther.updated_at).getTime() > 30000);
   return <>
     <button type="button" className="conversation-share-tools-trigger" onClick={() => setExpanded(true)} aria-haspopup="dialog">
       <span className="conversation-share-tools-trigger-icon"><MapPin size={17}/></span>
       <span><b>Contact & location</b><small>Phone, WhatsApp and pickup directions</small></span>
       <span className="conversation-share-tools-trigger-action">Open <ChevronDown size={15}/></span>
     </button>
+    {(activeMine || tracking || activeOther) && <div className="conversation-live-chat-status" role="status">
+      <div className="conversation-live-chat-status-heading"><Radio size={16}/><b>{activeOther ? otherName + " is sharing live location" : "You're sharing your live location"}</b></div>
+      {activeOther && <>
+        <p>{otherLocationStale ? "Updates appear paused. " : "Last update: "}{new Date(activeOther.updated_at).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}. The sender must keep this page open for updates.</p>
+        <div className="conversation-live-chat-map"><iframe title={otherName + " live location"} src={mapEmbed(activeOther.latitude, activeOther.longitude)} loading="lazy" referrerPolicy="no-referrer"/><a href={mapLink(activeOther.latitude, activeOther.longitude)} target="_blank" rel="noreferrer">Open live location in maps</a></div>
+      </>}
+      {activeMine && <p>Your location is shared while this page stays open. It expires at {new Date(activeMine.expires_at).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}.</p>}
+      <button type="button" onClick={() => setExpanded(true)}>Manage live sharing</button>
+    </div>}
     {expanded && typeof document !== "undefined" && createPortal(
       <div className="conversation-share-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setExpanded(false); }}>
         <section className="conversation-share-modal" role="dialog" aria-modal="true" aria-labelledby="conversation-share-modal-title">
@@ -235,7 +249,7 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
             <div className="conversation-share-section-heading"><MapPin size={16}/><b>Share a pickup location</b></div>
             {isBuyer && <button type="button" className="conversation-location-ask" disabled={busy} onClick={() => void askForPickupLocation()}>{busy ? <LoaderCircle size={14}/> : <MessageCircle size={14}/>} Ask seller for their pickup pin</button>}
             <form className="conversation-location-pin-form" onSubmit={sharePin}>
-              <p className="conversation-share-helper">The easiest way is to share where you are now. You can check the pin, add directions and share it when you&apos;re ready.</p>
+              <p className="conversation-share-helper">Choose your pickup point. It will be sent directly into this conversation so the other person can open directions.</p>
               <button type="button" className="conversation-location-current conversation-location-current-primary" disabled={busy} onClick={() => void getMyLocation()}>{busy ? <LoaderCircle size={18}/> : <Navigation size={18}/>} <span><b>Use my current location</b><small>Find your position with GPS</small></span></button>
               <label>Location name<input value={label} onChange={e => setLabel(e.target.value)} maxLength={120} placeholder="e.g. South B, near Hazina Estate" required/></label>
               <label>Landmark or directions <span>(optional)</span><input value={landmark} onChange={e => setLandmark(e.target.value)} maxLength={240} placeholder="e.g. Opposite the main gate"/></label>
@@ -245,16 +259,16 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
                 <LocationMapPicker latitude={latitude && Number.isFinite(Number(latitude)) ? Number(latitude) : null} longitude={longitude && Number.isFinite(Number(longitude)) ? Number(longitude) : null} onChange={(nextLatitude, nextLongitude) => { setLatitude(nextLatitude.toFixed(6)); setLongitude(nextLongitude.toFixed(6)); }} onPlaceSelect={place => { if (!label.trim() || label === "My current location") setLabel(place); }}/>
                 <details className="conversation-location-manual-coordinates"><summary>Enter coordinates manually</summary><div className="conversation-location-coordinates"><label>Latitude<input inputMode="decimal" value={latitude} onChange={e => setLatitude(e.target.value)} placeholder="-1.2864" required/></label><label>Longitude<input inputMode="decimal" value={longitude} onChange={e => setLongitude(e.target.value)} placeholder="36.8172" required/></label></div></details>
               </details>
-              <button type="submit" className="conversation-location-share-button" disabled={busy || label.trim().length < 3 || !latitude || !longitude}>{busy ? <LoaderCircle size={15}/> : <MapPin size={15}/>} Share pickup pin</button>
+              <button type="submit" className="conversation-location-share-button" disabled={busy || label.trim().length < 3 || !latitude || !longitude}>{busy ? <LoaderCircle size={15}/> : <MapPin size={15}/>} Send pickup location in chat</button>
             </form>
             <div className="conversation-live-share">
               <div className="conversation-share-section-heading"><Radio size={16}/><b>Temporary live location</b></div>
-              <p>Share your moving location for a limited time. You can stop whenever you want.</p>
-              {activeMine || tracking ? <div className="conversation-live-active"><span><i/> Your live location is on</span><button type="button" disabled={busy} onClick={() => void stopLiveLocation()}><StopCircle size={15}/> Stop sharing</button></div> : <div className="conversation-live-controls"><label>Share for<select value={duration} onChange={e => setDuration(e.target.value)}><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option></select></label><button type="button" disabled={busy} onClick={() => void startLiveLocation()}>{busy ? <LoaderCircle size={15}/> : <Navigation size={15}/>} Start live sharing</button></div>}
+              <p>Share your moving location for a limited time. Updates work while this page stays open and your device keeps providing GPS. You can stop at any time.</p>
+              {activeMine || tracking ? <div className="conversation-live-active"><span><i/> Your live location is on</span><button type="button" disabled={busy} onClick={() => void stopLiveLocation()}><StopCircle size={15}/> Stop sharing</button></div> : <div className="conversation-live-controls"><label>Share for<select value={duration} onChange={e => setDuration(e.target.value)}><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option></select></label><button type="button" disabled={busy} onClick={() => void startLiveLocation()}>{busy ? <LoaderCircle size={15}/> : <Navigation size={15}/>} Share my live location</button></div>}
               {activeOther && <div className="conversation-live-other"><div><span><i/> {otherName} is sharing live location</span><small>Updated {new Date(activeOther.updated_at).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })} · expires {new Date(activeOther.expires_at).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}</small></div><div className="conversation-location-map"><iframe title={otherName + " live location"} src={mapEmbed(activeOther.latitude, activeOther.longitude)} loading="lazy" referrerPolicy="no-referrer"/><a href={mapLink(activeOther.latitude, activeOther.longitude)} target="_blank" rel="noreferrer">Open live location in map ↗</a></div></div>}
               {activeMine && <small className="conversation-location-expiry"><Clock3 size={13}/> Sharing expires at {new Date(activeMine.expires_at).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}.</small>}
             </div>
-            {pins.length > 0 && <div className="conversation-location-pins"><div className="conversation-share-section-heading"><MapPin size={16}/><b>Shared pickup pins</b></div>{pins.map(pin => <article key={pin.id}><div><b>{pin.label}</b>{pin.landmark && <span>{pin.landmark}</span>}<small>{pin.created_by === userId ? "Shared by you" : "Shared by " + otherName}</small>{pin.created_by === userId && <button type="button" className="conversation-location-remove" disabled={busy} onClick={() => void removePin(pin.id)}><Trash2 size={12}/> Remove pin</button>}</div><div className="conversation-location-map"><iframe title={pin.label + " map"} src={mapEmbed(pin.latitude, pin.longitude)} loading="lazy" referrerPolicy="no-referrer"/><a href={mapLink(pin.latitude, pin.longitude)} target="_blank" rel="noreferrer">Open directions in map ↗</a></div></article>)}</div>}
+
             {notice && <p className="conversation-location-notice" role="status">{notice}</p>}
             {error && <p className="conversation-location-error" role="alert">{error}<button type="button" onClick={() => setError("")} aria-label="Dismiss"><X size={13}/></button></p>}
           </div>
