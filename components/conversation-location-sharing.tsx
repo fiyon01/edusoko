@@ -208,8 +208,10 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
             <div className="conversation-share-section-heading"><Phone size={16}/><b>Contact the seller</b><span>Private</span></div>
             <div className="conversation-contact-card">
               <div><span className="conversation-contact-icon"><Phone size={16}/></span><span><b>Seller phone number</b><small>{sellerPhone || "The seller has not added a phone number."}</small></span></div>
-              {sellerPhone && <a href={"tel:" + sellerPhone}>Call seller</a>}
-              {isBuyer && sellerWhatsapp && <a href={"https://wa.me/" + sellerWhatsapp + "?text=" + encodeURIComponent("Hi, I found your listing on EduSoko. I would like to discuss the item and arrange collection.")} target="_blank" rel="noopener noreferrer" onClick={() => { const db = createClient(); if (db) void db.rpc("notify_whatsapp_contact_opened", { p_conversation_id: conversationId }); }}>Open WhatsApp</a>}
+              <div className="conversation-contact-actions">
+                {sellerPhone && <a href={"tel:" + sellerPhone}>Call seller</a>}
+                {isBuyer && sellerWhatsapp && <a href={"https://wa.me/" + sellerWhatsapp + "?text=" + encodeURIComponent("Hi, I found your listing on EduSoko. I would like to discuss the item and arrange collection.")} target="_blank" rel="noopener noreferrer" onClick={() => { const db = createClient(); if (db) void db.rpc("notify_whatsapp_contact_opened", { p_conversation_id: conversationId }); }}>Open WhatsApp</a>}
+              </div>
               {isBuyer && sellerWhatsapp && <small className="conversation-whatsapp-note">WhatsApp opens a prefilled draft. Review it and press Send in WhatsApp yourself.</small>}
             </div>
             <div className="conversation-share-section-heading"><MapPin size={16}/><b>Share a pickup location</b></div>
