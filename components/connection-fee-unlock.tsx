@@ -101,7 +101,7 @@ export default function ConnectionFeeUnlock({
       }catch(e){setError(e instanceof Error?e.message:"Wallet payment failed.");}finally{setBusy(false);} return;
     }
     const subscriberNumber = phone.replace(/\D/g, "");
-    if (!hasConnectionCredit && !/^[17]\d{8}$/.test(subscriberNumber)) {
+    if ((coverOtherParty || !hasConnectionCredit) && !/^[17]\d{8}$/.test(subscriberNumber)) {
       setError("Enter the 9 digits after +254, e.g. 798987625.");
       return;
     }
@@ -115,7 +115,7 @@ export default function ConnectionFeeUnlock({
         body: JSON.stringify({
           purpose: "connection_fee",
           conversationId,
-          ...(hasConnectionCredit ? {} : { phone: subscriberNumber }),
+          ...((coverOtherParty || !hasConnectionCredit) ? { phone: subscriberNumber } : {}),
           ...(coverOtherParty ? { coverOtherParty: true } : {}),
         }),
       });
@@ -179,7 +179,7 @@ export default function ConnectionFeeUnlock({
             <div className="connection-unlock-copy">
               <span className="connection-unlock-eyebrow">BUYER + SELLER CONNECTION</span>
               <h2 id="connection-unlock-title">Connect directly when ready</h2>
-              <p id="connection-unlock-description">Each person pays KSh 35 once. The fee helps fund EduSoko&apos;s secure messaging, payment checks and handover tools. We verify both payments before contact and private locations open. If only one person pays, their KSh 35 becomes reusable credit for another connection after 24 hours. Product questions and negotiation stay free.</p>
+              <p id="connection-unlock-description">KSh 35 each. Contact opens after both payments are confirmed. Product chat stays free.</p>
             </div>
 
             <div className="connection-unlock-price">
@@ -224,7 +224,7 @@ export default function ConnectionFeeUnlock({
                     </div>
                     <button className="connection-unlock-pay" type="button" onClick={() => void pay("mpesa", true)} disabled={busy || waiting || !/^[17]\d{8}$/.test(phone)}>
                       {busy ? <LoaderCircle size={17} className="connection-unlock-spinner" /> : <LockKeyhole size={16} />}
-                      {busy ? "Starting payment…" : "Pay seller&apos;s KSh 35"}
+                      {busy ? "Starting payment…" : "Pay seller’s KSh 35"}
                     </button>
                   </div>
                 )}
