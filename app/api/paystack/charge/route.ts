@@ -115,7 +115,7 @@ export async function POST(request: Request) {
         return json("Could not apply your connection credit. Please refresh and try again.", 503);
       }
       if (creditApplied) return NextResponse.json({ success: true, credited: true, message: "Your KSh 35 connection credit has been applied. No M-Pesa payment is needed." });
-      if (!phone) return json("Enter a valid Safaricom number, e.g. 0712345678.");
+      if (!phone) return json("No reusable KSh 35 credit is eligible for this conversation. Enter your Safaricom number to pay directly, or use an eligible credit on another connection.");
 
       // Store the actual fee-eligible listing, not a different listing that may
       // currently be selected as the shared conversation's display context.
