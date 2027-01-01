@@ -67,8 +67,9 @@ export async function POST(request: Request) {
     const body = await request.json();
     purpose = String(body.purpose || "");
     const phone = normalizePhone(String(body.phone || ""));
+    const coverOtherParty = body.coverOtherParty === true;
     if (!["connection_fee", "delivery_fee", "wallet_deposit"].includes(purpose)) return json("Choose a valid payment purpose.");
-    if (purpose !== "connection_fee" && !phone) return json("Enter a valid Safaricom number, e.g. 0712345678.");
+    if ((purpose !== "connection_fee" || coverOtherParty) && !phone) return json("Enter a valid Safaricom number, e.g. 0712345678.");
     const admin = adminClient();
 
     let amountKes = 0;
@@ -105,11 +106,32 @@ export async function POST(request: Request) {
         return json("This conversation does not require a connection fee.");
       }
       if (feeStatus[0].is_unlocked) return NextResponse.json({ unlocked: true });
-      if (feeStatus[0].current_user_paid) return NextResponse.json({ waiting: true, message: "Your KSh 35 payment is confirmed. Access will open when the other member's KSh 35 payment is verified." });
-
-      const { data: creditApplied, error: creditError } = await supabase.rpc(
-        "apply_connection_fee_credit", { p_conversation_id: conversationId }
-      );
+      if (coverOtherParty) {
+        const paidAt = feeStatus[0].paid_at ? new Date(feeStatus[0].paid_at).getTime() : 0;
+        if (user.id !== conversation.buyer_id || !feeStatus[0].buyer_paid || feeStatus[0].seller_paid) return json("This option is only available to a buyer who has already paid.", 403);
+        if (!paidAt || Date.now() - paidAt < 15 * 60 * 1000) return json("You can cover the seller's fee after 15 minutes.", 409);
+        const { data: existingSellerPayment } = await admin.from("connection_fee_payments").select("id,status").eq("conversation_id", conversationId).eq("payer_id", conversation.seller_id).in("status", ["pending", "initiated", "paid"]).limit(1).maybeSingle();
+        if (existingSellerPayment?.status === "paid") return NextResponse.json({ unlocked: true });
+        if (existingSellerPayment) return NextResponse.json({ waiting: true, message: "The seller's payment is already being processed." });
+        const { data: linkedListings } = await admin.from("conversation_listings").select("listing_id,created_at").eq("conversation_id", conversationId).order("created_at", { ascending: false });
+        const candidateIds = [...new Set([conversation.listing_id, ...(linkedListings || []).map((item: { listing_id: string }) => item.listing_id)])];
+        const { data: eligibleListings } = await admin.from("listings").select("id,listing_type").in("id", candidateIds).in("listing_type", ["sale", "exchange"]);
+        const feeListingId = eligibleListings?.find(item => item.id === conversation.listing_id)?.id || eligibleListings?.[0]?.id;
+        if (!feeListingId) return json("This conversation does not require a connection fee.");
+        const { data: fee, error: feeError } = await admin.from("connection_fee_payments").insert({
+          conversation_id: conversation.id, listing_id: feeListingId, buyer_id: conversation.buyer_id,
+          seller_id: conversation.seller_id, payer_id: conversation.seller_id, paid_by_user_id: user.id,
+          amount_kes: 35, provider: "paystack", phone_number: phone, status: "pending"
+        }).select("id").single();
+        if (feeError || !fee) return json("Could not prepare the seller's connection payment. Please try again.", 500);
+        feePaymentId = fee.id;
+        connectionPaymentId = fee.id;
+        amountKes = 35;
+      } else {
+        if (feeStatus[0].current_user_paid) return NextResponse.json({ waiting: true, message: "Your KSh 35 payment is confirmed. Waiting for the other member." });
+        const { data: creditApplied, error: creditError } = await supabase.rpc(
+          "apply_connection_fee_credit", { p_conversation_id: conversationId }
+        );
       if (creditError) {
         console.error("[paystack/charge] Could not apply connection credit:", { code: creditError.code, message: creditError.message });
         return json("Could not apply your connection credit. Please refresh and try again.", 503);
@@ -152,6 +174,7 @@ export async function POST(request: Request) {
       feePaymentId = fee.id;
       connectionPaymentId = fee.id;
       amountKes = 35;
+      }
     } else {
       const deliveryId = String(body.deliveryRequestId || "");
       if (!/^[0-9a-f-]{36}$/i.test(deliveryId)) return json("Invalid delivery request.");
