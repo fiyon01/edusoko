@@ -192,3 +192,5 @@
 .admin-delivery-route-result .route-confidence-low{color:#b91c1c}
 .admin-delivery-field-hint{display:block;margin:3px 0 6px;color:var(--muted,#64748b);font-size:11px;line-height:1.4}
 @media(max-width:520px){.admin-delivery-route-estimator>button{width:100%}.admin-delivery-route-result{grid-template-columns:1fr 1fr}}
+
+.admin-delivery-route-result a{grid-column:1/-1;display:inline-flex;align-items:center;gap:6px;width:max-content;max-width:100%;font-size:12px;font-weight:650;color:var(--primary,#155eef);text-decoration:underline;text-underline-offset:3px}
