@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown, Clock3, LoaderCircle, MapPin, Navigation, Phone, Radio, ShieldCheck, StopCircle, Trash2, X } from "lucide-react";
+import { ChevronDown, Clock3, LoaderCircle, MapPin, MessageCircle, Navigation, Phone, Radio, ShieldCheck, StopCircle, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import LocationMapPicker from "@/components/location-map-picker";
 
