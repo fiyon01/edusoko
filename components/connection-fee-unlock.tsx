@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CheckCircle2, LockKeyhole, LoaderCircle, MapPin, Phone, ShieldCheck, Smartphone, X } from "lucide-react";
+import { CheckCircle2, LockKeyhole, LoaderCircle, MapPin, Phone, ShieldCheck, Smartphone, WalletCards, X } from "lucide-react";
+import Link from "next/link";
 
 type FeeState = {
   is_unlocked: boolean;
@@ -30,6 +31,7 @@ export default function ConnectionFeeUnlock({
   const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [walletBalance, setWalletBalance] = useState(0);
   const hasAttemptedPayment = useRef(false);
 
   const refresh = useCallback(async () => {
@@ -65,6 +67,7 @@ export default function ConnectionFeeUnlock({
     setError("");
     if (state?.is_unlocked) return;
     void refresh();
+    void fetch("/api/wallet/balance",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{if(data)setWalletBalance(Number(data.balanceKes||0));}).catch(()=>{});
     const timer = window.setInterval(() => void refresh(), 3000);
     return () => window.clearInterval(timer);
   }, [open, state?.is_unlocked, refresh]);
@@ -78,10 +81,21 @@ export default function ConnectionFeeUnlock({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, onClose]);
 
-  async function pay() {
+  async function pay(method: "mpesa" | "wallet" = "mpesa") {
     hasAttemptedPayment.current = true;
+    const hasConnectionCredit = (state?.credit_balance_kes || 0) >= 35;
+    if (method === "wallet") {
+      setBusy(true); setError(""); setMessage("");
+      try {
+        const response=await fetch("/api/wallet/pay",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({purpose:"connection_fee",targetId:conversationId})});
+        const data=await response.json();
+        if(response.status===402){setWalletBalance(Number(data.balanceKes||0));setError("Your wallet has KSh "+Number(data.balanceKes||0).toLocaleString("en-KE")+". Add KSh "+Number(data.shortfallKes||0).toLocaleString("en-KE")+" or pay directly with M-Pesa.");return;}
+        if(!response.ok)throw new Error(data.error||"Wallet payment failed.");
+        setWalletBalance(Number(data.balanceKes||0)); await refresh(); setMessage(data.status==="credit_applied"?"Your connection credit was applied.":"KSh 35 was paid from your EduSoko Wallet.");
+      }catch(e){setError(e instanceof Error?e.message:"Wallet payment failed.");}finally{setBusy(false);} return;
+    }
     const subscriberNumber = phone.replace(/\D/g, "");
-    if (!/^[17]\d{8}$/.test(subscriberNumber)) {
+    if (!hasConnectionCredit && !/^[17]\d{8}$/.test(subscriberNumber)) {
       setError("Enter the 9 digits after +254, e.g. 798987625.");
       return;
     }
@@ -92,7 +106,11 @@ export default function ConnectionFeeUnlock({
       const response = await fetch("/api/paystack/charge", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ purpose: "connection_fee", conversationId, phone: subscriberNumber }),
+        body: JSON.stringify({
+          purpose: "connection_fee",
+          conversationId,
+          ...(hasConnectionCredit ? {} : { phone: subscriberNumber }),
+        }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not start payment.");
@@ -201,10 +219,7 @@ export default function ConnectionFeeUnlock({
                   </div>
                   <small id="connection-unlock-phone-help">Enter 9 digits after +254. You can also paste a number beginning with 07, 01 or +254.</small>
                 </>}
-                <button className="connection-unlock-pay" type="button" onClick={() => void pay()} disabled={busy || waiting || (!phone.trim() && (state?.credit_balance_kes || 0) < 35)}>
-                  {busy || waiting ? <LoaderCircle size={17} className="connection-unlock-spinner" /> : <LockKeyhole size={16} />}
-                  {waiting ? "Waiting for M-Pesa confirmation" : busy ? "Applying payment…" : (state?.credit_balance_kes || 0) >= 35 ? "Use KSh 35 connection credit" : "Pay KSh 35"}
-                </button>
+                <>{walletBalance >= 35 && (state?.credit_balance_kes || 0) < 35 && <button className="connection-unlock-pay" type="button" onClick={() => void pay("wallet")} disabled={busy || waiting}>{busy ? <LoaderCircle size={17} className="connection-unlock-spinner" /> : <WalletCards size={16}/>}Pay KSh 35 from EduSoko Wallet · KSh {walletBalance.toLocaleString("en-KE")} available</button>}<button className="connection-unlock-pay connection-unlock-pay-mpesa" type="button" onClick={() => void pay("mpesa")} disabled={busy || waiting || (!phone.trim() && (state?.credit_balance_kes || 0) < 35)}>{busy || waiting ? <LoaderCircle size={17} className="connection-unlock-spinner" /> : <LockKeyhole size={16} />}{waiting ? "Waiting for M-Pesa confirmation" : busy ? "Applying payment…" : (state?.credit_balance_kes || 0) >= 35 ? "Use KSh 35 connection credit" : "Pay KSh 35 directly with M-Pesa"}</button>{walletBalance < 35 && <p className="connection-unlock-message">Wallet balance: KSh {walletBalance.toLocaleString("en-KE")}. <Link href="/account/wallet">Top up wallet</Link> or pay directly through M-Pesa.</p>}</>
               </div>
             )}
 

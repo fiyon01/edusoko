@@ -67,14 +67,19 @@ export async function POST(request: Request) {
     const body = await request.json();
     purpose = String(body.purpose || "");
     const phone = normalizePhone(String(body.phone || ""));
-    if (purpose !== "connection_fee" && purpose !== "delivery_fee") return json("Choose a valid payment purpose.");
-    if (purpose === "delivery_fee" && !phone) return json("Enter a valid Safaricom number, e.g. 0712345678.");
+    if (!["connection_fee", "delivery_fee", "wallet_deposit"].includes(purpose)) return json("Choose a valid payment purpose.");
+    if (purpose !== "connection_fee" && !phone) return json("Enter a valid Safaricom number, e.g. 0712345678.");
     const admin = adminClient();
 
     let amountKes = 0;
     let connectionPaymentId: string | null = null;
 
-    if (purpose === "connection_fee") {
+    if (purpose === "wallet_deposit") {
+      amountKes = Number(body.amountKes);
+      if (!Number.isSafeInteger(amountKes) || amountKes < 50 || amountKes > 50000) {
+        return json("Enter a wallet deposit between KSh 50 and KSh 50,000.");
+      }
+    } else if (purpose === "connection_fee") {
       const conversationId = String(body.conversationId || "");
       if (!/^[0-9a-f-]{36}$/i.test(conversationId)) return json("Invalid conversation.");
       const { data: conversation } = await supabase.from("conversations")
@@ -154,7 +159,7 @@ export async function POST(request: Request) {
         .select("id,buyer_id,status,quote_kes,buyer_quote_accepted_at,seller_package_ready_at,delivery_payment_status,delivery_payment_reference")
         .eq("id", deliveryId).maybeSingle();
       if (!delivery || delivery.buyer_id !== user.id) return json("Only the buyer can pay the delivery fee.", 403);
-      if (delivery.status !== "awaiting_payment" || !delivery.quote_kes ||
+      if (!["awaiting_payment", "awaiting_seller_ready"].includes(delivery.status) || !delivery.quote_kes ||
           !delivery.buyer_quote_accepted_at) {
         if (delivery?.delivery_payment_status === "paid") return NextResponse.json({ paid: true, status: delivery.status });
         return json("Accept the delivery quote before paying the delivery fee.");
@@ -171,7 +176,14 @@ export async function POST(request: Request) {
       }
       deliveryRequestId = delivery.id;
       amountKes = delivery.quote_kes;
-      await admin.from("delivery_requests").update({ delivery_payment_status: "pending" }).eq("id", delivery.id);
+      const { data: claimedDelivery, error: claimError } = await admin.from("delivery_requests")
+        .update({ delivery_payment_status: "pending" })
+        .eq("id", delivery.id).eq("status", delivery.status)
+        .eq("delivery_payment_status", delivery.delivery_payment_status)
+        .select("id").maybeSingle();
+      if (claimError || !claimedDelivery) {
+        return json("The delivery payment state has changed. Refresh the transaction before trying again.", 409);
+      }
     }
 
     const reference = "ES" + randomBytes(16).toString("hex");
