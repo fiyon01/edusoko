@@ -24,6 +24,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Could not complete wallet payment. Refresh and try again." }, { status: 400 });
     }
     const result = data as { status?: string; balance_kes?: number; required_kes?: number; amount_kes?: number };
+    if (result.status === "payment_pending") return NextResponse.json({ error: "A direct M-Pesa payment is already pending. Wait for its result before choosing wallet payment." }, { status: 409 });
     if (result.status === "insufficient") {
       return NextResponse.json({
         status: "insufficient", balanceKes: result.balance_kes || 0,
