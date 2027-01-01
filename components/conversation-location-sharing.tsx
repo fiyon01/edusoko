@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { ChevronDown, Clock3, LoaderCircle, MapPin, Navigation, Phone, Radio, ShieldCheck, StopCircle, Trash2, X } from "lucide-react";
+import { createPortal } from "react-dom";
+import { ChevronDown, Clock3, LoaderCircle, MapPin, MessageCircle, Navigation, Phone, Radio, ShieldCheck, StopCircle, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import LocationMapPicker from "@/components/location-map-picker";
 
@@ -190,40 +191,52 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
   const sellerWhatsapp = sellerPhone ? whatsappPhone(sellerPhone) : null;
   const activeOther = live.find(item => item.user_id === otherUserId);
   const activeMine = live.find(item => item.user_id === userId);
-  return <section className={"conversation-location-sharing" + (expanded ? " is-expanded" : "")}>
-    <button type="button" className="conversation-location-heading" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>
-      <span className="conversation-location-icon"><MapPin size={18}/></span>
-      <span className="conversation-location-heading-copy"><b>Share contact or location</b><small>Phone, WhatsApp, pickup pins and temporary live location</small></span>
-      <span className="conversation-location-private"><ShieldCheck size={13}/> Private</span>
-      <ChevronDown className={expanded ? "is-expanded" : ""} size={18}/>
+  return <>
+    <button type="button" className="conversation-share-tools-trigger" onClick={() => setExpanded(true)} aria-haspopup="dialog">
+      <span className="conversation-share-tools-trigger-icon"><MapPin size={17}/></span>
+      <span><b>Contact & location</b><small>Phone, WhatsApp and pickup directions</small></span>
+      <span className="conversation-share-tools-trigger-action">Open <ChevronDown size={15}/></span>
     </button>
-    {unlocked && expanded && <>
-      <div className="conversation-contact-card">
-        <div><span className="conversation-contact-icon"><Phone size={16}/></span><span><b>Seller phone number</b><small>{sellerPhone || "The seller has not added a phone number."}</small></span></div>
-        {sellerPhone && <a href={"tel:" + sellerPhone}>Call seller</a>}
-        {isBuyer && sellerWhatsapp && <a href={"https://wa.me/" + sellerWhatsapp + "?text=" + encodeURIComponent("Hi, I found your listing on EduSoko. I would like to discuss the item and arrange collection.")} target="_blank" rel="noopener noreferrer" onClick={() => { const db = createClient(); if (db) void db.rpc("notify_whatsapp_contact_opened", { p_conversation_id: conversationId }); }}>Open WhatsApp</a>}
-        {isBuyer && sellerWhatsapp && <small className="conversation-whatsapp-note">WhatsApp opens a prefilled draft. Review it and press Send in WhatsApp yourself.</small>}
-      </div>
-      {isBuyer && <button type="button" className="conversation-location-ask" disabled={busy} onClick={() => void askForPickupLocation()}>{busy ? <LoaderCircle size={14}/> : <MapPin size={14}/>} Ask seller to share pickup location</button>}
-      <form className="conversation-location-pin-form" onSubmit={sharePin}>
-        <div className="conversation-location-form-title"><MapPin size={15}/><b>Share a pinned location</b></div>
-        <label>Location name, estate or building<input value={label} onChange={e => setLabel(e.target.value)} maxLength={120} placeholder="e.g. South B, near Hazina Estate" required/></label>
-        <label>Landmark or directions <span>(optional)</span><input value={landmark} onChange={e => setLandmark(e.target.value)} maxLength={240} placeholder="e.g. Opposite the main gate"/></label>
-        <button type="button" className="conversation-location-current" disabled={busy} onClick={() => void getMyLocation()}>{busy ? <LoaderCircle size={15}/> : <Navigation size={15}/>} Use my current location</button>
-        <LocationMapPicker latitude={latitude && Number.isFinite(Number(latitude)) ? Number(latitude) : null} longitude={longitude && Number.isFinite(Number(longitude)) ? Number(longitude) : null} onChange={(nextLatitude, nextLongitude) => { setLatitude(nextLatitude.toFixed(6)); setLongitude(nextLongitude.toFixed(6)); }} onPlaceSelect={place => { if (!label.trim() || label === "My current location") setLabel(place); }}/>
-        <div className="conversation-location-coordinates"><label>Latitude<input inputMode="decimal" value={latitude} onChange={e => setLatitude(e.target.value)} placeholder="-1.2864" required/></label><label>Longitude<input inputMode="decimal" value={longitude} onChange={e => setLongitude(e.target.value)} placeholder="36.8172" required/></label></div>
-        <button type="submit" className="conversation-location-share-button" disabled={busy || label.trim().length < 3 || !latitude || !longitude}>{busy ? <LoaderCircle size={15}/> : <MapPin size={15}/>} Share pinned location</button>
-      </form>
-      <div className="conversation-live-share">
-        <div className="conversation-location-form-title"><Radio size={15}/><b>Share live location</b></div>
-        <p>Share your moving location temporarily. Keep this conversation open for updates. It is visible only here and expires automatically.</p>
-        {activeMine || tracking ? <div className="conversation-live-active"><span><i/> Your live location is on</span><button type="button" disabled={busy} onClick={() => void stopLiveLocation()}><StopCircle size={15}/> Stop sharing</button></div> : <div className="conversation-live-controls"><label>Share for<select value={duration} onChange={e => setDuration(e.target.value)}><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option></select></label><button type="button" disabled={busy} onClick={() => void startLiveLocation()}>{busy ? <LoaderCircle size={15}/> : <Navigation size={15}/>} Start live sharing</button></div>}
-        {activeOther && <div className="conversation-live-other"><div><span><i/> {otherName} is sharing live location</span><small>Updated {new Date(activeOther.updated_at).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })} · expires {new Date(activeOther.expires_at).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}</small></div><div className="conversation-location-map"><iframe title={otherName + " live location"} src={mapEmbed(activeOther.latitude, activeOther.longitude)} loading="lazy" referrerPolicy="no-referrer"/><a href={mapLink(activeOther.latitude, activeOther.longitude)} target="_blank" rel="noreferrer">Open live location in map ↗</a></div></div>}
-        {activeMine && <small className="conversation-location-expiry"><Clock3 size={13}/> Sharing expires at {new Date(activeMine.expires_at).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}.</small>}
-      </div>
-      {pins.length > 0 && <div className="conversation-location-pins"><div className="conversation-location-form-title"><MapPin size={15}/><b>Shared locations</b></div>{pins.map(pin => <article key={pin.id}><div><b>{pin.label}</b>{pin.landmark && <span>{pin.landmark}</span>}<small>{pin.created_by === userId ? "Shared by you" : "Shared by " + otherName}</small>{pin.created_by === userId && <button type="button" className="conversation-location-remove" disabled={busy} onClick={() => void removePin(pin.id)}><Trash2 size={12}/> Remove pin</button>}</div><div className="conversation-location-map"><iframe title={pin.label + " map"} src={mapEmbed(pin.latitude, pin.longitude)} loading="lazy" referrerPolicy="no-referrer"/><a href={mapLink(pin.latitude, pin.longitude)} target="_blank" rel="noreferrer">Open directions in map ↗</a></div></article>)}</div>}
-    </>}
-    {notice && <p className="conversation-location-notice" role="status">{notice}</p>}
-    {error && <p className="conversation-location-error" role="alert">{error}<button type="button" onClick={() => setError("")} aria-label="Dismiss"><X size={13}/></button></p>}
-  </section>;
+    {expanded && typeof document !== "undefined" && createPortal(
+      <div className="conversation-share-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setExpanded(false); }}>
+        <section className="conversation-share-modal" role="dialog" aria-modal="true" aria-labelledby="conversation-share-modal-title">
+          <header className="conversation-share-modal-header">
+            <div><span className="conversation-share-modal-icon"><MapPin size={19}/></span><div><h2 id="conversation-share-modal-title">Contact & location</h2><p>Share contact details or agree on a safe collection point.</p></div></div>
+            <button type="button" onClick={() => setExpanded(false)} aria-label="Close contact and location"><X size={20}/></button>
+          </header>
+          <div className="conversation-share-modal-body">
+            <div className="conversation-share-section-heading"><Phone size={16}/><b>Contact the seller</b><span>Private</span></div>
+            <div className="conversation-contact-card">
+              <div><span className="conversation-contact-icon"><Phone size={16}/></span><span><b>Seller phone number</b><small>{sellerPhone || "The seller has not added a phone number."}</small></span></div>
+              {sellerPhone && <a href={"tel:" + sellerPhone}>Call seller</a>}
+              {isBuyer && sellerWhatsapp && <a href={"https://wa.me/" + sellerWhatsapp + "?text=" + encodeURIComponent("Hi, I found your listing on EduSoko. I would like to discuss the item and arrange collection.")} target="_blank" rel="noopener noreferrer" onClick={() => { const db = createClient(); if (db) void db.rpc("notify_whatsapp_contact_opened", { p_conversation_id: conversationId }); }}>Open WhatsApp</a>}
+              {isBuyer && sellerWhatsapp && <small className="conversation-whatsapp-note">WhatsApp opens a prefilled draft. Review it and press Send in WhatsApp yourself.</small>}
+            </div>
+            <div className="conversation-share-section-heading"><MapPin size={16}/><b>Share a pickup location</b></div>
+            {isBuyer && <button type="button" className="conversation-location-ask" disabled={busy} onClick={() => void askForPickupLocation()}>{busy ? <LoaderCircle size={14}/> : <MessageCircle size={14}/>} Ask seller for their pickup pin</button>}
+            <form className="conversation-location-pin-form" onSubmit={sharePin}>
+              <p className="conversation-share-helper">Choose a place on the map, search for a landmark, or use your current GPS location. Add a short name so the other person knows where to meet.</p>
+              <label>Location name<input value={label} onChange={e => setLabel(e.target.value)} maxLength={120} placeholder="e.g. South B, near Hazina Estate" required/></label>
+              <label>Landmark or directions <span>(optional)</span><input value={landmark} onChange={e => setLandmark(e.target.value)} maxLength={240} placeholder="e.g. Opposite the main gate"/></label>
+              <button type="button" className="conversation-location-current" disabled={busy} onClick={() => void getMyLocation()}>{busy ? <LoaderCircle size={15}/> : <Navigation size={15}/>} Use my current location</button>
+              <LocationMapPicker latitude={latitude && Number.isFinite(Number(latitude)) ? Number(latitude) : null} longitude={longitude && Number.isFinite(Number(longitude)) ? Number(longitude) : null} onChange={(nextLatitude, nextLongitude) => { setLatitude(nextLatitude.toFixed(6)); setLongitude(nextLongitude.toFixed(6)); }} onPlaceSelect={place => { if (!label.trim() || label === "My current location") setLabel(place); }}/>
+              <details className="conversation-location-manual-coordinates"><summary>Enter coordinates manually</summary><div className="conversation-location-coordinates"><label>Latitude<input inputMode="decimal" value={latitude} onChange={e => setLatitude(e.target.value)} placeholder="-1.2864" required/></label><label>Longitude<input inputMode="decimal" value={longitude} onChange={e => setLongitude(e.target.value)} placeholder="36.8172" required/></label></div></details>
+              <button type="submit" className="conversation-location-share-button" disabled={busy || label.trim().length < 3 || !latitude || !longitude}>{busy ? <LoaderCircle size={15}/> : <MapPin size={15}/>} Share pickup pin</button>
+            </form>
+            <div className="conversation-live-share">
+              <div className="conversation-share-section-heading"><Radio size={16}/><b>Temporary live location</b></div>
+              <p>Share your moving location for a limited time. You can stop whenever you want.</p>
+              {activeMine || tracking ? <div className="conversation-live-active"><span><i/> Your live location is on</span><button type="button" disabled={busy} onClick={() => void stopLiveLocation()}><StopCircle size={15}/> Stop sharing</button></div> : <div className="conversation-live-controls"><label>Share for<select value={duration} onChange={e => setDuration(e.target.value)}><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option></select></label><button type="button" disabled={busy} onClick={() => void startLiveLocation()}>{busy ? <LoaderCircle size={15}/> : <Navigation size={15}/>} Start live sharing</button></div>}
+              {activeOther && <div className="conversation-live-other"><div><span><i/> {otherName} is sharing live location</span><small>Updated {new Date(activeOther.updated_at).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })} · expires {new Date(activeOther.expires_at).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}</small></div><div className="conversation-location-map"><iframe title={otherName + " live location"} src={mapEmbed(activeOther.latitude, activeOther.longitude)} loading="lazy" referrerPolicy="no-referrer"/><a href={mapLink(activeOther.latitude, activeOther.longitude)} target="_blank" rel="noreferrer">Open live location in map ↗</a></div></div>}
+              {activeMine && <small className="conversation-location-expiry"><Clock3 size={13}/> Sharing expires at {new Date(activeMine.expires_at).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}.</small>}
+            </div>
+            {pins.length > 0 && <div className="conversation-location-pins"><div className="conversation-share-section-heading"><MapPin size={16}/><b>Shared pickup pins</b></div>{pins.map(pin => <article key={pin.id}><div><b>{pin.label}</b>{pin.landmark && <span>{pin.landmark}</span>}<small>{pin.created_by === userId ? "Shared by you" : "Shared by " + otherName}</small>{pin.created_by === userId && <button type="button" className="conversation-location-remove" disabled={busy} onClick={() => void removePin(pin.id)}><Trash2 size={12}/> Remove pin</button>}</div><div className="conversation-location-map"><iframe title={pin.label + " map"} src={mapEmbed(pin.latitude, pin.longitude)} loading="lazy" referrerPolicy="no-referrer"/><a href={mapLink(pin.latitude, pin.longitude)} target="_blank" rel="noreferrer">Open directions in map ↗</a></div></article>)}</div>}
+            {notice && <p className="conversation-location-notice" role="status">{notice}</p>}
+            {error && <p className="conversation-location-error" role="alert">{error}<button type="button" onClick={() => setError("")} aria-label="Dismiss"><X size={13}/></button></p>}
+          </div>
+        </section>
+      </div>,
+      document.body
+    )}
+  </>;
 }
