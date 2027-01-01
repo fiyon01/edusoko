@@ -222,6 +222,15 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
       <span><b>Contact & location</b><small>Phone, WhatsApp and pickup directions</small></span>
       <span className="conversation-share-tools-trigger-action">Open <ChevronDown size={15}/></span>
     </button>
+    {(activeMine || tracking || activeOther) && <div className="conversation-live-chat-status" role="status">
+      <div className="conversation-live-chat-status-heading"><Radio size={16}/><b>{activeOther ? otherName + " is sharing live location" : "You're sharing your live location"}</b></div>
+      {activeOther && <>
+        <p>Last update: {new Date(activeOther.updated_at).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}. Live updates depend on the sender keeping this page open.</p>
+        <div className="conversation-live-chat-map"><iframe title={otherName + " live location"} src={mapEmbed(activeOther.latitude, activeOther.longitude)} loading="lazy" referrerPolicy="no-referrer"/><a href={mapLink(activeOther.latitude, activeOther.longitude)} target="_blank" rel="noreferrer">Open live location in maps</a></div>
+      </>}
+      {activeMine && <p>Your location is shared while this page stays open. It expires at {new Date(activeMine.expires_at).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}.</p>}
+      <button type="button" onClick={() => setExpanded(true)}>Manage live sharing</button>
+    </div>}
     {expanded && typeof document !== "undefined" && createPortal(
       <div className="conversation-share-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setExpanded(false); }}>
         <section className="conversation-share-modal" role="dialog" aria-modal="true" aria-labelledby="conversation-share-modal-title">
@@ -256,8 +265,8 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
             </form>
             <div className="conversation-live-share">
               <div className="conversation-share-section-heading"><Radio size={16}/><b>Temporary live location</b></div>
-              <p>Share your moving location for a limited time. You can stop whenever you want.</p>
-              {activeMine || tracking ? <div className="conversation-live-active"><span><i/> Your live location is on</span><button type="button" disabled={busy} onClick={() => void stopLiveLocation()}><StopCircle size={15}/> Stop sharing</button></div> : <div className="conversation-live-controls"><label>Share for<select value={duration} onChange={e => setDuration(e.target.value)}><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option></select></label><button type="button" disabled={busy} onClick={() => void startLiveLocation()}>{busy ? <LoaderCircle size={15}/> : <Navigation size={15}/>} Start live sharing</button></div>}
+              <p>Share your moving location for a limited time. Updates work while this page stays open and your device keeps providing GPS. You can stop at any time.</p>
+              {activeMine || tracking ? <div className="conversation-live-active"><span><i/> Your live location is on</span><button type="button" disabled={busy} onClick={() => void stopLiveLocation()}><StopCircle size={15}/> Stop sharing</button></div> : <div className="conversation-live-controls"><label>Share for<select value={duration} onChange={e => setDuration(e.target.value)}><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option></select></label><button type="button" disabled={busy} onClick={() => void startLiveLocation()}>{busy ? <LoaderCircle size={15}/> : <Navigation size={15}/>} Share my live location</button></div>}
               {activeOther && <div className="conversation-live-other"><div><span><i/> {otherName} is sharing live location</span><small>Updated {new Date(activeOther.updated_at).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })} · expires {new Date(activeOther.expires_at).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}</small></div><div className="conversation-location-map"><iframe title={otherName + " live location"} src={mapEmbed(activeOther.latitude, activeOther.longitude)} loading="lazy" referrerPolicy="no-referrer"/><a href={mapLink(activeOther.latitude, activeOther.longitude)} target="_blank" rel="noreferrer">Open live location in map ↗</a></div></div>}
               {activeMine && <small className="conversation-location-expiry"><Clock3 size={13}/> Sharing expires at {new Date(activeMine.expires_at).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}.</small>}
             </div>
