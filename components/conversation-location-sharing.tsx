@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown, Clock3, LoaderCircle, MapPin, MessageCircle, Navigation, Phone, Radio, StopCircle, Trash2, X } from "lucide-react";
+import { ChevronDown, Clock3, LoaderCircle, MapPin, MessageCircle, Navigation, Phone, Radio, StopCircle, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import LocationMapPicker from "@/components/location-map-picker";
 
@@ -196,16 +196,6 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
     finally { setBusy(false); }
   }
 
-  async function removePin(pinId: string) {
-    const db = createClient(); if (!db) return;
-    if (!window.confirm("Remove this pinned location from the conversation?")) return;
-    setBusy(true); setError("");
-    const { error: rpcError } = await db.rpc("delete_conversation_location_pin", { p_pin_id: pinId });
-    setBusy(false);
-    if (rpcError) { setError(rpcError.message); return; }
-    setPins(current => current.filter(pin => pin.id !== pinId));
-    setNotice("Pinned location removed.");
-  }
 
   async function stopLiveLocation() {
     const db = createClient(); if (!db) return;
