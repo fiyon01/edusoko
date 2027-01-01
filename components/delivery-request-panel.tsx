@@ -51,7 +51,8 @@ export default function DeliveryRequestPanel(p:Props){
  const [delivery,setDelivery]=useState(p.initialDelivery),[locations,setLocations]=useState(p.initialLocations);
  const [fulfilmentChoice,setFulfilmentChoice]=useState<"collection"|"delivery">("collection");
  const [address,setAddress]=useState(""),[landmark,setLandmark]=useState(""),[lat,setLat]=useState(""),[lng,setLng]=useState("");
- const [pickup,setPickup]=useState(""),[pickupLandmark,setPickupLandmark]=useState(""),[pickupLat,setPickupLat]=useState(""),[pickupLng,setPickupLng]=useState("");\n const [selectedSellerPinId,setSelectedSellerPinId]=useState(p.sharedPins.find(pin=>pin.created_by===p.sellerId)?.id||"");
+ const [pickup,setPickup]=useState(""),[pickupLandmark,setPickupLandmark]=useState(""),[pickupLat,setPickupLat]=useState(""),[pickupLng,setPickupLng]=useState("");
+ const [selectedSellerPinId,setSelectedSellerPinId]=useState(p.sharedPins.find(pin=>pin.created_by===p.sellerId)?.id||"");
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[deliveryPhone,setDeliveryPhone]=useState(""),[paymentWaiting,setPaymentWaiting]=useState(false),[paymentMessage,setPaymentMessage]=useState("");
  const drop=locations.find(x=>x.location_type==="dropoff"),collect=locations.find(x=>x.location_type==="pickup");
  const sellerPins=uniquePickupPins(p.sharedPins.filter(pin=>pin.created_by===p.sellerId)),selectedSellerPin=sellerPins.find(pin=>pin.id===selectedSellerPinId)||sellerPins[0],buyerPins=p.sharedPins.filter(pin=>pin.created_by===p.buyerId);
