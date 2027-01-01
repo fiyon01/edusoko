@@ -32,6 +32,8 @@ export default function ConnectionFeeUnlock({
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [walletBalance, setWalletBalance] = useState(0);
+  const [totalConnectionCredits, setTotalConnectionCredits] = useState(0);
+  const [statusLoading, setStatusLoading] = useState(true);
   const hasAttemptedPayment = useRef(false);
 
   const refresh = useCallback(async () => {
@@ -40,6 +42,7 @@ export default function ConnectionFeeUnlock({
     const data = await response.json();
     if (!data.state) return;
     setState(data.state);
+    setTotalConnectionCredits(Number(data.totalConnectionCreditsKes || 0));
     if (data.paid || data.state.is_unlocked) {
       setWaiting(false);
       setMessage("Both payments are confirmed. Contact and private location sharing are now available.");
@@ -48,7 +51,9 @@ export default function ConnectionFeeUnlock({
       setMessage("Your KSh 35 payment is confirmed. Access will open when the other member's payment is verified.");
     } else if (data.state.payment_status === "credited") {
       setWaiting(false);
-      setMessage("Your earlier KSh 35 payment has become reusable connection credit. It can be used on a different connection.");
+      setMessage(Number(data.totalConnectionCreditsKes || 0) >= 35
+        ? "Your earlier KSh 35 payment is now reusable credit. It cannot be used on this same conversation, but you can use it on a different connection."
+        : "Your earlier KSh 35 payment was converted to reusable credit. Check your wallet for its current available balance.");
     } else if (data.paymentStatus === "failed" || data.state.payment_status === "failed" || data.state.payment_status === "expired") {
       setWaiting(false);
       if (hasAttemptedPayment.current) {
@@ -65,8 +70,9 @@ export default function ConnectionFeeUnlock({
     if (!open) return;
     hasAttemptedPayment.current = false;
     setError("");
-    if (state?.is_unlocked) return;
-    void refresh();
+    setStatusLoading(true);
+    if (state?.is_unlocked) { setStatusLoading(false); return; }
+    void refresh().catch(() => {}).finally(() => setStatusLoading(false));
     void fetch("/api/wallet/balance",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{if(data)setWalletBalance(Number(data.balanceKes||0));}).catch(()=>{});
     const timer = window.setInterval(() => void refresh(), 3000);
     return () => window.clearInterval(timer);
@@ -127,7 +133,14 @@ export default function ConnectionFeeUnlock({
       setWaiting(true);
       setMessage(data.message || "Check your phone for the M-Pesa prompt.");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Payment could not be started.");
+      const failure = e instanceof Error ? e.message : "Payment could not be started.";
+      if (failure.includes("No reusable KSh 35 credit is eligible for this conversation")) {
+        setState(previous => previous ? { ...previous, credit_balance_kes: 0 } : previous);
+        setError("");
+        setMessage("Your KSh 35 credit is still in your wallet, but it cannot be used on this same conversation. Enter your Safaricom number to pay here, or use the credit on a different connection.");
+      } else {
+        setError(failure);
+      }
     } finally {
       setBusy(false);
     }
@@ -171,12 +184,17 @@ export default function ConnectionFeeUnlock({
               <span><ShieldCheck size={16} /> Secure M-Pesa payment</span>
             </div>
 
-            {(state?.credit_balance_kes || 0) >= 35 && (
+            {(state?.credit_balance_kes || 0) >= 35 ? (
               <div className="connection-unlock-credit-note">
                 <CheckCircle2 size={16} />
-                <span><b>KSh {state?.credit_balance_kes} connection credit available</b><small>Your credit will be applied automatically. You will not need an M-Pesa prompt.</small></span>
+                <span><b>KSh {state?.credit_balance_kes} reusable credit available for this connection</b><small>We will apply it automatically. No M-Pesa prompt is needed.</small></span>
               </div>
-            )}
+            ) : totalConnectionCredits >= 35 ? (
+              <div className="connection-unlock-credit-note">
+                <WalletCards size={16} />
+                <span><b>KSh {totalConnectionCredits} reusable credit in your wallet</b><small>This credit came from this conversation, so it cannot unlock this same conversation. You can use it on a different buyer–seller connection.</small></span>
+              </div>
+            ) : null}
 
             <div className="connection-unlock-benefits">
               <div><Phone size={17} /><span><b>Direct contact</b><small>Seller&apos;s phone number and optional WhatsApp</small></span></div>
@@ -188,7 +206,9 @@ export default function ConnectionFeeUnlock({
               <div className={sellerPaid ? "is-paid" : ""}><span>{sellerPaid ? <CheckCircle2 size={15} /> : <LockKeyhole size={15} />}</span><b>Seller</b><small>{sellerPaid ? "KSh 35 confirmed" : "KSh 35 pending"}</small></div>
             </div>
 
-            {currentPaid ? (
+            {statusLoading ? (
+              <div className="connection-unlock-status" role="status"><LoaderCircle size={16} className="connection-unlock-spinner" /><span><b>Checking payment options</b><small>Confirming which credits can be used for this conversation.</small></span></div>
+            ) : currentPaid ? (
               <div className="connection-unlock-seller-note"><CheckCircle2 size={16} /><span>Your payment is confirmed. The contact and location features will open automatically after the other member&apos;s payment is verified.</span></div>
             ) : (
               <div className="connection-unlock-form">
@@ -219,7 +239,7 @@ export default function ConnectionFeeUnlock({
                   </div>
                   <small id="connection-unlock-phone-help">Enter 9 digits after +254. You can also paste a number beginning with 07, 01 or +254.</small>
                 </>}
-                <>{walletBalance >= 35 && (state?.credit_balance_kes || 0) < 35 && <button className="connection-unlock-pay" type="button" onClick={() => void pay("wallet")} disabled={busy || waiting}>{busy ? <LoaderCircle size={17} className="connection-unlock-spinner" /> : <WalletCards size={16}/>}Pay KSh 35 from EduSoko Wallet · KSh {walletBalance.toLocaleString("en-KE")} available</button>}<button className="connection-unlock-pay connection-unlock-pay-mpesa" type="button" onClick={() => void pay("mpesa")} disabled={busy || waiting || (!phone.trim() && (state?.credit_balance_kes || 0) < 35)}>{busy || waiting ? <LoaderCircle size={17} className="connection-unlock-spinner" /> : <LockKeyhole size={16} />}{waiting ? "Waiting for M-Pesa confirmation" : busy ? "Applying payment…" : (state?.credit_balance_kes || 0) >= 35 ? "Use KSh 35 connection credit" : "Pay KSh 35 directly with M-Pesa"}</button>{walletBalance < 35 && <p className="connection-unlock-message">Wallet balance: KSh {walletBalance.toLocaleString("en-KE")}. <Link href="/account/wallet">Top up wallet</Link> or pay directly through M-Pesa.</p>}</>
+                <>{walletBalance >= 35 && (state?.credit_balance_kes || 0) < 35 && <button className="connection-unlock-pay" type="button" onClick={() => void pay("wallet")} disabled={busy || waiting}>{busy ? <LoaderCircle size={17} className="connection-unlock-spinner" /> : <WalletCards size={16}/>}Pay KSh 35 from EduSoko Wallet · KSh {walletBalance.toLocaleString("en-KE")} available</button>}<button className="connection-unlock-pay connection-unlock-pay-mpesa" type="button" onClick={() => void pay("mpesa")} disabled={statusLoading || busy || waiting || (!phone.trim() && (state?.credit_balance_kes || 0) < 35)}>{busy || waiting ? <LoaderCircle size={17} className="connection-unlock-spinner" /> : <LockKeyhole size={16} />}{waiting ? "Waiting for M-Pesa confirmation" : busy ? "Applying payment…" : (state?.credit_balance_kes || 0) >= 35 ? "Use KSh 35 connection credit" : "Pay KSh 35 directly with M-Pesa"}</button>{walletBalance < 35 && <p className="connection-unlock-message">Wallet balance: KSh {walletBalance.toLocaleString("en-KE")}. <Link href="/account/wallet">Top up wallet</Link> or pay directly through M-Pesa.</p>}</>
               </div>
             )}
 

@@ -23,8 +23,11 @@ export async function GET(request: Request) {
       .eq("conversation_id", id).eq("payer_id", user.id)
       .order("created_at", { ascending: false }).limit(1).maybeSingle();
     if (!fee) {
-      const { data: state } = await supabase.rpc("connection_fee_status", { p_conversation_id: id });
-      return NextResponse.json({ paid: Boolean(state?.[0]?.is_unlocked), state: state?.[0] || null });
+      const [{ data: state }, { data: totalConnectionCredits }] = await Promise.all([
+        supabase.rpc("connection_fee_status", { p_conversation_id: id }),
+        supabase.rpc("connection_fee_credit_balance")
+      ]);
+      return NextResponse.json({ paid: Boolean(state?.[0]?.is_unlocked), state: state?.[0] || null, totalConnectionCreditsKes: Number(totalConnectionCredits || 0) });
     }
     targetId = fee.id;
   }
@@ -33,8 +36,11 @@ export async function GET(request: Request) {
   const { data: attempt } = await query.order("created_at", { ascending: false }).limit(1).maybeSingle();
   if (!attempt) {
     if (purpose === "connection_fee") {
-      const { data: state } = await supabase.rpc("connection_fee_status", { p_conversation_id: id });
-      return NextResponse.json({ paid: Boolean(state?.[0]?.is_unlocked), state: state?.[0] || null });
+      const [{ data: state }, { data: totalConnectionCredits }] = await Promise.all([
+        supabase.rpc("connection_fee_status", { p_conversation_id: id }),
+        supabase.rpc("connection_fee_credit_balance")
+      ]);
+      return NextResponse.json({ paid: Boolean(state?.[0]?.is_unlocked), state: state?.[0] || null, totalConnectionCreditsKes: Number(totalConnectionCredits || 0) });
     }
     return NextResponse.json({ paid: false, status: "unpaid" });
   }
@@ -115,8 +121,11 @@ export async function GET(request: Request) {
   const { data: latest } = await admin.from("platform_payment_attempts").select("status,amount_kes,reference")
     .eq("id", attempt.id).maybeSingle();
   if (purpose === "connection_fee") {
-    const { data: state } = await supabase.rpc("connection_fee_status", { p_conversation_id: id });
-    return NextResponse.json({ paid: Boolean(state?.[0]?.is_unlocked), state: state?.[0] || null, paymentStatus: latest?.status || attempt.status });
+    const [{ data: state }, { data: totalConnectionCredits }] = await Promise.all([
+      supabase.rpc("connection_fee_status", { p_conversation_id: id }),
+      supabase.rpc("connection_fee_credit_balance")
+    ]);
+    return NextResponse.json({ paid: Boolean(state?.[0]?.is_unlocked), state: state?.[0] || null, totalConnectionCreditsKes: Number(totalConnectionCredits || 0), paymentStatus: latest?.status || attempt.status });
   }
   const { data: delivery } = await supabase.from("delivery_requests")
     .select("delivery_payment_status,status").eq("id", id).maybeSingle();
