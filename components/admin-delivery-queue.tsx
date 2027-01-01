@@ -57,7 +57,7 @@ export default function AdminDeliveryQueue({initialRows,activeRiders,initialPric
    <div><small>STRAIGHT-LINE REFERENCE</small><strong>{routeEstimates[row.id].straightLineDistanceKm.toFixed(2)} km</strong></div>
    <div><small>DETOUR FACTOR</small><strong>{routeEstimates[row.id].detourRatio.toFixed(2)}×</strong></div>
    <div><small>ROUTE CONFIDENCE</small><strong className={"route-confidence-"+routeEstimates[row.id].confidence}>{routeEstimates[row.id].confidence.toUpperCase()}</strong></div>
-   <p>{routeEstimates[row.id].provider} · {routeEstimates[row.id].costingModel} profile</p>
+   <p>{routeEstimates[row.id].provider} · {routeEstimates[row.id].costingModel} profile</p><small>GeoMesh 500m triangular cells: {routeEstimates[row.id].pickupMeshCell} → {routeEstimates[row.id].dropoffMeshCell}</small>
    {routeEstimates[row.id].confidenceReasons.map((reason,i)=><small key={i}>{reason}</small>)}
    {routeEstimates[row.id].confidence==="low"&&<small>Low confidence: manually inspect the map route and explain the verification in the quote note before sending.</small>}
   </div>}
