@@ -62,6 +62,7 @@ create or replace function public.confirm_paystack_platform_payment(
 ) returns text language plpgsql security definer set search_path = '' as $$
 declare
   a public.platform_payment_attempts%rowtype;
+  d public.delivery_requests%rowtype;
   updated_count integer;
   next_balance integer;
 begin
@@ -104,8 +105,20 @@ begin
     if updated_count=0 and not exists(
       select 1 from public.delivery_requests
       where id=a.delivery_request_id and delivery_payment_status='paid'
-        and delivery_payment_reference=a.reference and status='ready_for_assignment'
+        and delivery_payment_reference=a.reference
+        and status in ('ready_for_assignment','awaiting_seller_ready')
     ) then raise exception 'Delivery is no longer awaiting this payment.'; end if;
+    select * into d from public.delivery_requests where id=a.delivery_request_id;
+    perform public.create_notification(d.seller_id,'system','Buyer paid delivery fee',
+      case when d.seller_package_ready_at is not null
+        then 'The buyer''s EduSoko delivery fee is verified and you have already confirmed package readiness. EduSoko operations can now assign a rider. Your item-payment arrangement remains separate.'
+        else 'The buyer''s EduSoko delivery fee is verified. This does not authorise package release. Mark the package ready only when it is actually prepared.' end,
+      '/account/transactions/'||d.transaction_id::text,'delivery_request',d.id,a.payer_id);
+    perform public.create_notification(d.buyer_id,'system','Delivery fee received',
+      case when d.seller_package_ready_at is not null
+        then 'Your delivery fee is verified and the seller has confirmed package readiness. EduSoko operations can now assign a rider.'
+        else 'Your delivery fee is verified. The seller must separately confirm package readiness before rider assignment.' end,
+      '/account/transactions/'||d.transaction_id::text,'delivery_request',d.id,a.payer_id);
   end if;
 
   update public.platform_payment_attempts
@@ -191,7 +204,17 @@ begin
     update public.delivery_requests set delivery_payment_status='paid',
       delivery_payment_reference='WALLET-'||p_target_id::text,
       delivery_payment_paid_at=now(),status=case when seller_package_ready_at is not null then 'ready_for_assignment' else 'awaiting_seller_ready' end,updated_at=now()
-      where id=p_target_id;
+      where id=p_target_id returning * into delivery;
+    perform public.create_notification(delivery.seller_id,'system','Buyer paid delivery fee',
+      case when delivery.seller_package_ready_at is not null
+        then 'The buyer paid the delivery fee from EduSoko Wallet and you have confirmed package readiness. EduSoko operations can now assign a rider.'
+        else 'The buyer paid the delivery fee from EduSoko Wallet. Confirm package readiness only when the item is actually prepared.' end,
+      '/account/transactions/'||delivery.transaction_id::text,'delivery_request',delivery.id,actor);
+    perform public.create_notification(delivery.buyer_id,'system','Delivery fee received',
+      case when delivery.seller_package_ready_at is not null
+        then 'Your delivery fee is paid and the seller confirmed package readiness. EduSoko operations can now assign a rider.'
+        else 'Your delivery fee is paid. The seller must separately confirm package readiness before rider assignment.' end,
+      '/account/transactions/'||delivery.transaction_id::text,'delivery_request',delivery.id,actor);
     ledger_ref:='delivery:'||p_target_id::text;
   end if;
 
