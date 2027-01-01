@@ -16,7 +16,7 @@ type FeeState = {
 };
 
 export default function ConnectionFeeUnlock({
-  conversationId, initialState, open, onClose, onUnlocked,
+  conversationId, isBuyer, initialState, open, onClose, onUnlocked,
 }: {
   conversationId: string;
   isBuyer: boolean;
@@ -87,7 +87,7 @@ export default function ConnectionFeeUnlock({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, onClose]);
 
-  async function pay(method: "mpesa" | "wallet" = "mpesa") {
+  async function pay(method: "mpesa" | "wallet" = "mpesa", coverOtherParty = false) {
     hasAttemptedPayment.current = true;
     const hasConnectionCredit = (state?.credit_balance_kes || 0) >= 35;
     if (method === "wallet") {
@@ -116,6 +116,7 @@ export default function ConnectionFeeUnlock({
           purpose: "connection_fee",
           conversationId,
           ...(hasConnectionCredit ? {} : { phone: subscriberNumber }),
+          ...(coverOtherParty ? { coverOtherParty: true } : {}),
         }),
       });
       const data = await response.json();
@@ -151,6 +152,8 @@ export default function ConnectionFeeUnlock({
   const buyerPaid = Boolean(state?.buyer_paid);
   const sellerPaid = Boolean(state?.seller_paid);
   const currentPaid = Boolean(state?.current_user_paid);
+  const coverSellerAvailable = isBuyer && buyerPaid && !sellerPaid && Boolean(state?.paid_at) &&
+    Date.now() - new Date(state!.paid_at as string).getTime() >= 15 * 60 * 1000;
 
   return (
     <div className="connection-unlock-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
@@ -209,7 +212,23 @@ export default function ConnectionFeeUnlock({
             {statusLoading ? (
               <div className="connection-unlock-status" role="status"><LoaderCircle size={16} className="connection-unlock-spinner" /><span><b>Checking payment options</b><small>Confirming which credits can be used for this conversation.</small></span></div>
             ) : currentPaid ? (
-              <div className="connection-unlock-seller-note"><CheckCircle2 size={16} /><span>Your payment is confirmed. The contact and location features will open automatically after the other member&apos;s payment is verified.</span></div>
+              <div className="connection-unlock-seller-note">
+                <CheckCircle2 size={16} />
+                <span>{sellerPaid ? "Both payments confirmed." : "Your KSh 35 is confirmed. Waiting for the seller."}</span>
+                {coverSellerAvailable && (
+                  <div className="connection-unlock-cover-seller">
+                    <label htmlFor="connection-cover-phone">Cover seller&apos;s KSh 35</label>
+                    <div className="connection-unlock-phone-field">
+                      <span><Smartphone size={17} /> +254</span>
+                      <input id="connection-cover-phone" value={phone} onChange={e => setPhone(e.target.value.replace(/\D/g, "").replace(/^254/, "").replace(/^0/, "").slice(0, 9))} placeholder="7XX XXX XXX" inputMode="numeric" maxLength={9} />
+                    </div>
+                    <button className="connection-unlock-pay" type="button" onClick={() => void pay("mpesa", true)} disabled={busy || waiting || !/^[17]\d{8}$/.test(phone)}>
+                      {busy ? <LoaderCircle size={17} className="connection-unlock-spinner" /> : <LockKeyhole size={16} />}
+                      {busy ? "Starting payment…" : "Pay seller&apos;s KSh 35"}
+                    </button>
+                  </div>
+                )}
+              </div>
             ) : (
               <div className="connection-unlock-form">
                 {(state?.credit_balance_kes || 0) < 35 && <>
