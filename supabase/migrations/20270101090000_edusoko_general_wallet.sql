@@ -253,3 +253,95 @@ grant execute on function public.edu_wallet_balance() to authenticated;
 
 comment on table public.wallet_accounts is 'EduSoko deposited cash balance. Separate from non-cash reusable connection credits.';
 comment on table public.wallet_ledger is 'Append-only audit ledger for verified deposits and EduSoko service payments.';
+
+
+-- Only show credits that can actually be redeemed in the current conversation.
+-- A credit originating from this same conversation must be used on another one.
+create or replace function public.connection_fee_status(p_conversation_id uuid)
+returns table(
+  is_unlocked boolean,
+  payment_status text,
+  paid_at timestamptz,
+  buyer_paid boolean,
+  seller_paid boolean,
+  current_user_paid boolean,
+  unlock_requested boolean,
+  credit_balance_kes integer
+)
+language plpgsql volatile security definer set search_path = ''
+as $$
+declare
+  actor uuid := auth.uid();
+  conv public.conversations%rowtype;
+  legacy_paid boolean := false;
+  buyer_has_paid boolean := false;
+  seller_has_paid boolean := false;
+  actor_has_paid boolean := false;
+  credit_balance integer := 0;
+begin
+  if actor is null then raise exception 'Sign in is required.'; end if;
+  perform public.process_expired_connection_unlocks();
+  select * into conv from public.conversations where id = p_conversation_id;
+  if not found or actor not in (conv.buyer_id, conv.seller_id) then
+    raise exception 'Conversation not found.';
+  end if;
+
+  select coalesce(sum(c.amount_kes), 0)::integer into credit_balance
+  from public.connection_fee_credits c
+  where c.user_id = actor and c.consumed_at is null
+    and not exists (
+      select 1 from public.connection_fee_payments source_payment
+      where source_payment.id = c.source_payment_id
+        and source_payment.conversation_id = p_conversation_id
+    );
+
+  if not exists (
+    select 1 from public.listings l
+    where l.listing_type in ('sale','exchange')
+      and (l.id = conv.listing_id or exists (
+        select 1 from public.conversation_listings cl
+        where cl.conversation_id = conv.id and cl.listing_id = l.id
+      ))
+  ) then
+    return query select true, 'not_required'::text, null::timestamptz,
+      true, true, true, false, credit_balance;
+    return;
+  end if;
+
+  select exists (select 1 from public.connection_fee_payments p
+    where p.conversation_id = conv.id and p.buyer_id = conv.buyer_id
+      and p.amount_kes = 50 and p.status = 'paid') into legacy_paid;
+  select exists (select 1 from public.connection_fee_payments p
+    where p.conversation_id = conv.id and p.payer_id = conv.buyer_id
+      and p.amount_kes = 35 and p.status = 'paid') into buyer_has_paid;
+  select exists (select 1 from public.connection_fee_payments p
+    where p.conversation_id = conv.id and p.payer_id = conv.seller_id
+      and p.amount_kes = 35 and p.status = 'paid') into seller_has_paid;
+  actor_has_paid := case when actor = conv.buyer_id then buyer_has_paid else seller_has_paid end;
+
+  return query select
+    legacy_paid or (buyer_has_paid and seller_has_paid),
+    case
+      when legacy_paid or (buyer_has_paid and seller_has_paid) then 'paid'
+      when actor_has_paid then 'waiting_for_other_party'
+      else coalesce((select p.status from public.connection_fee_payments p
+        where p.conversation_id = conv.id and p.payer_id = actor
+        order by p.created_at desc limit 1), 'unpaid')
+    end,
+    case when legacy_paid then (
+      select p.paid_at from public.connection_fee_payments p
+      where p.conversation_id = conv.id and p.amount_kes = 50 and p.status = 'paid'
+      order by p.paid_at desc limit 1
+    ) else (
+      select max(p.paid_at) from public.connection_fee_payments p
+      where p.conversation_id = conv.id and p.amount_kes = 35 and p.status = 'paid'
+    ) end,
+    legacy_paid or buyer_has_paid,
+    legacy_paid or seller_has_paid,
+    legacy_paid or actor_has_paid,
+    conv.connection_unlock_requested_at is not null,
+    credit_balance;
+end;
+$$;
+revoke all on function public.connection_fee_status(uuid) from public, anon;
+grant execute on function public.connection_fee_status(uuid) to authenticated;
