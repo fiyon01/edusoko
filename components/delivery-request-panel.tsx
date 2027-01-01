@@ -18,7 +18,7 @@ function pinDistanceMetres(a:SharedPin,b:SharedPin){
  const h=Math.sin(dLat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dLng/2)**2;
  return 6371000*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));
 }
-function normalisePinText(value:string){return value.trim().toLocaleLowerCase().replace(/\\s+/g," ").replace(/[.,;:]/g,"");}
+function normalisePinText(value:string){return value.trim().toLocaleLowerCase().replace(/\s+/g," ").replace(/[.,;:]/g,"");}
 function uniquePickupPins(pins:SharedPin[]){
  const newestFirst=[...pins].sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
  return newestFirst.filter((pin,index)=>!newestFirst.slice(0,index).some(existing=>{
