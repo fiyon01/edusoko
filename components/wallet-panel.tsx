@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { ArrowDownToLine, CheckCircle2, Clock3, LoaderCircle, WalletCards } from "lucide-react";
 import { useRouter } from "next/navigation";
 
@@ -41,7 +41,7 @@ export default function WalletPanel({ initialBalance, entries }: { initialBalanc
     return () => { active = false; window.clearInterval(timer); };
   }, [reference, router]);
 
-  async function deposit(event: React.FormEvent<HTMLFormElement>) {
+  async function deposit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = Number(amount);
     const digits = phone.replace(/\D/g, "");
