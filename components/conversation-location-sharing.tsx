@@ -6,7 +6,6 @@ import { ChevronDown, Clock3, LoaderCircle, MapPin, MessageCircle, Navigation, P
 import { createClient } from "@/lib/supabase/client";
 import LocationMapPicker from "@/components/location-map-picker";
 
-type Pin = { id: string; label: string; landmark: string; latitude: number; longitude: number; created_by: string; created_at: string };
 type LiveLocation = { conversation_id: string; user_id: string; latitude: number; longitude: number; expires_at: string; updated_at: string };
 
 function mapEmbed(latitude: number, longitude: number) {
@@ -52,7 +51,6 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
   conversationId: string; userId: string; otherUserId: string; otherName: string; isBuyer: boolean; unlocked: boolean; sellerPhone: string | null;
 }) {
   const [expanded, setExpanded] = useState(false);
-  const [pins, setPins] = useState<Pin[]>([]);
   const [live, setLive] = useState<LiveLocation[]>([]);
   const [label, setLabel] = useState("");
   const [landmark, setLandmark] = useState("");
@@ -71,12 +69,10 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
     const db = createClient();
     if (!db) return;
     const now = new Date().toISOString();
-    const [pinResult, liveResult] = await Promise.all([
-      db.from("conversation_location_pins").select("id,label,landmark,latitude,longitude,created_by,created_at").eq("conversation_id", conversationId).order("created_at", { ascending: false }).limit(20),
-      db.from("conversation_live_locations").select("conversation_id,user_id,latitude,longitude,expires_at,updated_at").eq("conversation_id", conversationId).gt("expires_at", now),
-    ]);
-    if (!pinResult.error && pinResult.data) setPins(pinResult.data as Pin[]);
-    if (!liveResult.error && liveResult.data) setLive(liveResult.data as LiveLocation[]);
+    const { data, error: liveError } = await db.from("conversation_live_locations")
+      .select("conversation_id,user_id,latitude,longitude,expires_at,updated_at")
+      .eq("conversation_id", conversationId).gt("expires_at", now);
+    if (!liveError && data) setLive(data as LiveLocation[]);
   }, [conversationId]);
 
   useEffect(() => {
@@ -85,7 +81,6 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
     const db = createClient();
     if (!db) return;
     const channel = db.channel("edusoko-location-sharing:" + conversationId)
-      .on("postgres_changes", { event: "*", schema: "public", table: "conversation_location_pins", filter: "conversation_id=eq." + conversationId }, () => { void loadLocations(); })
       .on("postgres_changes", { event: "*", schema: "public", table: "conversation_live_locations", filter: "conversation_id=eq." + conversationId }, () => { void loadLocations(); })
       .subscribe();
     const refresh = window.setInterval(() => { void loadLocations(); }, 15000);
@@ -283,7 +278,7 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
               {activeOther && <div className="conversation-live-other"><div><span><i/> {otherName} is sharing live location</span><small>Updated {new Date(activeOther.updated_at).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })} · expires {new Date(activeOther.expires_at).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}</small></div><div className="conversation-location-map"><iframe title={otherName + " live location"} src={mapEmbed(activeOther.latitude, activeOther.longitude)} loading="lazy" referrerPolicy="no-referrer"/><a href={mapLink(activeOther.latitude, activeOther.longitude)} target="_blank" rel="noreferrer">Open live location in map ↗</a></div></div>}
               {activeMine && <small className="conversation-location-expiry"><Clock3 size={13}/> Sharing expires at {new Date(activeMine.expires_at).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}.</small>}
             </div>
-            {pins.length > 0 && <div className="conversation-location-pins"><div className="conversation-share-section-heading"><MapPin size={16}/><b>Shared pickup pins</b></div>{pins.map(pin => <article key={pin.id}><div><b>{pin.label}</b>{pin.landmark && <span>{pin.landmark}</span>}<small>{pin.created_by === userId ? "Shared by you" : "Shared by " + otherName}</small>{pin.created_by === userId && <button type="button" className="conversation-location-remove" disabled={busy} onClick={() => void removePin(pin.id)}><Trash2 size={12}/> Remove pin</button>}</div><div className="conversation-location-map"><iframe title={pin.label + " map"} src={mapEmbed(pin.latitude, pin.longitude)} loading="lazy" referrerPolicy="no-referrer"/><a href={mapLink(pin.latitude, pin.longitude)} target="_blank" rel="noreferrer">Open directions in map ↗</a></div></article>)}</div>}
+
             {notice && <p className="conversation-location-notice" role="status">{notice}</p>}
             {error && <p className="conversation-location-error" role="alert">{error}<button type="button" onClick={() => setError("")} aria-label="Dismiss"><X size={13}/></button></p>}
           </div>
