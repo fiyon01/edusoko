@@ -44,7 +44,7 @@ export default function WalletPanel({ initialBalance, entries }: { initialBalanc
   async function deposit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = Number(amount);
-    const digits = phone.replace(/\\D/g, "");
+    const digits = phone.replace(/\D/g, "");
     if (!Number.isSafeInteger(value) || value < 50 || value > 50000) {
       setError("Enter an amount between KSh 50 and KSh 50,000."); return;
     }
