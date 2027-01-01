@@ -48,7 +48,7 @@ export default function WalletPanel({ initialBalance, entries }: { initialBalanc
     if (!Number.isSafeInteger(value) || value < 50 || value > 50000) {
       setError("Enter an amount between KSh 50 and KSh 50,000."); return;
     }
-    if (!/^(?:254[17]\\d{8}|0[17]\\d{8}|[17]\\d{8})$/.test(digits)) {
+    if (!/^(?:254[17]\d{8}|0[17]\d{8}|[17]\d{8})$/.test(digits)) {
       setError("Enter a valid Safaricom number."); return;
     }
     setBusy(true); setError(""); setMessage("");
