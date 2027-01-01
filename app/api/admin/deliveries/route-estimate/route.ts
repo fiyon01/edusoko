@@ -142,15 +142,18 @@ export async function POST(request: Request) {
       .filter((distance) => Number.isFinite(distance) && distance >= 0);
     return distances.length ? Math.min(...distances) : null;
   }).filter((distance): distance is number => distance !== null);
-  const maximumSnapDistanceMetres = snapDistancesMetres.length === 2
-    ? Math.max(...snapDistancesMetres)
-    : null;
+  const snappingComplete = locateResults.length === 2 && snapDistancesMetres.length === 2;
+  const endpointRoadMatchMissing = locateResults.length === 2 && snapDistancesMetres.length !== 2;
+  const maximumSnapDistanceMetres = snappingComplete ? Math.max(...snapDistancesMetres) : null;
 
   let confidence: "high" | "medium" | "low" = "low";
   const confidenceReasons: string[] = [];
-  if (detourRatio >= 0.98 && detourRatio <= 1.9 && (maximumSnapDistanceMetres == null || maximumSnapDistanceMetres <= 200)) {
-    confidence = maximumSnapDistanceMetres == null ? "medium" : "high";
-    confidenceReasons.push("Road route is proportionate to the direct GPS distance.");
+  if (endpointRoadMatchMissing) {
+    confidence = "low";
+    confidenceReasons.push("One or both GPS pins did not snap to a motorcycle-accessible mapped road.");
+  } else if (snappingComplete && detourRatio >= 0.98 && detourRatio <= 1.9 && maximumSnapDistanceMetres != null && maximumSnapDistanceMetres <= 200) {
+    confidence = "high";
+    confidenceReasons.push("Both pins snap close to the motorcycle road graph and the route detour is proportionate.");
   } else if (detourRatio <= 2.6 && (maximumSnapDistanceMetres == null || maximumSnapDistanceMetres <= 600)) {
     confidence = "medium";
     confidenceReasons.push("Route is plausible but needs an administrator map check.");
@@ -160,8 +163,8 @@ export async function POST(request: Request) {
   if (maximumSnapDistanceMetres != null && maximumSnapDistanceMetres > 200) {
     confidenceReasons.push("One or both GPS pins are not close to the mapped road network.");
   }
-  if (maximumSnapDistanceMetres == null) {
-    confidenceReasons.push("The routing provider did not return endpoint snap distances.");
+  if (!snappingComplete && !endpointRoadMatchMissing) {
+    confidenceReasons.push("Endpoint snapping details were unavailable; confidence is capped at medium.");
   }
 
   const pickupCell = getGeoMeshCell(start.latitude, start.longitude);
