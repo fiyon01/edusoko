@@ -10,6 +10,8 @@ type RouteLocation = {
   longitude: number;
 };
 
+type LocateResponse = Array<{ edges?: Array<{ distance?: number }> | null }>;
+
 type ValhallaResponse = {
   trip?: {
     summary?: { length?: number; time?: number };
@@ -108,10 +110,41 @@ export async function POST(request: Request) {
   }
 
   const detourRatio = roadDistanceKm / straightLineDistanceKm;
-  const snapDistancesMetres = (route.trip?.locations || [])
-    .map((location) => Number(location.distance))
-    .filter((distance) => Number.isFinite(distance) && distance >= 0);
-  const maximumSnapDistanceMetres = snapDistancesMetres.length ? Math.max(...snapDistancesMetres) : null;
+  let locateResults: LocateResponse = [];
+  try {
+    const locateResponse = await fetch(`${baseUrl}/locate`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Client-Id": "edusoko.co.ke",
+      },
+      body: JSON.stringify({
+        verbose: true,
+        locations: [
+          { lat: start.latitude, lon: start.longitude },
+          { lat: end.latitude, lon: end.longitude },
+        ],
+        costing: "motorcycle",
+        costing_options: {
+          motorcycle: { use_highways: 0.35, use_trails: 0 },
+        },
+      }),
+      signal: AbortSignal.timeout(10_000),
+      cache: "no-store",
+    });
+    if (locateResponse.ok) locateResults = await locateResponse.json() as LocateResponse;
+  } catch {
+    // Route remains usable, but confidence is reduced when snap distances are unavailable.
+  }
+  const snapDistancesMetres = locateResults.map((location) => {
+    const distances = (location.edges || [])
+      .map((edge) => Number(edge.distance))
+      .filter((distance) => Number.isFinite(distance) && distance >= 0);
+    return distances.length ? Math.min(...distances) : null;
+  }).filter((distance): distance is number => distance !== null);
+  const maximumSnapDistanceMetres = snapDistancesMetres.length === 2
+    ? Math.max(...snapDistancesMetres)
+    : null;
 
   let confidence: "high" | "medium" | "low" = "low";
   const confidenceReasons: string[] = [];
