@@ -98,9 +98,8 @@ begin
     update public.delivery_requests
       set delivery_payment_status='paid',delivery_payment_reference=a.reference,
           delivery_payment_paid_at=now(),status=case when seller_package_ready_at is not null then 'ready_for_assignment' else 'awaiting_seller_ready' end,updated_at=now()
-      where id=a.delivery_request_id and status='awaiting_payment'
-        and quote_kes=a.amount_kes and buyer_quote_accepted_at is not null
-        and seller_quote_accepted_at is not null and buyer_id=a.payer_id;
+      where id=a.delivery_request_id and status in ('awaiting_payment','awaiting_seller_ready')
+        and quote_kes=a.amount_kes and buyer_quote_accepted_at is not null and buyer_id=a.payer_id;
     get diagnostics updated_count = row_count;
     if updated_count=0 and not exists(
       select 1 from public.delivery_requests
@@ -182,7 +181,7 @@ begin
     if delivery.delivery_payment_status='pending' then
       return jsonb_build_object('status','payment_pending','balance_kes',current_balance);
     end if;
-    if delivery.status<>'awaiting_payment' or delivery.quote_kes is null or delivery.buyer_quote_accepted_at is null or delivery.seller_quote_accepted_at is null then
+    if delivery.status not in ('awaiting_payment','awaiting_seller_ready') or delivery.quote_kes is null or delivery.buyer_quote_accepted_at is null then
       raise exception 'Both participants must accept the delivery quote before payment.';
     end if;
     amount:=delivery.quote_kes;
