@@ -166,6 +166,18 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
         p_conversation_id: conversationId, p_latitude: lat, p_longitude: lng, p_duration_minutes: Number(duration),
       });
       if (rpcError) throw new Error(rpcError.message);
+      const messageBytes = new Uint8Array(16);
+      crypto.getRandomValues(messageBytes);
+      messageBytes[6] = (messageBytes[6] & 15) | 64;
+      messageBytes[8] = (messageBytes[8] & 63) | 128;
+      const messageHex = Array.from(messageBytes, value => value.toString(16).padStart(2, "0")).join("");
+      const clientMessageId = messageHex.slice(0, 8) + "-" + messageHex.slice(8, 12) + "-" + messageHex.slice(12, 16) + "-" + messageHex.slice(16, 20) + "-" + messageHex.slice(20);
+      const { error: messageError } = await db.rpc("send_conversation_message", {
+        p_conversation_id: conversationId,
+        p_body: "📍 I'm sharing my live location for " + duration + " minutes. Open the live location card in this conversation to follow my updates.",
+        p_client_message_id: clientMessageId,
+      });
+      if (messageError) setError("Live location is active, but the chat notification could not be sent. The other person can still see it when they open this conversation.");
       setTracking(true); lastUpdate.current = Date.now();
       if (expiryTimer.current !== null) window.clearTimeout(expiryTimer.current);
       expiryTimer.current = window.setTimeout(() => {
@@ -216,6 +228,7 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
   const sellerWhatsapp = sellerPhone ? whatsappPhone(sellerPhone) : null;
   const activeOther = live.find(item => item.user_id === otherUserId);
   const activeMine = live.find(item => item.user_id === userId);
+  const otherLocationStale = Boolean(activeOther && Date.now() - new Date(activeOther.updated_at).getTime() > 30000);
   return <>
     <button type="button" className="conversation-share-tools-trigger" onClick={() => setExpanded(true)} aria-haspopup="dialog">
       <span className="conversation-share-tools-trigger-icon"><MapPin size={17}/></span>
@@ -225,7 +238,7 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
     {(activeMine || tracking || activeOther) && <div className="conversation-live-chat-status" role="status">
       <div className="conversation-live-chat-status-heading"><Radio size={16}/><b>{activeOther ? otherName + " is sharing live location" : "You're sharing your live location"}</b></div>
       {activeOther && <>
-        <p>Last update: {new Date(activeOther.updated_at).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}. Live updates depend on the sender keeping this page open.</p>
+        <p>{otherLocationStale ? "Updates appear paused. " : "Last update: "}{new Date(activeOther.updated_at).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}. The sender must keep this page open for updates.</p>
         <div className="conversation-live-chat-map"><iframe title={otherName + " live location"} src={mapEmbed(activeOther.latitude, activeOther.longitude)} loading="lazy" referrerPolicy="no-referrer"/><a href={mapLink(activeOther.latitude, activeOther.longitude)} target="_blank" rel="noreferrer">Open live location in maps</a></div>
       </>}
       {activeMine && <p>Your location is shared while this page stays open. It expires at {new Date(activeMine.expires_at).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}.</p>}
