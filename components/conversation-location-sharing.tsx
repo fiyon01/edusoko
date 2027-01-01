@@ -139,13 +139,20 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
     }
     const db = createClient(); if (!db) return;
     setBusy(true); setError(""); setNotice("");
-    const { error: rpcError } = await db.rpc("share_conversation_location_pin", {
-      p_conversation_id: conversationId, p_label: label.trim(), p_landmark: landmark.trim(), p_latitude: lat, p_longitude: lng,
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 15) | 64;
+    bytes[8] = (bytes[8] & 63) | 128;
+    const hex = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
+    const clientMessageId = hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" + hex.slice(12, 16) + "-" + hex.slice(16, 20) + "-" + hex.slice(20);
+    const { error: rpcError } = await db.rpc("share_conversation_location_pin_and_message", {
+      p_conversation_id: conversationId, p_label: label.trim(), p_landmark: landmark.trim(),
+      p_latitude: lat, p_longitude: lng, p_client_message_id: clientMessageId,
     });
     setBusy(false);
     if (rpcError) { setError(rpcError.message); return; }
     setLabel(""); setLandmark(""); setLatitude(""); setLongitude("");
-    setNotice("Pinned location shared in this conversation.");
+    setExpanded(false);
     await loadLocations();
   }
 
@@ -235,7 +242,7 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
             <div className="conversation-share-section-heading"><MapPin size={16}/><b>Share a pickup location</b></div>
             {isBuyer && <button type="button" className="conversation-location-ask" disabled={busy} onClick={() => void askForPickupLocation()}>{busy ? <LoaderCircle size={14}/> : <MessageCircle size={14}/>} Ask seller for their pickup pin</button>}
             <form className="conversation-location-pin-form" onSubmit={sharePin}>
-              <p className="conversation-share-helper">The easiest way is to share where you are now. You can check the pin, add directions and share it when you&apos;re ready.</p>
+              <p className="conversation-share-helper">Choose your pickup point. It will be sent directly into this conversation so the other person can open directions.</p>
               <button type="button" className="conversation-location-current conversation-location-current-primary" disabled={busy} onClick={() => void getMyLocation()}>{busy ? <LoaderCircle size={18}/> : <Navigation size={18}/>} <span><b>Use my current location</b><small>Find your position with GPS</small></span></button>
               <label>Location name<input value={label} onChange={e => setLabel(e.target.value)} maxLength={120} placeholder="e.g. South B, near Hazina Estate" required/></label>
               <label>Landmark or directions <span>(optional)</span><input value={landmark} onChange={e => setLandmark(e.target.value)} maxLength={240} placeholder="e.g. Opposite the main gate"/></label>
@@ -245,7 +252,7 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
                 <LocationMapPicker latitude={latitude && Number.isFinite(Number(latitude)) ? Number(latitude) : null} longitude={longitude && Number.isFinite(Number(longitude)) ? Number(longitude) : null} onChange={(nextLatitude, nextLongitude) => { setLatitude(nextLatitude.toFixed(6)); setLongitude(nextLongitude.toFixed(6)); }} onPlaceSelect={place => { if (!label.trim() || label === "My current location") setLabel(place); }}/>
                 <details className="conversation-location-manual-coordinates"><summary>Enter coordinates manually</summary><div className="conversation-location-coordinates"><label>Latitude<input inputMode="decimal" value={latitude} onChange={e => setLatitude(e.target.value)} placeholder="-1.2864" required/></label><label>Longitude<input inputMode="decimal" value={longitude} onChange={e => setLongitude(e.target.value)} placeholder="36.8172" required/></label></div></details>
               </details>
-              <button type="submit" className="conversation-location-share-button" disabled={busy || label.trim().length < 3 || !latitude || !longitude}>{busy ? <LoaderCircle size={15}/> : <MapPin size={15}/>} Share pickup pin</button>
+              <button type="submit" className="conversation-location-share-button" disabled={busy || label.trim().length < 3 || !latitude || !longitude}>{busy ? <LoaderCircle size={15}/> : <MapPin size={15}/>} Send pickup location in chat</button>
             </form>
             <div className="conversation-live-share">
               <div className="conversation-share-section-heading"><Radio size={16}/><b>Temporary live location</b></div>
