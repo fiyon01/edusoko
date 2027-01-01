@@ -214,7 +214,7 @@ export default function ConnectionFeeUnlock({
             ) : currentPaid ? (
               <div className="connection-unlock-seller-note">
                 <CheckCircle2 size={16} />
-                <span>{sellerPaid ? "Both payments confirmed." : "Your KSh 35 is confirmed. Waiting for the seller."}</span>
+                <span>{state?.is_unlocked ? "Both payments confirmed." : "Your KSh 35 is confirmed. Waiting for the other member."}</span>
                 {coverSellerAvailable && (
                   <div className="connection-unlock-cover-seller">
                     <label htmlFor="connection-cover-phone">Cover seller&apos;s KSh 35</label>
