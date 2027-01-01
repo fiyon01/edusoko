@@ -59,6 +59,12 @@ alter table public.connection_fee_payments
 -- including when wallet and direct M-Pesa requests race.
 drop index if exists public.connection_fee_one_paid_per_payer_conversation;
 drop index if exists public.connection_fee_one_open_attempt_per_payer_conversation;
+update public.connection_fee_payments pending
+  set status='failed',result_description='Superseded by an already confirmed connection payment.',updated_at=now()
+  where pending.status in ('pending','initiated') and exists (
+    select 1 from public.connection_fee_payments paid
+    where paid.payer_id=pending.payer_id and paid.conversation_id=pending.conversation_id and paid.status='paid'
+  );
 create unique index if not exists connection_fee_one_active_or_paid_per_payer_conversation
   on public.connection_fee_payments(payer_id,conversation_id)
   where status in ('pending','initiated','paid');
