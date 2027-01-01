@@ -67,14 +67,19 @@ export async function POST(request: Request) {
     const body = await request.json();
     purpose = String(body.purpose || "");
     const phone = normalizePhone(String(body.phone || ""));
-    if (purpose !== "connection_fee" && purpose !== "delivery_fee") return json("Choose a valid payment purpose.");
-    if (purpose === "delivery_fee" && !phone) return json("Enter a valid Safaricom number, e.g. 0712345678.");
+    if (!["connection_fee", "delivery_fee", "wallet_deposit"].includes(purpose)) return json("Choose a valid payment purpose.");
+    if (purpose !== "connection_fee" && !phone) return json("Enter a valid Safaricom number, e.g. 0712345678.");
     const admin = adminClient();
 
     let amountKes = 0;
     let connectionPaymentId: string | null = null;
 
-    if (purpose === "connection_fee") {
+    if (purpose === "wallet_deposit") {
+      amountKes = Number(body.amountKes);
+      if (!Number.isSafeInteger(amountKes) || amountKes < 50 || amountKes > 50000) {
+        return json("Enter a wallet deposit between KSh 50 and KSh 50,000.");
+      }
+    } else if (purpose === "connection_fee") {
       const conversationId = String(body.conversationId || "");
       if (!/^[0-9a-f-]{36}$/i.test(conversationId)) return json("Invalid conversation.");
       const { data: conversation } = await supabase.from("conversations")
