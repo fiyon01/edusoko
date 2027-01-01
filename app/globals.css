@@ -3846,3 +3846,52 @@ a { color: inherit; text-decoration: none; }
 .connection-unlock-credit-note>span{display:grid;gap:3px}
 .connection-unlock-credit-note b{font-size:12px}
 .connection-unlock-credit-note small{font-size:11px;line-height:1.45;color:#536d59}
+
+
+/* EduSoko Wallet */
+.seller-header-wallet{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 10px;border:1px solid #dfe9e1;border-radius:9px;background:#f7faf7;color:#174b3a;text-decoration:none;font-size:11px;font-weight:800;white-space:nowrap}
+.seller-header-wallet:hover,.seller-header-wallet.is-active{border-color:#a9c9b1;background:#eaf2eb}
+.seller-header-wallet span{font-variant-numeric:tabular-nums}
+.edu-wallet-dashboard-link{display:flex;align-items:center;justify-content:space-between;gap:18px;color:inherit;text-decoration:none}
+.edu-wallet-dashboard-link h2{margin:5px 0;font-size:22px;color:var(--navy)}
+.edu-wallet-dashboard-link p{margin:0 0 6px;color:#6e7c72;font-size:12px;line-height:1.55}
+.edu-wallet-dashboard-link small{color:#6d8172;font-size:11px}
+.edu-wallet-layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px;align-items:start}
+.edu-wallet-balance-card{display:grid;gap:9px;padding:24px}
+.edu-wallet-balance-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:#eaf2eb;color:#174b3a}
+.edu-wallet-balance-card>strong{color:var(--navy);font-size:clamp(32px,4vw,46px);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.edu-wallet-balance-card p,.edu-wallet-deposit-card>p{margin:0;color:#6f7e73;font-size:12px;line-height:1.65}
+.edu-wallet-balance-card>small{padding-top:11px;border-top:1px solid #e9eee9;color:#718078;font-size:10px;line-height:1.55}
+.edu-wallet-deposit-card{padding:22px}
+.edu-wallet-deposit-card form{display:grid;gap:13px;margin-top:17px}
+.edu-wallet-deposit-card label{display:grid;gap:6px;color:#354b3c;font-size:11px;font-weight:800}
+.edu-wallet-deposit-card input{width:100%;min-height:43px;padding:10px 12px;border:1px solid #dce6de;border-radius:9px;background:#fff;color:#20372b;font:inherit;font-size:13px}
+.edu-wallet-quick-amounts{display:flex;flex-wrap:wrap;gap:7px}
+.edu-wallet-quick-amounts button{padding:7px 10px;border:1px solid #dce6de;border-radius:8px;background:#fff;color:#47604d;font-size:10px;font-weight:750}
+.edu-wallet-quick-amounts button.is-selected{border-color:#174b3a;background:#eaf2eb;color:#174b3a}
+.edu-wallet-primary{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 14px;border:0;border-radius:9px;background:#174b3a;color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+.edu-wallet-primary:disabled{opacity:.65;cursor:wait}
+.edu-wallet-spinner{animation:edu-wallet-spin 1s linear infinite}
+@keyframes edu-wallet-spin{to{transform:rotate(360deg)}}
+.edu-wallet-message,.edu-wallet-error{display:flex;align-items:flex-start;gap:8px;margin:13px 0 0;padding:11px;border-radius:9px;font-size:11px;line-height:1.5}
+.edu-wallet-message{background:#f0f7f1;color:#285c39}.edu-wallet-error{background:#fff2f0;color:#a33226}
+.edu-wallet-history{grid-column:1/-1;padding:22px}
+.edu-wallet-empty{margin:0;color:#748078;font-size:12px}
+.edu-wallet-ledger{display:grid}
+.edu-wallet-ledger article{display:flex;align-items:center;gap:11px;padding:13px 0;border-bottom:1px solid #edf0ed}
+.edu-wallet-ledger article:last-child{border-bottom:0}
+.edu-wallet-ledger article>span{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:10px;background:#edf5ee;font-weight:900}
+.edu-wallet-ledger article>span.is-debit{background:#fff3e9}
+.edu-wallet-ledger article>div{display:grid;gap:3px;min-width:0;flex:1}
+.edu-wallet-ledger article b{color:#2c4132;font-size:11px}
+.edu-wallet-ledger article small{color:#849087;font-size:10px}
+.edu-wallet-ledger article strong{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.edu-wallet-ledger .is-credit{color:#187044}.edu-wallet-ledger .is-debit{color:#a15b2c}
+.edu-wallet-heading{margin:4px 0 22px}
+.edu-wallet-heading h1{margin:5px 0;color:var(--navy);font-size:clamp(28px,4vw,38px);letter-spacing:-.035em}
+.edu-wallet-heading p{margin:0;color:#718078;font-size:13px;line-height:1.6}
+.edu-wallet-footnote{display:flex;align-items:flex-start;gap:8px;margin:17px 0;color:#718078;font-size:11px;line-height:1.6}
+.edu-wallet-footnote svg{flex:0 0 auto;color:#174b3a}
+.edu-wallet-service-choice{margin:10px 0}
+.edu-wallet-service-choice a,.delivery-waiting-note a,.connection-unlock-message a{color:#176b48;font-weight:800}
+@media(max-width:760px){.edu-wallet-layout{grid-template-columns:1fr}.edu-wallet-history{grid-column:auto}.edu-wallet-dashboard-link{align-items:flex-start;flex-direction:column}.seller-header-wallet{min-height:32px;padding:0 7px}.seller-header-wallet span{max-width:90px;overflow:hidden;text-overflow:ellipsis}.edu-wallet-deposit-card,.edu-wallet-history{padding:16px}}
