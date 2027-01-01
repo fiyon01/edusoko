@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown, Clock3, LoaderCircle, MapPin, MessageCircle, Navigation, Phone, Radio, ShieldCheck, StopCircle, Trash2, X } from "lucide-react";
+import { ChevronDown, Clock3, LoaderCircle, MapPin, MessageCircle, Navigation, Phone, Radio, StopCircle, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import LocationMapPicker from "@/components/location-map-picker";
 
@@ -208,19 +208,25 @@ export default function ConversationLocationSharing({ conversationId, userId, ot
             <div className="conversation-share-section-heading"><Phone size={16}/><b>Contact the seller</b><span>Private</span></div>
             <div className="conversation-contact-card">
               <div><span className="conversation-contact-icon"><Phone size={16}/></span><span><b>Seller phone number</b><small>{sellerPhone || "The seller has not added a phone number."}</small></span></div>
-              {sellerPhone && <a href={"tel:" + sellerPhone}>Call seller</a>}
-              {isBuyer && sellerWhatsapp && <a href={"https://wa.me/" + sellerWhatsapp + "?text=" + encodeURIComponent("Hi, I found your listing on EduSoko. I would like to discuss the item and arrange collection.")} target="_blank" rel="noopener noreferrer" onClick={() => { const db = createClient(); if (db) void db.rpc("notify_whatsapp_contact_opened", { p_conversation_id: conversationId }); }}>Open WhatsApp</a>}
+              <div className="conversation-contact-actions">
+                {sellerPhone && <a href={"tel:" + sellerPhone}>Call seller</a>}
+                {isBuyer && sellerWhatsapp && <a href={"https://wa.me/" + sellerWhatsapp + "?text=" + encodeURIComponent("Hi, I found your listing on EduSoko. I would like to discuss the item and arrange collection.")} target="_blank" rel="noopener noreferrer" onClick={() => { const db = createClient(); if (db) void db.rpc("notify_whatsapp_contact_opened", { p_conversation_id: conversationId }); }}>Open WhatsApp</a>}
+              </div>
               {isBuyer && sellerWhatsapp && <small className="conversation-whatsapp-note">WhatsApp opens a prefilled draft. Review it and press Send in WhatsApp yourself.</small>}
             </div>
             <div className="conversation-share-section-heading"><MapPin size={16}/><b>Share a pickup location</b></div>
             {isBuyer && <button type="button" className="conversation-location-ask" disabled={busy} onClick={() => void askForPickupLocation()}>{busy ? <LoaderCircle size={14}/> : <MessageCircle size={14}/>} Ask seller for their pickup pin</button>}
             <form className="conversation-location-pin-form" onSubmit={sharePin}>
-              <p className="conversation-share-helper">Choose a place on the map, search for a landmark, or use your current GPS location. Add a short name so the other person knows where to meet.</p>
+              <p className="conversation-share-helper">The easiest way is to share where you are now. You can check the pin, add directions and share it when you&apos;re ready.</p>
+              <button type="button" className="conversation-location-current conversation-location-current-primary" disabled={busy} onClick={() => void getMyLocation()}>{busy ? <LoaderCircle size={18}/> : <Navigation size={18}/>} <span><b>Use my current location</b><small>Find your position with GPS</small></span></button>
               <label>Location name<input value={label} onChange={e => setLabel(e.target.value)} maxLength={120} placeholder="e.g. South B, near Hazina Estate" required/></label>
               <label>Landmark or directions <span>(optional)</span><input value={landmark} onChange={e => setLandmark(e.target.value)} maxLength={240} placeholder="e.g. Opposite the main gate"/></label>
-              <button type="button" className="conversation-location-current" disabled={busy} onClick={() => void getMyLocation()}>{busy ? <LoaderCircle size={15}/> : <Navigation size={15}/>} Use my current location</button>
-              <LocationMapPicker latitude={latitude && Number.isFinite(Number(latitude)) ? Number(latitude) : null} longitude={longitude && Number.isFinite(Number(longitude)) ? Number(longitude) : null} onChange={(nextLatitude, nextLongitude) => { setLatitude(nextLatitude.toFixed(6)); setLongitude(nextLongitude.toFixed(6)); }} onPlaceSelect={place => { if (!label.trim() || label === "My current location") setLabel(place); }}/>
-              <details className="conversation-location-manual-coordinates"><summary>Enter coordinates manually</summary><div className="conversation-location-coordinates"><label>Latitude<input inputMode="decimal" value={latitude} onChange={e => setLatitude(e.target.value)} placeholder="-1.2864" required/></label><label>Longitude<input inputMode="decimal" value={longitude} onChange={e => setLongitude(e.target.value)} placeholder="36.8172" required/></label></div></details>
+              <details className="conversation-location-alternatives">
+                <summary>Choose a different place or search for a landmark</summary>
+                <p>Search for an estate, road or building, or move the map until the pin is at the right spot.</p>
+                <LocationMapPicker latitude={latitude && Number.isFinite(Number(latitude)) ? Number(latitude) : null} longitude={longitude && Number.isFinite(Number(longitude)) ? Number(longitude) : null} onChange={(nextLatitude, nextLongitude) => { setLatitude(nextLatitude.toFixed(6)); setLongitude(nextLongitude.toFixed(6)); }} onPlaceSelect={place => { if (!label.trim() || label === "My current location") setLabel(place); }}/>
+                <details className="conversation-location-manual-coordinates"><summary>Enter coordinates manually</summary><div className="conversation-location-coordinates"><label>Latitude<input inputMode="decimal" value={latitude} onChange={e => setLatitude(e.target.value)} placeholder="-1.2864" required/></label><label>Longitude<input inputMode="decimal" value={longitude} onChange={e => setLongitude(e.target.value)} placeholder="36.8172" required/></label></div></details>
+              </details>
               <button type="submit" className="conversation-location-share-button" disabled={busy || label.trim().length < 3 || !latitude || !longitude}>{busy ? <LoaderCircle size={15}/> : <MapPin size={15}/>} Share pickup pin</button>
             </form>
             <div className="conversation-live-share">
