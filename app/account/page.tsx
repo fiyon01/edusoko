@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, Bell, CheckCircle2, CircleAlert, Clock3, Gift, Handshake, MessageCircle, Plus, ReceiptText, ShieldCheck, Store, UserRound, WalletCards } from "lucide-react";
+import { ArrowRight, Bell, CheckCircle2, CircleAlert, Clock3, Gift, Handshake, MessageCircle, Plus, ReceiptText, ShieldCheck, Store, UserRound } from "lucide-react";
 import SellerWorkspaceNav from "@/components/seller-workspace-nav";
 import ShareSellerPageButton from "@/components/share-seller-page-button";
 import MarketplaceSearch from "@/components/marketplace-search";
@@ -18,7 +18,7 @@ export default async function AccountPage(){
  if(!supabase)return <main className="account-page"><div className="account-card"><h1>Account setup pending</h1><p>Connect the Supabase project to activate account sessions.</p><Link href="/">Back to EduSoko</Link></div></main>;
  const {data:{user}}=await supabase.auth.getUser();
  if(!user)redirect("/login?next=/account");
- const [{data:profile},{data:seller},{data:heroSettings},{data:offerBanners},{data:salesSummaryRows},{count:giveawayRequestCount},{data:activity},{data:buyerConversationRows},{count:buyerPurchaseCount},{count:buyerGiveawayCount},{data:connectionCreditBalance},{data:walletCashBalance}]=await Promise.all([
+ const [{data:profile},{data:seller},{data:heroSettings},{data:offerBanners},{data:salesSummaryRows},{count:giveawayRequestCount},{data:activity},{data:buyerConversationRows},{count:buyerPurchaseCount},{count:buyerGiveawayCount}]=await Promise.all([
   supabase.from("profiles").select("full_name").eq("id",user.id).maybeSingle(),
   supabase.from("seller_profiles").select("display_name,seller_type,public_location,status,bio,pickup_available,delivery_available,public_slug,store_enabled,store_name").eq("user_id",user.id).maybeSingle(),
   supabase.from("marketplace_homepage_settings").select("hero_image_url,hero_headline,hero_description,hero_cta_label,hero_cta_url").eq("id",true).maybeSingle(),
@@ -29,8 +29,6 @@ export default async function AccountPage(){
   supabase.from("conversations").select("id,buyer_last_read_at,last_message_at,last_message_sender_id").eq("buyer_id",user.id),
   supabase.from("marketplace_transactions").select("id",{count:"exact",head:true}).eq("buyer_id",user.id),
   supabase.from("giveaway_requests").select("id",{count:"exact",head:true}).eq("requester_id",user.id),
-  supabase.rpc("connection_fee_credit_balance"),
-  supabase.rpc("edu_wallet_balance")
  ]);
  const {data:badgeRows}=await supabase.rpc("get_member_activity_badges",{p_user_id:user.id});
  const memberBadges=(badgeRows||[]) as MemberBadge[];
@@ -48,8 +46,6 @@ export default async function AccountPage(){
   buyerProducts = candidates||[];
   recommendedProducts = rankRecommendedProducts(buyerProducts,signals||[],6);
  }
- const connectionCreditsKes=Number(connectionCreditBalance||0);
- const walletCashKes=Number(walletCashBalance||0);
  const name=profile?.full_name||user.user_metadata?.full_name||user.email?.split("@")[0]||"there";
  const isSeller=Boolean(seller),sellerStatus=seller?.status||"not_started";
  const checks=[Boolean(seller?.display_name),Boolean(seller?.public_location),Boolean(seller?.bio&&seller.bio.trim().length>=30),seller?.pickup_available===true||seller?.delivery_available===true,Boolean(user.email_confirmed_at)];
@@ -61,7 +57,6 @@ export default async function AccountPage(){
   <SellerWorkspaceNav userId={user.id} isSeller={isSeller} active="overview"/>
   <div className="seller-dashboard-main seller-overview-main">
    {isSeller&&<div className="seller-overview-heading"><div><span className="seller-dashboard-eyebrow">YOUR SELLER WORKSPACE</span><h1>Good to see you, {name.split(" ")[0]}.</h1></div><div className="seller-overview-heading-actions">{seller?.public_slug&&<ShareSellerPageButton slug={seller.public_slug} storeEnabled={Boolean(seller.store_enabled)} />}<span className={sellerStatus==="suspended"?"seller-status-chip is-warning":"seller-status-chip"}><i/>{sellerStatus==="suspended"?"Account restricted":sellerStatus==="approved"?"Ready to sell":"Profile in progress"}</span></div></div>}
-   <Link href="/account/wallet" className="seller-dashboard-card connection-credit-dashboard-card edu-wallet-dashboard-link" aria-label="Open EduSoko Wallet"><div><span className="seller-dashboard-eyebrow">YOUR EDU SOKO WALLET</span><h2>KSh {walletCashKes.toLocaleString("en-KE")} available cash</h2><p>Use deposited funds for connection fees and delivery services. Add money or review your wallet activity.</p><small>Separate reusable connection credits: KSh {connectionCreditsKes.toLocaleString("en-KE")}</small></div><span className="seller-profile-edit-link">Manage wallet <ArrowRight size={14}/></span></Link>
    {!isSeller?<><BuyerMarketplaceHome products={buyerProducts} recommendations={recommendedProducts} personalised={hasPersonalSignals} heroSettings={heroSettings||null} offerBanners={offerBanners||[]}/><MemberBadges badges={memberBadges}/></>:<>
     <MemberBadges badges={memberBadges}/><section className="seller-metrics-grid seller-overview-metrics" aria-label="Seller sales and activity">
      <article className="seller-metric seller-metric-earnings"><span><WalletCards size={15}/> Confirmed sales value</span><b>{salesSummary?"KSh "+Number(salesSummary.confirmed_sales_total).toLocaleString("en-KE"):"—"}</b><small>{salesSummary?.confirmed_sales_count??"—"} sales · payment receipt confirmed by seller</small><Link href="/account/transactions">View transactions <ArrowRight size={13}/></Link></article>

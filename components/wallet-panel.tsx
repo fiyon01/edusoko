@@ -5,9 +5,10 @@ import { ArrowDownToLine, CheckCircle2, Clock3, LoaderCircle, WalletCards } from
 import { useRouter } from "next/navigation";
 
 type Entry = { id: string; entry_type: string; direction: string; amount_kes: number; balance_after_kes: number; description: string; created_at: string };
-export default function WalletPanel({ initialBalance, entries }: { initialBalance: number; entries: Entry[] }) {
+export default function WalletPanel({ initialBalance, initialConnectionCredits, entries }: { initialBalance: number; initialConnectionCredits: number; entries: Entry[] }) {
   const router = useRouter();
   const [balance, setBalance] = useState(initialBalance);
+  const [connectionCredits] = useState(initialConnectionCredits);
   const [amount, setAmount] = useState("500");
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
@@ -73,7 +74,8 @@ export default function WalletPanel({ initialBalance, entries }: { initialBalanc
       <span className="seller-dashboard-eyebrow">AVAILABLE CASH BALANCE</span>
       <strong>KSh {balance.toLocaleString("en-KE")}</strong>
       <p>Deposited funds for eligible EduSoko services, including connection fees and motorcycle delivery.</p>
-      <small>Reusable KSh 35 connection credits are tracked separately and are not included in this cash balance.</small>
+      <small>Reusable connection credits are tracked separately and are not included in this cash balance.</small>
+      <div className="edu-wallet-credit-balance"><span>REUSABLE CONNECTION CREDITS</span><strong>KSh {connectionCredits.toLocaleString("en-KE")}</strong><p>Use these credits to pay your KSh 35 share of an eligible new buyer–seller connection. Each credit can be used once.</p></div>
     </section>
     <section className="seller-dashboard-card edu-wallet-deposit-card">
       <div className="seller-section-heading"><div><span className="seller-dashboard-eyebrow">ADD MONEY</span><h2>Deposit with M-Pesa</h2></div><ArrowDownToLine size={20}/></div>
