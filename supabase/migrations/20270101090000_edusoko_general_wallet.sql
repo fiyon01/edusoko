@@ -152,6 +152,10 @@ begin
       where p.conversation_id=conv.id and p.payer_id=actor and p.amount_kes=35 and p.status='paid') then
       return jsonb_build_object('status','already_paid','balance_kes',current_balance);
     end if;
+    if exists(select 1 from public.connection_fee_payments p
+      where p.conversation_id=conv.id and p.payer_id=actor and p.amount_kes=35 and p.status in ('pending','initiated')) then
+      return jsonb_build_object('status','payment_pending','balance_kes',current_balance);
+    end if;
     -- Preserve the existing reusable-credit rule before spending deposited cash.
     if public.apply_connection_fee_credit(p_target_id) then
       return jsonb_build_object('status','credit_applied','balance_kes',current_balance);
@@ -174,6 +178,9 @@ begin
     if not found or delivery.buyer_id<>actor then raise exception 'Only the delivery requester can pay this fee.'; end if;
     if delivery.delivery_payment_status='paid' then
       return jsonb_build_object('status','already_paid','balance_kes',current_balance);
+    end if;
+    if delivery.delivery_payment_status='pending' then
+      return jsonb_build_object('status','payment_pending','balance_kes',current_balance);
     end if;
     if delivery.status<>'awaiting_payment' or delivery.quote_kes is null or delivery.buyer_quote_accepted_at is null or delivery.seller_quote_accepted_at is null then
       raise exception 'Both participants must accept the delivery quote before payment.';
