@@ -4034,3 +4034,12 @@ a { color: inherit; text-decoration: none; }
 .conversation-live-chat-status>button{justify-self:start;border:0;background:transparent;color:#174b3a;font-size:12px;font-weight:700;padding:2px 0}
 .conversation-bubble p a{color:inherit;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 @media(max-width:640px){.conversation-live-chat-status{margin:8px;padding:10px 12px}.conversation-live-chat-map iframe{height:130px}}
+
+
+/* Distinct seller pickup choices in motorcycle delivery */
+.delivery-pickup-options{display:grid;gap:10px;margin-top:10px}
+.delivery-pickup-option{display:flex;align-items:flex-start;gap:10px;width:100%;padding:12px;border:1px solid var(--border,#d9e2dc);border-radius:12px;background:var(--card,#fff);color:inherit;text-align:left;cursor:pointer}
+.delivery-pickup-option>span{display:grid;gap:4px;min-width:0}
+.delivery-pickup-option small{display:block;color:var(--muted-foreground,#64748b);font-size:.875rem}
+.delivery-pickup-option.is-selected{border:2px solid var(--primary,#176b50);background:color-mix(in srgb,var(--primary,#176b50) 7%,white);padding:11px}
+.delivery-pickup-option:focus-visible{outline:3px solid color-mix(in srgb,var(--primary,#176b50) 35%,transparent);outline-offset:2px}
