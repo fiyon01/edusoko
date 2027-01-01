@@ -159,7 +159,7 @@ export async function POST(request: Request) {
         .select("id,buyer_id,status,quote_kes,buyer_quote_accepted_at,seller_package_ready_at,delivery_payment_status,delivery_payment_reference")
         .eq("id", deliveryId).maybeSingle();
       if (!delivery || delivery.buyer_id !== user.id) return json("Only the buyer can pay the delivery fee.", 403);
-      if (delivery.status !== "awaiting_payment" || !delivery.quote_kes ||
+      if (!["awaiting_payment", "awaiting_seller_ready"].includes(delivery.status) || !delivery.quote_kes ||
           !delivery.buyer_quote_accepted_at) {
         if (delivery?.delivery_payment_status === "paid") return NextResponse.json({ paid: true, status: delivery.status });
         return json("Accept the delivery quote before paying the delivery fee.");
@@ -178,7 +178,7 @@ export async function POST(request: Request) {
       amountKes = delivery.quote_kes;
       const { data: claimedDelivery, error: claimError } = await admin.from("delivery_requests")
         .update({ delivery_payment_status: "pending" })
-        .eq("id", delivery.id).eq("status", "awaiting_payment")
+        .eq("id", delivery.id).eq("status", delivery.status)
         .eq("delivery_payment_status", delivery.delivery_payment_status)
         .select("id").maybeSingle();
       if (claimError || !claimedDelivery) {
