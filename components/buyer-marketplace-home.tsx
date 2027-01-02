@@ -27,7 +27,7 @@ function ProductCard({ item }: { item: RecommendationCandidate }) {
         <SaveListingButton listingId={item.id} compact/>
         <TrackedListingLink href={"/listings/" + item.id + "?from=account"} listingId={item.id} aria-label={"View " + item.title}>
           {item.image_urls?.[0] ? <img src={item.image_urls[0]} alt={item.title} loading="lazy" /> : <div className="buyer-market-image-placeholder"><Package size={30} /></div>}
-        </Link>
+        </TrackedListingLink>
         <span className={"buyer-market-kind buyer-market-kind-" + item.listing_type}>{kind}</span>
       </div>
       <TrackedListingLink href={"/listings/" + item.id + "?from=account"} listingId={item.id} className="buyer-market-card-copy">
@@ -36,7 +36,7 @@ function ProductCard({ item }: { item: RecommendationCandidate }) {
         {item.brand && <span className="buyer-market-brand">{item.brand}</span>}
         <strong>{price}</strong>
         <span className="buyer-market-card-location"><MapPin size={12} />{item.item_location || "Location shared by seller"}</span>
-      </Link>
+      </TrackedListingLink>
     </article>
   );
 }
