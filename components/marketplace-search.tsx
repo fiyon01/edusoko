@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import TrackedListingLink from "@/components/tracked-listing-link";
+import TrackedListingLink from "@/components/tracked-listing-link";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, LoaderCircle, Package, Search, X } from "lucide-react";
@@ -128,8 +129,8 @@ export default function MarketplaceSearch({ className = "hero-search", placehold
             <>
               <div className="marketplace-search-dropdown-label">MATCHING LISTINGS</div>
               {suggestions.map((item, index) => (
-                <Link
-                  key={item.id}
+                <TrackedListingLink
+                  key={item.id} listingId={item.id}
                   href={"/listings/" + item.id}
                   role="option"
                   id={"marketplace-search-option-" + index}
