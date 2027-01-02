@@ -1,8 +1,8 @@
 import Link from "next/link";
-import {LayoutDashboard,AlertCircle,MessageSquareWarning,Truck,ShieldCheck,Users,WalletCards,Image} from "lucide-react";
+import {LayoutDashboard,AlertCircle,MessageSquareWarning,Truck,ShieldCheck,Users,WalletCards,Image,ChartColumnIncreasing} from "lucide-react";
 import SignOutButton from "@/components/sign-out-button";
 const items=[
- {href:"/admin",label:"Overview",key:"overview",icon:LayoutDashboard},
+ {href:"/admin",label:"Overview",key:"overview",icon:LayoutDashboard},\n {href:"/admin/analytics",label:"Analytics",key:"analytics",icon:ChartColumnIncreasing},
  {href:"/admin/issues",label:"Issues & disputes",key:"issues",icon:AlertCircle},
  {href:"/admin/sellers",label:"Sellers",key:"sellers",icon:Users},
  {href:"/admin/message-reports",label:"Message reports",key:"reports",icon:MessageSquareWarning},
