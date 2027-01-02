@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import TrackedListingLink from "@/components/tracked-listing-link";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, LoaderCircle, Package, Search, X } from "lucide-react";
@@ -75,9 +76,13 @@ export default function MarketplaceSearch({ className = "hero-search", placehold
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (activeIndex >= 0 && suggestions[activeIndex]) {
+      const supabase = createClient();
+      if (supabase) void supabase.rpc("record_listing_interaction", { p_listing_id: suggestions[activeIndex].id, p_event_type: "click" });
       router.push("/listings/" + suggestions[activeIndex].id);
       return;
     }
+    const supabase = createClient();
+    if (supabase && term.length >= 2) void supabase.rpc("record_marketplace_search", { p_term: term });
     router.push("/search" + (term ? "?q=" + encodeURIComponent(term) : ""));
   }
 
@@ -123,8 +128,8 @@ export default function MarketplaceSearch({ className = "hero-search", placehold
             <>
               <div className="marketplace-search-dropdown-label">MATCHING LISTINGS</div>
               {suggestions.map((item, index) => (
-                <Link
-                  key={item.id}
+                <TrackedListingLink
+                  key={item.id} listingId={item.id}
                   href={"/listings/" + item.id}
                   role="option"
                   id={"marketplace-search-option-" + index}
@@ -135,7 +140,7 @@ export default function MarketplaceSearch({ className = "hero-search", placehold
                   <span className="marketplace-search-thumb">{item.image_urls?.[0] ? <img src={item.image_urls[0]} alt="" /> : <Package size={19} />}</span>
                   <span className="marketplace-search-suggestion-copy"><b>{item.title}</b><small>{pretty(item.category)}{item.item_variant ? " · " + pretty(item.item_variant) : ""}{item.brand ? " · " + item.brand : ""}</small></span>
                   <strong>{price(item)}</strong>
-                </Link>
+                </TrackedListingLink>
               ))}
               <Link className="marketplace-search-see-all" href={"/search?q=" + encodeURIComponent(term)}>See all results for “{term}” <ArrowRight size={15} /></Link>
             </>

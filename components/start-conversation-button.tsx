@@ -30,6 +30,7 @@ export default function StartConversationButton({ listingId, signedIn, emailConf
         setError(rpcError?.message || "Could not open this conversation. Please try again.");
         return;
       }
+      void supabase.rpc("record_listing_interaction", { p_listing_id: listingId, p_event_type: "message" });
       router.push("/account/messages/" + conversationId);
     } catch {
       setError("Could not open this conversation. Please try again.");
