@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import TrackedListingLink from "@/components/tracked-listing-link";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, LoaderCircle, Package, Search, X } from "lucide-react";
