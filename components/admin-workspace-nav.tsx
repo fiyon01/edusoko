@@ -3,7 +3,7 @@ import {LayoutDashboard,AlertCircle,MessageSquareWarning,Truck,ShieldCheck,Users
 import SignOutButton from "@/components/sign-out-button";
 const items=[
  {href:"/admin",label:"Overview",key:"overview",icon:LayoutDashboard},
- {href:"/admin/analytics",label:"Analytics",key:"analytics",icon:ChartColumnIncreasing},
+ {href:"/admin/analytics",label:"Analytics",key:"analytics",icon:BarChart3},
  {href:"/admin/issues",label:"Issues & disputes",key:"issues",icon:AlertCircle},
  {href:"/admin/sellers",label:"Sellers",key:"sellers",icon:Users},
  {href:"/admin/message-reports",label:"Message reports",key:"reports",icon:MessageSquareWarning},
