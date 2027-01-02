@@ -76,7 +76,9 @@ export default function MarketplaceSearch({ className = "hero-search", placehold
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (activeIndex >= 0 && suggestions[activeIndex]) {
-      const supabase = createClient();\n      if (supabase) void supabase.rpc("record_listing_interaction", { p_listing_id: suggestions[activeIndex].id, p_event_type: "click" });\n      router.push("/listings/" + suggestions[activeIndex].id);
+      const supabase = createClient();
+      if (supabase) void supabase.rpc("record_listing_interaction", { p_listing_id: suggestions[activeIndex].id, p_event_type: "click" });
+      router.push("/listings/" + suggestions[activeIndex].id);
       return;
     }
     const supabase = createClient();
