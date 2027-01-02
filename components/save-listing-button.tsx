@@ -42,7 +42,8 @@ export default function SaveListingButton({ listingId, compact = false }: { list
       const result = next
         ? await supabase.from("saved_listings").insert({ user_id: user.id, listing_id: listingId })
         : await supabase.from("saved_listings").delete().eq("user_id", user.id).eq("listing_id", listingId);
-      if (result.error) { setSaved(!next); setError("Could not update your saved items. Please try again."); }\n      else if (next) { void supabase.rpc("record_listing_interaction", { p_listing_id: listingId, p_event_type: "save" }); }
+      if (result.error) { setSaved(!next); setError("Could not update your saved items. Please try again."); }
+      else if (next) { void supabase.rpc("record_listing_interaction", { p_listing_id: listingId, p_event_type: "save" }); }
     } catch {
       setSaved(!next); setError("Could not update your saved items. Please try again.");
     } finally { setBusy(false); }
