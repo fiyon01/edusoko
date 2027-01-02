@@ -21,7 +21,9 @@ export default async function AdminAnalyticsPage(){
  rows<{created_at:string;completed_at:string|null}>(db.from("marketplace_transactions").select("created_at,completed_at").eq("status","completed").gte("created_at",from)),
  rows<{created_at:string;completed_at:string|null}>(db.from("exchange_handoffs").select("created_at,completed_at").eq("status","completed").gte("created_at",from)),
  db.rpc("admin_platform_financial_overview",{p_from:from,p_to:null}),
- db.rpc("admin_marketplace_search_demand",{p_from:fromDate,p_to:toDate})
+ db.rpc("admin_marketplace_search_demand",{p_from:fromDate,p_to:toDate}),
+ rows<{amount_kes:number;paid_at:string|null;created_at:string;connection_fee_payment_id:string|null}>(db.from("platform_payment_attempts").select("amount_kes,paid_at,created_at,connection_fee_payment_id").eq("status","paid").gte("paid_at",from)),
+ rows<{id:string;amount_kes:number;paid_at:string|null;created_at:string}>(db.from("connection_fee_payments").select("id,amount_kes,paid_at,created_at").eq("provider","mpesa").eq("status","paid").gte("paid_at",from))
  ]);
  for(const x of members.data){const m=byMonth.get(key(new Date(x.created_at)));if(m)m.members++;}
  for(const x of sellers.data){const m=byMonth.get(key(new Date(x.created_at)));if(m){m.sellers++;if(x.status==="approved")m.approved++;}}
