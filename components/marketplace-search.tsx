@@ -78,7 +78,9 @@ export default function MarketplaceSearch({ className = "hero-search", placehold
       router.push("/listings/" + suggestions[activeIndex].id);
       return;
     }
-    const supabase = createClient();\n    if (supabase && term.length >= 2) void supabase.rpc("record_marketplace_search", { p_term: term });\n    router.push("/search" + (term ? "?q=" + encodeURIComponent(term) : ""));
+    const supabase = createClient();
+    if (supabase && term.length >= 2) void supabase.rpc("record_marketplace_search", { p_term: term });
+    router.push("/search" + (term ? "?q=" + encodeURIComponent(term) : ""));
   }
 
   function keyDown(event: KeyboardEvent<HTMLInputElement>) {
