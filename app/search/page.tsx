@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { SlidersHorizontal, ArrowLeft, ArrowRight, Package, MapPin } from 'lucide-react';
 import BrandLogo from '@/components/brand-logo';
 import MarketplaceSearch from '@/components/marketplace-search';
-import PopularSearches from '@/components/popular-searches';
+import PopularSearches from '@/components/popular-searches';\nimport MarketplaceSearchTermTracker from '@/components/marketplace-search-term-tracker';
 import { createClient } from '@/lib/supabase/server';
 import { marketplaceSearchFilter } from '@/lib/marketplace-search';
 
@@ -67,7 +67,7 @@ export default async function SearchPage({searchParams}:{searchParams:Promise<Se
     if(nextPage>1) next.set('page',String(nextPage));
     return '/search'+(next.size?'?'+next.toString():'');
   }
-  return <main className='market-search-page'>
+  return <main className='market-search-page'>\n    {q.length>=2&&<MarketplaceSearchTermTracker term={q}/>}
     <header className='market-search-header'><Link href='/' aria-label='EduSoko home'><BrandLogo/></Link><nav><Link href='/'>Home</Link><Link href='#browse-categories'>Categories</Link><Link href='/sell'>Sell an item</Link><Link className='market-search-login' href='/login'>Log in</Link></nav></header>
     <section className='market-search-hero'><div className='market-search-wrap'><span className='market-search-kicker'>THE EDU SOKO MARKETPLACE</span><h1>Find what your learner needs.</h1><p>Search across school essentials listed by families, learners and education suppliers.</p>
       <MarketplaceSearch className="market-search-form" defaultValue={q} placeholder="Try “KCSE revision”, “calculator” or “uniform”…" buttonLabel="Search"/>
