@@ -141,7 +141,7 @@ export default function MarketplaceSearch({ className = "hero-search", placehold
                   <span className="marketplace-search-thumb">{item.image_urls?.[0] ? <img src={item.image_urls[0]} alt="" /> : <Package size={19} />}</span>
                   <span className="marketplace-search-suggestion-copy"><b>{item.title}</b><small>{pretty(item.category)}{item.item_variant ? " · " + pretty(item.item_variant) : ""}{item.brand ? " · " + item.brand : ""}</small></span>
                   <strong>{price(item)}</strong>
-                </Link>
+                </TrackedListingLink>
               ))}
               <Link className="marketplace-search-see-all" href={"/search?q=" + encodeURIComponent(term)}>See all results for “{term}” <ArrowRight size={15} /></Link>
             </>
