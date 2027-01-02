@@ -7,7 +7,6 @@ export const metadata={title:"Admin overview | EduSoko"};
 type Point={key:string;label:string;fees:number;users:number;sellers:number;stores:number;listings:number};
 const kes=(n:number)=>"KSh "+Math.round(n).toLocaleString("en-KE");
 const keyOf=(d:Date)=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
-async function allRows<T>(query:any):Promise<{data:T[];error:any}>{const rows:T[]=[];for(let start=0;;start+=500){const {data,error}=await query.range(start,start+499);if(error)return{data:rows,error};rows.push(...(data??[]));if(!data||data.length<500)return{data:rows,error:null};}}
 function Chart({title,description,points,field,money=false}:{title:string;description:string;points:Point[];field:"fees"|"users"|"sellers"|"stores"|"listings";money?:boolean}){
  const max=Math.max(1,...points.map(p=>p[field]));const total=points.reduce((n,p)=>n+p[field],0);
  return <section className="admin-bi-chart"><header><div><h3>{title}</h3><p>{description}</p></div><strong>{money?kes(total):total.toLocaleString("en-KE")}<small>12-month total</small></strong></header><div className="admin-bi-bars" role="img" aria-label={title+" monthly bar chart"}>{points.map(p=><div className="admin-bi-bar-column" key={p.key} title={p.label+": "+(money?kes(p[field]):p[field])}><div className="admin-bi-bar-track"><span style={{height:Math.max(p[field]?4:0,p[field]/max*100)+"%"}}/></div><b>{p[field]?(money?kes(p[field]):p[field].toLocaleString("en-KE")):"—"}</b><small>{p.label.split(" ")[0]}</small></div>)}</div></section>;
