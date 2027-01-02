@@ -1,4 +1,5 @@
 import Link from "next/link";
+import TrackedListingLink from "@/components/tracked-listing-link";
 import { ArrowRight, Backpack, BookOpen, Calculator, FlaskConical, Laptop, MapPin, Package, Pencil, Search, Shirt, Tag } from "lucide-react";
 import MarketplaceSearch from "@/components/marketplace-search";
 import SaveListingButton from "@/components/save-listing-button";
@@ -24,12 +25,12 @@ function ProductCard({ item }: { item: RecommendationCandidate }) {
     <article className="buyer-market-card">
       <div className="buyer-market-card-image">
         <SaveListingButton listingId={item.id} compact/>
-        <Link href={"/listings/" + item.id + "?from=account"} aria-label={"View " + item.title}>
+        <TrackedListingLink href={"/listings/" + item.id + "?from=account"} listingId={item.id} aria-label={"View " + item.title}>
           {item.image_urls?.[0] ? <img src={item.image_urls[0]} alt={item.title} loading="lazy" /> : <div className="buyer-market-image-placeholder"><Package size={30} /></div>}
         </Link>
         <span className={"buyer-market-kind buyer-market-kind-" + item.listing_type}>{kind}</span>
       </div>
-      <Link href={"/listings/" + item.id + "?from=account"} className="buyer-market-card-copy">
+      <TrackedListingLink href={"/listings/" + item.id + "?from=account"} listingId={item.id} className="buyer-market-card-copy">
         <small>{item.category.replaceAll("_", " ")}{item.item_variant ? " · " + item.item_variant.replaceAll("_", " ") : ""}</small>
         <b>{item.title}</b>
         {item.brand && <span className="buyer-market-brand">{item.brand}</span>}
